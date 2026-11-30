@@ -8,7 +8,7 @@ import {
   Play, Pause, Download, ArrowLeft,
   AlertCircle, RefreshCw, Pencil, Trash2, Save, X,
   Share2, Copy, Check, CheckCircle, MapPin, ChevronDown, ChevronUp, Activity, Sparkles, Wand2,
-  Archive, ArchiveRestore, Server, Cpu, MessageSquare, Bookmark, BookmarkCheck, Bird
+  Archive, ArchiveRestore, Server, Cpu, MessageSquare, Bookmark, BookmarkCheck, Bird, ChevronLeft, ChevronRight
 } from 'lucide-react'
 import { BirdIcon, BatIcon } from './BirdBatIcons'
 import { api, mediaUrl, clearApiCache } from '../lib/api'
@@ -22,6 +22,8 @@ import ShadowComparison from './ShadowComparison'
 import { hapticEvent } from '../lib/haptics'
 import { cartoDarkUrl } from '../lib/mapTiles'
 import { scrub } from '../lib/scrub'
+import { useSwipeNav } from '../lib/gestures'
+import { trailAround } from '../lib/recordingTrail'
 
 function CollapsibleSection({ title, icon: Icon, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen)
@@ -1756,6 +1758,31 @@ export default function RecordingDetail({ shared = false }) {
     setTimeout(() => setInatCommentResult(null), 5000)
   }
 
+  // Step through the list this recording was opened from: swipe sideways,
+  // the ‹ › buttons, or ←/→. Replaces history, so Back returns to the list.
+  const pageRef = useRef(null)
+  const around = useMemo(() => (shared ? { newer: null, older: null } : trailAround(id)), [id, shared])
+  const goTo = (to) => { if (to) navigate(`/recordings/${to}`, { replace: true }) }
+  const swipeDx = useSwipeNav(pageRef, {
+    onPrev: around.newer ? () => goTo(around.newer) : null,
+    onNext: around.older ? () => goTo(around.older) : null,
+    ready: !!recording,
+  })
+  useEffect(() => {
+    document.querySelector('main')?.scrollTo({ top: 0 })
+  }, [id])
+  useEffect(() => {
+    const key = (e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return
+      const t = e.target
+      if (t?.closest?.('input, textarea, select, [contenteditable], [role=slider], [role=dialog]')) return
+      if (e.key === 'ArrowLeft' && around.newer) goTo(around.newer)
+      if (e.key === 'ArrowRight' && around.older) goTo(around.older)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  })
+
   if (loading) return (
     <div className="flex items-center justify-center h-64 text-chirp-500 animate-pulse">
       Loading recording…
@@ -1792,7 +1819,8 @@ export default function RecordingDetail({ shared = false }) {
   const uniqueSpeciesCount = new Set(detections.map(d => d.common_name)).size
 
   return (
-    <div className="p-6 space-y-5 max-w-6xl">
+    <div ref={pageRef} className="p-6 space-y-5 max-w-6xl"
+         style={swipeDx ? { transform: `translateX(${swipeDx}px)` } : { transition: 'transform .2s ease-out' }}>
       {/* Poster hero — same crop-safe blurred-backdrop + fully-contained-photo
           treatment already proven this session for the BirdProfile hero and
           the Dashboard Summary card, so the top species' photo is never
@@ -1837,6 +1865,18 @@ export default function RecordingDetail({ shared = false }) {
                   style={{ background: 'rgba(0,0,0,.4)', color: '#f5f5f4', border: 'none', cursor: 'pointer' }}>
               <ArrowLeft size={13}/> Back
             </button>
+          )}
+          {(around.newer || around.older) && (
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+              {[['newer', around.newer, 'Newer recording', <ChevronLeft key="l" size={15}/>],
+                ['older', around.older, 'Older recording', <ChevronRight key="r" size={15}/>]].map(([k, to, label, icon]) => (
+                <button key={k} type="button" onClick={() => goTo(to)} disabled={!to} aria-label={label} title={`${label} (or swipe)`}
+                        className="flex items-center justify-center w-8 h-7 rounded-lg transition-opacity disabled:opacity-30"
+                        style={{ background: 'rgba(0,0,0,.4)', color: '#f5f5f4', border: 'none', cursor: to ? 'pointer' : 'default' }}>
+                  {icon}
+                </button>
+              ))}
+            </div>
           )}
           {recording.archived_at && (
             <span title="Audio file deleted to save space — everything else is preserved"
@@ -2057,7 +2097,7 @@ export default function RecordingDetail({ shared = false }) {
             )}
           </div>
         </div>
-        <div className="bg-surface-950 overflow-x-auto">
+        <div className="bg-surface-950 overflow-x-auto" data-no-swipe>
           {recording.archived_at
             ? <SpectrogramImage recordingId={recording.id} spectrogramUrl={recording.spectrogram_url} isBat={recording.is_bat} enhanced={false} allowManualReanalyze={allowManualReanalyze} refreshKey={reanalyzeVersion} lowPitch={lowPitchOn}/>
             : recording.has_audio !== false

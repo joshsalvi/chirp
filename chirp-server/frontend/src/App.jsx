@@ -399,6 +399,7 @@ function MobileNav({ currentUser, location, nightCallsOn }) {
   ]
 
   useEffect(() => { setMenuOpen(false) }, [location.pathname])
+  const menuSwipe = useRef(null)
 
   return (
     <>
@@ -408,7 +409,16 @@ function MobileNav({ currentUser, location, nightCallsOn }) {
           <div className="fixed inset-0 z-40" onClick={() => setMenuOpen(false)}/>
           <div className="fixed right-3 z-50 rounded-xl overflow-hidden shadow-modal animate-slide-up"
                style={{ background: 'var(--bg-card)', border: '1px solid var(--border-default)', minWidth: 172,
-                        bottom: 'calc(var(--nav-clear) + 8px)' }}>
+                        bottom: 'calc(var(--nav-clear) + 8px)' }}
+               // Swipe down on the menu to close it, as with an iOS sheet.
+               onTouchStart={e => { menuSwipe.current = e.touches[0].clientY }}
+               onTouchMove={e => {
+                 if (menuSwipe.current != null && e.currentTarget.scrollTop <= 0 && e.touches[0].clientY - menuSwipe.current > 60) {
+                   menuSwipe.current = null
+                   setMenuOpen(false)
+                 }
+               }}
+               onTouchEnd={() => { menuSwipe.current = null }}>
             {menuItems.map(({ to, icon: Icon, label, section }, i) => (
               <NavLink key={to} to={to} onClick={() => setMenuOpen(false)}
                 className={({ isActive }) =>
@@ -435,7 +445,13 @@ function MobileNav({ currentUser, location, nightCallsOn }) {
           active: !menuOpen && onTab(to),
           alert: to === '/notifications' && unread > 0,
           badge: to === '/notifications' && unread > 0 ? <UnreadBadge n={unread}/> : null,
-          onSelect: () => { setMenuOpen(false); if (location.pathname !== to) navigate(to) },
+          // Tapping the tab you're on goes back to its first page, or, there
+          // already, scrolls to the top (as in iOS apps).
+          onSelect: () => {
+            setMenuOpen(false)
+            if (location.pathname !== to) navigate(to)
+            else document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' })
+          },
         })),
         ...(hasMenu ? [{
           key: 'more', label: 'More', active: menuOpen || !primaryNav.some(p => onTab(p.to)),

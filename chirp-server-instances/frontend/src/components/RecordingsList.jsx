@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react'
+import { rememberTrail } from '../lib/recordingTrail'
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import { useTz } from '../lib/time'
 import { Search, Mic, Activity, Upload, Trash2, SlidersHorizontal, X, LayoutGrid, List as ListIcon, ChevronDown, ChevronUp, Play, Pause, Sparkles, Archive, CheckSquare, Square, MoreHorizontal, RefreshCw, AudioLines, Bookmark } from 'lucide-react'
@@ -874,7 +875,7 @@ export default function RecordingsList() {
         <div className="rounded-xl overflow-hidden" style={{ border: '1px solid var(--border-subtle)' }}>
           {recordings.map((rec, i) => (
             <div key={rec.id} className="cv-line">
-              <Link to={`/recordings/${rec.id}`}
+              <Link to={`/recordings/${rec.id}`} onClick={() => rememberTrail(recordings.map(r => r.id))}
                     className="list-row flex items-center gap-3 px-3 py-2 group"
                     style={{ borderTop: i === 0 ? 'none' : '1px solid var(--border-subtle)' }}>
                 {/* Species photo — tiny, no spectrogram fetch */}
@@ -938,7 +939,7 @@ export default function RecordingsList() {
                   className="w-4 h-4 accent-chirp-500 opacity-0 group-hover:opacity-100 transition-opacity"
                   style={{ opacity: selected.has(rec.id) ? 1 : undefined }}/>
               </label>
-              <Link to={`/recordings/${rec.id}`} className="block">
+              <Link to={`/recordings/${rec.id}`} className="block" onClick={() => rememberTrail(recordings.map(r => r.id))}>
                 <div className="relative overflow-hidden" style={{ height: 88, background: '#000' }}>
                   <SpectrogramThumb recordingId={rec.id}/>
                   <div className="absolute top-2 right-2"><ConfBadge conf={rec.max_confidence}/></div>

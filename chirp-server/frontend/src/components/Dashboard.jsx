@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useMemo, lazy, Suspense } from 'react'
+import { rememberTrail } from '../lib/recordingTrail'
 import SetupGuideCard from './SetupGuideCard'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
@@ -1520,7 +1521,7 @@ function AdvancedDashboard({ onOpenPicker, onStandard }) {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {recent.map((rec, i) => (
-              <Link key={rec.id} to={`/recordings/${rec.id}`}
+              <Link key={rec.id} to={`/recordings/${rec.id}`} onClick={() => rememberTrail(recent.map(r => r.id))}
                 className="card-hover flex items-center gap-3 p-3 group overflow-hidden animate-pop-in"
                 style={{ animationDelay: `${i * 40}ms` }}>
                 <div className="w-16 h-10 rounded-lg overflow-hidden flex-shrink-0 relative"

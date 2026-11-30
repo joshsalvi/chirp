@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react'
+import { rememberTrail } from '../lib/recordingTrail'
 import PhotoCarousel from './PhotoCarousel'
 import { useParams, Link, useSearchParams, useLocation } from 'react-router-dom'
 import {
@@ -1552,7 +1553,7 @@ function BirdRecordings({ commonName, profileLabel }) {
             )}
 
             {/* Info — clicking goes to recording page */}
-            <Link to={`/recordings/${rec.id}`}
+            <Link to={`/recordings/${rec.id}`} onClick={() => rememberTrail(recordings.map(r => r.id))}
                   className="flex-1 min-w-0 hover:text-accent transition-colors"
                   style={{ color: 'var(--text-primary)' }}>
               <p className="text-sm font-medium truncate">

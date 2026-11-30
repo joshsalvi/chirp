@@ -109,3 +109,75 @@ export function usePageGestures(mainRef, onRefresh) {
 // then held in a 56 px band (the page is pushed down by REFRESH_BAND) while
 // the page reloads.
 export const REFRESH_BAND = 56
+
+// Sideways swipe across a page to move to the previous or next item (the
+// recording page uses it to step through the list it was opened from).
+// Ignored where a sideways drag already means something: sliders and scrub
+// bars, zoomable pictures, maps, carousels and anything that scrolls
+// sideways, form fields, and the screen edges (iOS's own back swipe).
+// The page follows the finger a little; letting go past SWIPE_GO moves.
+const SWIPE_GO = 80
+const EDGE = 28
+
+function swipeOwnedElsewhere(target, root) {
+  for (let el = target; el && el !== root; el = el.parentElement) {
+    if (el.dataset?.noSwipe !== undefined || el.getAttribute?.('role') === 'slider') return true
+    if (/^(INPUT|TEXTAREA|SELECT|CANVAS)$/.test(el.tagName) || el.isContentEditable) return true
+    if (el.classList?.contains('leaflet-container')) return true
+    const s = getComputedStyle(el)
+    if (/(auto|scroll)/.test(s.overflowX) && el.scrollWidth > el.clientWidth + 1) return true
+    if (s.touchAction === 'none' || s.touchAction === 'pan-y') return true
+  }
+  return false
+}
+
+// `ready`: true once rootRef's element is on the page (it may render later).
+export function useSwipeNav(rootRef, { onPrev, onNext, ready = true }) {
+  const [dx, setDx] = useState(0)
+  const latest = useRef({ onPrev, onNext })
+  latest.current = { onPrev, onNext }
+
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || !ready) return
+    let start = null, mode = null, last = 0
+    const down = (e) => {
+      const t = e.touches[0]
+      if (e.touches.length !== 1 || t.clientX < EDGE || t.clientX > window.innerWidth - EDGE
+          || swipeOwnedElsewhere(e.target, root)) { start = null; return }
+      start = { x: t.clientX, y: t.clientY }; mode = null; last = 0
+    }
+    const move = (e) => {
+      if (!start) return
+      const t = e.touches[0]
+      const x = t.clientX - start.x, y = t.clientY - start.y
+      if (!mode) {
+        if (Math.abs(x) < 12 && Math.abs(y) < 12) return
+        mode = Math.abs(x) > Math.abs(y) * 1.5 ? 'x' : 'y'
+      }
+      if (mode !== 'x') return
+      const can = x > 0 ? latest.current.onPrev : latest.current.onNext
+      last = can ? x : x * 0.15                    // nowhere to go: a little give, then stop
+      setDx(last * 0.35)
+    }
+    const up = () => {
+      if (start && mode === 'x') {
+        const go = last > SWIPE_GO ? latest.current.onPrev : last < -SWIPE_GO ? latest.current.onNext : null
+        if (go) { hapticEvent('selection'); go() }
+      }
+      start = null; mode = null; setDx(0)
+    }
+    root.addEventListener('touchstart', down, { passive: true })
+    root.addEventListener('touchmove', move, { passive: true })
+    root.addEventListener('touchend', up)
+    root.addEventListener('touchcancel', up)
+    return () => {
+      root.removeEventListener('touchstart', down)
+      root.removeEventListener('touchmove', move)
+      root.removeEventListener('touchend', up)
+      root.removeEventListener('touchcancel', up)
+    }
+  }, [rootRef, ready])
+
+  return dx
+}

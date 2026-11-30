@@ -1,3 +1,9 @@
+## 0.5.19.ar — 2026-11-30 — ENHANCEMENT — Gestures
+
+- Swipe sideways on a recording to move to the next or previous one from the list you opened it from; ‹ › buttons and the arrow keys do the same. Back returns to the list.
+- Tap the tab you're on to go back to its first page, or to scroll to the top.
+- Swipe the More menu down to close it.
+
 ## 0.5.19.aq — 2026-11-30 — ENHANCEMENT — Drag to scrub
 
 - Playback bars can be dragged as well as tapped, with touch, mouse or pen: the recording page's scrub bar and waveform, the Standard dashboard player and Chirp Lite's now-playing bar.
