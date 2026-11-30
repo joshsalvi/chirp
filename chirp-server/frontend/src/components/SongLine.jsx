@@ -1,9 +1,11 @@
 // The song line: a recording's loudness as one row of bars; bars are gold
 // where the bird was identified (its detection windows, merged), dim
-// elsewhere. Tap anywhere to jump there. No per-call marks: detections are
+// elsewhere. Tap or drag anywhere to move there. No per-call marks: detections are
 // 3–5 s windows, so a mark placed from loudness can point at the wrong sound.
 // Used by the Standard dashboard's player and Chirp Lite's now-playing bar.
 // Data: GET /lite/recording/{id}/songline (services/songline.py).
+
+import { scrub } from '../lib/scrub'
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
@@ -18,23 +20,19 @@ export default function SongLine({
   const inside = (t) => spans.some(([a, b]) => t >= a && t < b)
   const pos = progress * duration
   const bars = line.bars || []
-  const seekAt = (e) => {
-    if (!onSeek) return
-    const r = e.currentTarget.getBoundingClientRect()
-    onSeek(Math.max(0, Math.min(duration, ((e.clientX - r.left) / r.width) * duration)))
-  }
+  const drag = onSeek ? scrub(f => onSeek(f * duration)) : null
   const where = spans.map(([a, b]) => `${clock(a)}–${clock(b)}`).join(', ')
 
   return (
     <div role="slider" tabIndex={0} aria-label={line.bird ? `Position; ${line.bird} at ${where}` : 'Position'}
          aria-valuemin={0} aria-valuemax={Math.round(duration)} aria-valuenow={Math.round(pos)}
          aria-valuetext={`${clock(pos)} of ${clock(duration)}`}
-         onClick={seekAt}
+         onPointerDown={drag?.onPointerDown} onClick={drag?.onClick}
          onKeyDown={e => {
            if (e.key === 'ArrowRight') onSeek?.(Math.min(duration, pos + 2))
            if (e.key === 'ArrowLeft') onSeek?.(Math.max(0, pos - 2))
          }}
-         style={{ position: 'relative', width: '100%', height, cursor: onSeek ? 'pointer' : 'default' }}>
+         style={{ position: 'relative', width: '100%', height, cursor: 'default', ...drag?.style }}>
       <div style={{ position: 'relative', height: '100%', display: 'flex', alignItems: 'center', gap: 2 }}>
         {bars.length ? bars.map((v, i) => {
           const t = ((i + 0.5) * duration) / bars.length

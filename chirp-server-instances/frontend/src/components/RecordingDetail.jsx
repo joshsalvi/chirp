@@ -21,6 +21,7 @@ import ReanalysisHistory from './ReanalysisHistory'
 import ShadowComparison from './ShadowComparison'
 import { hapticEvent } from '../lib/haptics'
 import { cartoDarkUrl } from '../lib/mapTiles'
+import { scrub } from '../lib/scrub'
 
 function CollapsibleSection({ title, icon: Icon, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen)
@@ -350,8 +351,11 @@ function AudioPlayer({ src, detections, duration: recDuration, recordingId, seek
   const seekTo = (t) => {
     const a = audioRef.current
     if (!a) return
-    a.currentTime = Math.max(0, Math.min(t, a.duration || 0))
-    a.play().catch(() => {})
+    const end = Number.isFinite(a.duration) && a.duration > 0 ? a.duration : (recDuration || 0)
+    const at = Math.max(0, Math.min(t, end))
+    try { a.currentTime = at } catch { /* not seekable yet */ }
+    setCurrentTime(at)
+    if (a.paused) a.play().catch(() => {})
     setPlaying(true)
   }
   if (seekRef) seekRef.current = seekTo
@@ -359,11 +363,8 @@ function AudioPlayer({ src, detections, duration: recDuration, recordingId, seek
   const d = duration || recDuration || 0
   const pct = d > 0 ? Math.min(100, (currentTime / d) * 100) : 0
 
-  const handleSeekClick = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
-    seekTo(ratio * d)
-  }
+  // Waveform and scrub bar: tap or drag (mouse, pen, touch) to move.
+  const drag = scrub(f => seekTo(f * d))
 
   // Pre-compute placeholder sine-wave bars (no Math.random - stable across renders)
   const placeholder = Array.from({ length: WAVEFORM_BARS }, (_, i) =>
@@ -395,8 +396,8 @@ function AudioPlayer({ src, detections, duration: recDuration, recordingId, seek
 
       {/* Waveform - full bleed, overlays for label + time */}
       <div className="relative overflow-hidden cursor-pointer select-none bg-surface-950"
-           style={{ height: WAVEFORM_H }}
-           onClick={handleSeekClick}>
+           style={{ height: WAVEFORM_H, ...drag.style }}
+           onPointerDown={drag.onPointerDown} onClick={drag.onClick}>
         {/* Label overlay top-left */}
         <span className="absolute top-1 left-2 z-10 text-xs font-medium text-gray-400 pointer-events-none select-none">
           Full Recording{(() => {
@@ -480,21 +481,13 @@ function AudioPlayer({ src, detections, duration: recDuration, recordingId, seek
       </div>
 
       {/* Custom scrubber — uses identical left:pct% to waveform playhead for pixel-perfect sync */}
-      <div className="relative h-5 cursor-pointer select-none"
-           onClick={e => {
-             const rect = e.currentTarget.getBoundingClientRect()
-             seekTo(Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * d)
+      <div className="relative h-5 cursor-pointer select-none" role="slider" tabIndex={0}
+           aria-label="Position" aria-valuemin={0} aria-valuemax={Math.round(d)} aria-valuenow={Math.round(currentTime)}
+           onKeyDown={e => {
+             if (e.key === 'ArrowRight') { e.preventDefault(); seekTo(currentTime + 2) }
+             if (e.key === 'ArrowLeft') { e.preventDefault(); seekTo(currentTime - 2) }
            }}
-           onMouseDown={e => {
-             const el = e.currentTarget
-             const move = mv => {
-               const rect = el.getBoundingClientRect()
-               seekTo(Math.max(0, Math.min(1, (mv.clientX - rect.left) / rect.width)) * d)
-             }
-             const up = () => { window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up) }
-             window.addEventListener('mousemove', move)
-             window.addEventListener('mouseup', up)
-           }}>
+           {...drag}>
         {/* Track */}
         <div className="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 bg-surface-600 rounded-full"/>
         {/* Fill */}

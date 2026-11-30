@@ -26,6 +26,8 @@ final class Player: NSObject, ObservableObject, AVAudioPlayerDelegate {
     private var loadTask: Task<Void, Never>?
 
     func isActive(_ key: String) -> Bool { now?.key == key }
+    /// Length of the clip loaded now, for scrubbing.
+    var duration: Double? { player.map { $0.duration } }
 
     func toggle(_ item: Item, account: Account) {
         if now?.key == item.key, let player {
@@ -78,14 +80,17 @@ final class Player: NSObject, ObservableObject, AVAudioPlayerDelegate {
         now = nil; playing = false; loading = false; progress = 0; line = nil
     }
 
-    /// Jump to a moment of the clip that's playing (song line).
+    /// Jump to a moment of the clip that's playing (song line or card strip,
+    /// tap or drag). One tick per gesture: a drag calls this every frame.
     func seek(to seconds: Double) {
         guard let p = player, p.duration > 0 else { return }
         p.currentTime = min(max(0, seconds), p.duration - 0.05)
         progress = p.currentTime / p.duration
         if !p.isPlaying { p.play(); playing = true; startTimer() }
-        Haptics.select()
+        if -lastSeekTick.timeIntervalSinceNow > 0.4 { Haptics.select() }
+        lastSeekTick = Date()
     }
+    private var lastSeekTick = Date.distantPast
 
     private func startTimer() {
         stopTimer()

@@ -9,6 +9,7 @@ import { api, mediaUrl } from '../lib/api'
 import { useTz } from '../lib/time'
 import { whenVisible } from '../lib/visible'
 import { lastCopy, keepCopy } from '../lib/lastCopy'
+import { scrub } from '../lib/scrub'
 
 // The Standard dashboard: the latest bird, today's birds as photos, three
 // facts and a line from the journal. One request (GET /lite/today, the same
@@ -68,6 +69,7 @@ function fmtClock(sec) {
 
 function Player({ recordingId, bird, size = 56 }) {
   const audio = useRef(null)
+  const pending = useRef(null)   // a drag before the sound loads keeps only its latest spot
   const [playing, setPlaying] = useState(false)
   const [pos, setPos] = useState(0)
   const [dur, setDur] = useState(0)
@@ -90,15 +92,22 @@ function Player({ recordingId, bird, size = 56 }) {
   const seekTo = (sec) => {
     const a = audio.current
     if (!a) return
-    const go = () => { try { a.currentTime = Math.max(0, sec) } catch { /* not seekable yet */ } }
-    if (a.readyState >= 1) go()
-    else { a.preload = 'metadata'; a.addEventListener('loadedmetadata', go, { once: true }); a.load() }
+    const t = Math.max(0, sec)
+    setPos(t)
+    if (a.readyState >= 1) {
+      try { a.currentTime = t } catch { /* not seekable yet */ }
+    } else {
+      if (pending.current == null) {
+        a.preload = 'metadata'
+        a.addEventListener('loadedmetadata', () => {
+          try { a.currentTime = pending.current } catch { /* not seekable yet */ }
+          pending.current = null
+        }, { once: true })
+        a.load()
+      }
+      pending.current = t
+    }
     if (a.paused) a.play().catch(() => setPlaying(false))
-  }
-  const seek = (e) => {
-    if (!length) return
-    const r = e.currentTarget.getBoundingClientRect()
-    seekTo(Math.min(length, Math.max(0, ((e.clientX - r.left) / r.width) * length)))
   }
   const pct = length ? Math.min(100, (pos / length) * 100) : 0
   return (
@@ -111,7 +120,7 @@ function Player({ recordingId, bird, size = 56 }) {
         {line?.duration ? (
           <SongLine line={line} progress={length ? pos / length : 0} onSeek={seekTo}/>
         ) : (
-          <div className="sd-track" onClick={seek} role="presentation">
+          <div className="sd-track" role="presentation" {...scrub(f => length && seekTo(f * length))}>
             <div className="sd-track-fill" style={{ width: `${pct}%` }}/>
           </div>
         )}

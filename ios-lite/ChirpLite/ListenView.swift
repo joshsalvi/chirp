@@ -96,6 +96,21 @@ struct SoundCard: View {
                         }
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .overlay {
+                        // The playing card's picture is its scrubber: tap or drag
+                        // sideways to move (a vertical swipe still scrolls).
+                        if active {
+                            GeometryReader { g in
+                                Color.clear.contentShape(Rectangle())
+                                    .onTapGesture { at in seekStrip(at.x, width: g.size.width) }
+                                    .gesture(DragGesture(minimumDistance: 6)
+                                        .onChanged { d in
+                                            guard abs(d.translation.width) > abs(d.translation.height) else { return }
+                                            seekStrip(d.location.x, width: g.size.width)
+                                        })
+                            }
+                        }
+                    }
                     .accessibilityHidden(true)
             }
         }
@@ -104,6 +119,11 @@ struct SoundCard: View {
         .overlay {
             RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Theme.green, lineWidth: active ? 3 : 0)
         }
+    }
+
+    private func seekStrip(_ x: CGFloat, width: CGFloat) {
+        guard width > 0, let d = player.duration, d > 0 else { return }
+        player.seek(to: Double(min(max(0, x / width), 1)) * d)
     }
 
     @ViewBuilder private var photo: some View {

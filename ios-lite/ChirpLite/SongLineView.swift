@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// A recording's loudness as one row of bars; bars are sun-gold where the
-/// bird was identified (its detection windows, merged), dim elsewhere. Tap to
-/// jump there. No per-call marks: detections are 3–5 s windows, so a mark
+/// bird was identified (its detection windows, merged), dim elsewhere. Tap or
+/// drag to move there. No per-call marks: detections are 3–5 s windows, so a mark
 /// placed from loudness can point at the wrong sound (the server sends
 /// `calls` empty). Drawn for the dark now-playing bar.
 struct SongLineView: View {
@@ -43,9 +43,9 @@ struct SongLineView: View {
                 }
             }
             .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).onEnded { g in
-                seek(Self.target(x: g.location.x, width: w, line: line))
-            })
+            .gesture(DragGesture(minimumDistance: 0)
+                .onChanged { g in seek(Self.target(x: g.location.x, width: w, line: line)) }
+                .onEnded { g in seek(Self.target(x: g.location.x, width: w, line: line)) })
         }
         .accessibilityElement()
         .accessibilityLabel(line.bird.map { bird in
@@ -63,7 +63,7 @@ struct SongLineView: View {
         }
     }
 
-    /// Where a tap goes: that point of the clip.
+    /// Where a tap or drag goes: that point of the clip.
     static func target(x: CGFloat, width: CGFloat, line: SongLine) -> Double {
         guard width > 0, line.duration > 0 else { return 0 }
         return Double(min(max(0, x / width), 1)) * line.duration

@@ -44,11 +44,12 @@ export function PlayerProvider({ children }) {
     a.play().catch(() => {})
   }, [now])
 
-  // Jump to a moment of the clip that's playing (song line marks).
+  // Jump to a moment of the clip that's playing (song line tap or drag).
   const seek = useCallback((seconds) => {
     const a = audio.current
     if (!a) return
     try { a.currentTime = Math.max(0, seconds) } catch { /* not seekable yet */ }
+    if (a.duration) setProgress(Math.min(1, Math.max(0, seconds / a.duration)))
     if (a.paused) a.play().catch(() => {})
   }, [])
 

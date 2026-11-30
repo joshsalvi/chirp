@@ -1,3 +1,8 @@
+## 0.5.19.aq — 2026-11-30 — ENHANCEMENT — Drag to scrub
+
+- Playback bars can be dragged as well as tapped, with touch, mouse or pen: the recording page's scrub bar and waveform, the Standard dashboard player and Chirp Lite's now-playing bar.
+- The recording page's scrub bar works with the arrow keys.
+
 ## 0.5.19.ap — 2026-11-25 — ENHANCEMENT — Lite recording pictures
 
 - Chirp Lite's recording pictures keep short calls visible and the background darker.
