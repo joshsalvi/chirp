@@ -2,7 +2,7 @@
 // a line, and the screen in a phone frame.
 //   npm i @fontsource/lora@5.1.0 @fontsource/dm-sans@5.1.0   (in the folder you run from)
 //   node app-store-captions.js <plain screenshots dir> <out dir>
-// Plain screenshots come from monitor/chirp-ss-4.py (app-store/raw-<date>).
+// Plain screenshots come from monitor/chirp-ss-5.py (app-store/raw-<date>).
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const SRC = process.argv[2];
@@ -13,15 +13,15 @@ const font = (fam, file, w) => `@font-face{font-family:'${fam}';font-weight:${w}
 const FONTS = font('Lora', 'lora/files/lora-latin-600-normal.woff2', 600) + font('DM Sans', 'dm-sans/files/dm-sans-latin-400-normal.woff2', 400) + font('DM Sans', 'dm-sans/files/dm-sans-latin-500-normal.woff2', 500);
 const SHOTS = [
   ['1-standard.png', 'Your yard, today', 'The latest bird and its song, at a glance.', 'Try the demo · no account needed'],
-  ['2-standard-birds.png', 'Every bird, by photo', "Today's birds and how often each one sang."],
-  ['1-dashboard.png', "Know who's singing", 'Live detections, trends and your journal.'],
-  ['2-recording.png', 'See every call', 'Spectrograms, playback, every bird in the clip.'],
-  ['8-live-detect.png', 'Name birds anywhere', 'Live Detect listens through your iPhone.'],
-  ['3-life-list.png', 'A life list that builds itself', 'Counts, firsts and streaks for every bird.'],
-  ['4-bird-profile.png', 'Meet each bird', 'Photos, songs, range maps and when it visits.'],
-  ['5-field-guide.png', "What's around right now", 'Birds likely near you this month, from eBird.'],
-  ['6-notifications.png', 'Never miss a newcomer', 'New species, watched birds and daily journals.'],
-  ['7-my-notifications.png', 'Alerts your way', 'Choose which birds and moments reach you.'],
+  ['2-woodpecker.png', 'See every visitor', 'Swipe from one recording to the next.'],
+  ['3-bluebird.png', 'Meet each bird', 'Photos, songs, range maps and when it visits.'],
+  ['4-owl.png', 'Owls at night, too', 'Chirp listens all night long.'],
+  ['5-spectrogram.png', 'Every call, mapped', 'Spectrograms show who sang, and when.'],
+  ['6-standard-birds.png', 'Every bird, by photo', "Today's birds and how often each one sang."],
+  ['7-life-list.png', 'A life list that builds itself', 'Counts, firsts and streaks for every bird.'],
+  ['8-field-guide.png', "What's around right now", 'Birds likely near you this month, from eBird.'],
+  ['9-live-detect.png', 'Name birds anywhere', 'Live Detect listens through your iPhone.'],
+  ['10-notifications.png', 'Never miss a newcomer', 'New species, watched birds and daily journals.'],
 ];
 const html = (img, h, sub, pill) => `<!doctype html><html><head><style>${FONTS}
 *{margin:0;box-sizing:border-box}

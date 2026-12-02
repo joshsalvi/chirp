@@ -92,14 +92,33 @@ class TTLCache:
         with self._lock:
             self._data.clear()
 
+    def clear_scope(self) -> None:
+        """Clear only the current location's entries (all of them when
+        there is no location context, as on the single-site server). A
+        station upload at one location no longer empties every other
+        location's cache."""
+        try:
+            from .instance_registry import _current_instance_db_filename
+            scope = _current_instance_db_filename.get()
+        except Exception:
+            scope = None
+        if scope is None:
+            return self.clear()
+        with self._lock:
+            for k in [k for k in self._data if isinstance(k, tuple) and k and k[0] == scope]:
+                self._data.pop(k, None)
+
     def __contains__(self, key: Any) -> bool:
         return self.get(key, _NOT_SET) is not _NOT_SET
 
 
 # ── Singleton caches ──────────────────────────────────────────────────────────
+# Sizes allow a few entries for each of many locations on one server; keys
+# carry the location (see TTLCache), so a small size meant locations kept
+# evicting each other.
 
 # AppSettings row — 30s TTL; invalidated on PUT /settings
-settings_cache: TTLCache = TTLCache(ttl_seconds=30.0, maxsize=4)
+settings_cache: TTLCache = TTLCache(ttl_seconds=30.0, maxsize=512)
 
 # JWT → user object — 5 min TTL; invalidated on logout / user disable
 user_token_cache: TTLCache = TTLCache(ttl_seconds=300.0, maxsize=256)
@@ -125,16 +144,16 @@ dir_size_cache: TTLCache = TTLCache(ttl_seconds=60.0, maxsize=8)
 # the correctness risk of trying to incrementally maintain these aggregates
 # (which would need to stay in sync with two filter settings that can change
 # independently — show_deleted_detections and min_confidence_display).
-life_list_cache: TTLCache = TTLCache(ttl_seconds=45.0, maxsize=4)
-statistics_cache: TTLCache = TTLCache(ttl_seconds=45.0, maxsize=8)
+life_list_cache: TTLCache = TTLCache(ttl_seconds=45.0, maxsize=256)
+statistics_cache: TTLCache = TTLCache(ttl_seconds=45.0, maxsize=1024)
 # Statistics page, Yard Pulse and species streaks — 2 min TTL, and NOT cleared
 # on every new detection: an active station uploads every minute or so, which
 # kept statistics_cache empty and made these (the slowest aggregates, 0.3-2 s
 # each) run cold on almost every visit. A couple of minutes behind is fine for
 # monthly charts and multi-day streaks. Cleared on settings changes.
-slow_stats_cache: TTLCache = TTLCache(ttl_seconds=120.0, maxsize=16)
+slow_stats_cache: TTLCache = TTLCache(ttl_seconds=120.0, maxsize=1024)
 # Species heard only through Haikubox (see services/species_filters.py).
-species_filter_cache: TTLCache = TTLCache(ttl_seconds=300.0, maxsize=64)
+species_filter_cache: TTLCache = TTLCache(ttl_seconds=300.0, maxsize=1024)
 
 # Regional Library (Field Guide) — 60s TTL, canonical no-filter request only.
 # Same shape of problem as life_list/statistics above: computes
@@ -146,18 +165,18 @@ species_filter_cache: TTLCache = TTLCache(ttl_seconds=300.0, maxsize=64)
 # before". Only the canonical fetch (no search, detected_only=False, the
 # one the Field Guide page actually loads on mount) is cached; a search
 # query is an effectively unbounded key space not worth caching.
-regional_library_cache: TTLCache = TTLCache(ttl_seconds=60.0, maxsize=2)
+regional_library_cache: TTLCache = TTLCache(ttl_seconds=60.0, maxsize=256)
 
 
 def invalidate_settings():
     """Call after any write to AppSettings."""
-    settings_cache.clear()
+    settings_cache.clear_scope()
     # show_deleted_detections / min_confidence_display affect both of these
     # aggregates directly — don't let a settings change wait out the TTL.
-    life_list_cache.clear()
-    statistics_cache.clear()
-    regional_library_cache.clear()
-    slow_stats_cache.clear()
+    life_list_cache.clear_scope()
+    statistics_cache.clear_scope()
+    regional_library_cache.clear_scope()
+    slow_stats_cache.clear_scope()
 
 
 def invalidate_detection_caches():
@@ -171,9 +190,9 @@ def invalidate_detection_caches():
     detection landed. Also clears life_list_cache, since a genuinely new
     species changes the life list itself, not just today's summary.
     """
-    statistics_cache.clear()
-    life_list_cache.clear()
-    species_filter_cache.clear()
+    statistics_cache.clear_scope()
+    life_list_cache.clear_scope()
+    species_filter_cache.clear_scope()
 
 
 def invalidate_user(username: str):

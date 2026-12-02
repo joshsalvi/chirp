@@ -95,6 +95,25 @@ def test_robots_sitemap_security_txt_on_website(monkeypatch):
     assert "Contact: https://ourchirp.com/support.html" in r.text and "Expires: " in r.text
 
 
+def test_website_seo_addresses(monkeypatch):
+    from app import website
+    from app.main import STATIC_DIR
+    monkeypatch.setattr(website, "HOSTS_WEBSITE", True)
+    c = _client()
+    r = c.get("/guide", follow_redirects=False)
+    assert r.status_code == 301 and r.headers["location"] == "/guide.html"
+    assert c.get("/privacy/?x=1", follow_redirects=False).headers["location"] == "/privacy.html?x=1"
+    robots = c.get("/robots.txt").text
+    assert "Allow: /docs.css" in robots and "Allow: /badges/" in robots
+    assert "<lastmod>" in c.get("/sitemap.xml").text or not (STATIC_DIR / "about.html").exists()
+    if (STATIC_DIR / "index.html").exists():
+        home = c.get("/").text
+        assert '<link rel="canonical" href="https://ourchirp.com/about"' in home and home.count("</title>") == 1
+    monkeypatch.setattr(website, "HOSTS_WEBSITE", False)
+    r = c.get("/guide", follow_redirects=False)
+    assert r.status_code != 301
+
+
 def test_login_spraying_blocked_by_address(monkeypatch):
     from app.api import auth
     auth._failed_by_ip.clear(); auth._failed_login_attempts.clear()

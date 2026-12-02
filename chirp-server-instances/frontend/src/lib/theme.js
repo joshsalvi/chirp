@@ -308,6 +308,28 @@ function _syncChromeColor() {
 }
 if (typeof window !== 'undefined') window.addEventListener('chirp-theme-changed', _syncChromeColor)
 
+// Google Fonts a theme needs beyond the ones index.html always loads
+// (Lora, DM Sans, JetBrains Mono). Loaded once, when the theme is applied.
+const THEME_FONTS = {
+  plate: ['Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400', 'Inter:wght@400;500;600'],
+  aviary: ['Archivo+Narrow:wght@500;600;700', 'Work+Sans:wght@300;400;500'],
+  cornell: ['Source+Serif+4:ital,wght@0,400;0,500;0,600;0,700;1,400', 'Nunito:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400'],
+  fieldnotebook: ['Kalam:wght@400;700', 'Inter:wght@400;500;600'],
+  oscilloscope: ['Space+Mono:wght@400;700'],
+  nexrad: ['Space+Mono:wght@400;700'],
+  spectrogram: ['Space+Mono:wght@400;700'],
+}
+const _fontsLoaded = new Set()
+function loadThemeFonts(id) {
+  const families = (THEME_FONTS[id] || []).filter(f => !_fontsLoaded.has(f))
+  if (!families.length || typeof document === 'undefined') return
+  families.forEach(f => _fontsLoaded.add(f))
+  const link = document.createElement('link')
+  link.rel = 'stylesheet'
+  link.href = `https://fonts.googleapis.com/css2?${families.map(f => 'family=' + f).join('&')}&display=swap`
+  document.head.appendChild(link)
+}
+
 export function applyTheme(themeId) {
   if (_isCustomThemeId(themeId)) {
     const custom = getCustomThemes()[themeId]
@@ -332,6 +354,7 @@ export function applyTheme(themeId) {
 
   const valid = THEMES.find(t => t.id === themeId)
   const id = valid ? themeId : DEFAULT_THEME
+  loadThemeFonts(id)
   document.documentElement.setAttribute('data-theme', id)
   try { localStorage.setItem(STORAGE_KEY, id) } catch {}
   window.dispatchEvent(new CustomEvent('chirp-theme-changed', { detail: { theme: id } }))

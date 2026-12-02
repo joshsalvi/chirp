@@ -7,7 +7,7 @@
        iOS still allows pinch-zoom in Safari. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0a160c" />
-  <meta name="description" content="Automated bird call detection and identification" />
+  <meta name="description" content="Chirp: bird-sound monitoring for your yard. Hear which birds are singing, see every call and build your life list." />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <!-- Translucent: the page runs under the status bar, edge to edge.
@@ -18,14 +18,17 @@
   <meta name="apple-mobile-web-app-title" content="Chirp" />
   <title>Chirp — Bird Call Detection</title>
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" href="/favicon.ico?v=0.5.19.ar" sizes="16x16 32x32 48x48" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=0.5.19.ar" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=0.5.19.ar" />
-  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=0.5.19.ar" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=0.5.19.ar" />
+  <link rel="icon" href="/favicon.ico?v=0.5.19.as" sizes="16x16 32x32 48x48" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=0.5.19.as" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=0.5.19.as" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png?v=0.5.19.as" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=0.5.19.as" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=JetBrains+Mono:wght@400;500&family=Crimson+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&family=Archivo+Narrow:wght@500;600;700&family=Work+Sans:wght@300;400;500&family=Nunito:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Kalam:wght@400;700&display=swap" rel="stylesheet" />
+  <!-- Fonts every theme uses. A theme with fonts of its own (plate, aviary,
+       cornell, field notebook, oscilloscope, NEXRAD, spectrogram) loads them
+       when it is chosen: src/lib/theme.js THEME_FONTS. -->
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     /* Inline, zero network dependency — prevents a white/blank flash on
        a slow connection before the real stylesheet arrives. Not an

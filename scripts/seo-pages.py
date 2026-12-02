@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+"""Search and sharing tags for the ourchirp.com website pages
+(frontend/public/*.html): title, description, canonical address, Open Graph
+and Twitter cards, structured data, App Store links written into the page,
+and image sizes and alt text. Safe to run again: it replaces what it wrote.
+
+    python3 scripts/seo-pages.py chirp-server-instances/frontend/public
+"""
+import json
+import os
+import re
+import sys
+
+from PIL import Image
+
+SITE = "https://ourchirp.com"
+STORE = {
+    "chirp": "https://apps.apple.com/us/app/chirp-bird-call-detector/id6820995435",
+    "tv": "https://apps.apple.com/us/app/chirp-bird-call-detector/id6820995435?platform=appleTV",
+    "live": "https://apps.apple.com/us/app/chirp-live-bird-sound-id/id6827668744",
+    "lite": "https://apps.apple.com/us/app/chirp-lite-backyard-birds/id6830263635",
+}
+SHARE_IMG = f"{SITE}/about-img/18-standard.jpg"
+
+PAGES = {
+    "about.html": dict(
+        url=f"{SITE}/about",
+        title="Chirp: know every bird in your yard by its song",
+        desc="Chirp listens in your yard day and night, names each bird by its song with BirdNET, "
+             "and builds your life list, with alerts when a new species turns up. Apps for iPhone, iPad, "
+             "Apple Watch and Apple TV.",
+        image=f"{SITE}/about-img/0-dashboard.jpg"),
+    "apps.html": dict(
+        url=f"{SITE}/apps",
+        title="Chirp apps for iPhone, iPad, Apple Watch and Apple TV",
+        desc="Chirp for iPhone, iPad, Apple Watch and Apple TV, Chirp Lite for the whole family, "
+             "and Chirp Live for naming birds by sound anywhere you walk.",
+        image=SHARE_IMG),
+    "setup.html": dict(
+        url=f"{SITE}/setup.html",
+        title="Set up Chirp: Raspberry Pi bird listening station, server and app",
+        desc="Step-by-step setup for a Chirp listening station on a Raspberry Pi, a Chirp server and the Chirp app.",
+        image=SHARE_IMG, crumb="Set up"),
+    "guide.html": dict(
+        url=f"{SITE}/guide.html",
+        title="Chirp user guide: dashboard, recordings, life list and alerts",
+        desc="How to find your way around Chirp: the dashboard, recordings and spectrograms, your life list, "
+             "alerts, integrations and settings.",
+        image=SHARE_IMG, crumb="User guide"),
+    "troubleshooting.html": dict(
+        url=f"{SITE}/troubleshooting.html",
+        title="Chirp troubleshooting",
+        desc="Fixes for common Chirp problems: the app, notifications, Apple Watch, stations, detections "
+             "and running your own server.",
+        image=SHARE_IMG, crumb="Troubleshooting"),
+    "support.html": dict(
+        url=f"{SITE}/support.html",
+        title="Chirp support",
+        desc="Get help with Chirp: ask a question, report a problem or suggest an idea for the Chirp apps and stations.",
+        image=SHARE_IMG, crumb="Support"),
+    "testflight.html": dict(
+        url=f"{SITE}/testflight.html",
+        title="Test Chirp apps early with TestFlight",
+        desc="Try new versions of the Chirp apps for iPhone, iPad, Apple Watch and Apple TV before they reach the App Store.",
+        image=SHARE_IMG, crumb="TestFlight"),
+    "privacy.html": dict(
+        url=f"{SITE}/privacy.html",
+        title="Chirp privacy policy",
+        desc="What Chirp, Chirp Lite and Chirp Live store, where it's kept and who can see it. No ads, no tracking, no data sales.",
+        image=SHARE_IMG, crumb="Privacy"),
+}
+
+APP = lambda name, url, desc, os_="iOS, iPadOS", extra=None: {
+    "@type": "MobileApplication", "name": name, "url": url, "description": desc,
+    "operatingSystem": os_, "applicationCategory": "ReferenceApplication",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+    "publisher": {"@type": "Person", "name": "Joshua Salvi"}, **(extra or {})}
+
+
+def structured(name, page):
+    if name == "about.html":
+        return [
+            {"@context": "https://schema.org", "@type": "WebSite", "name": "Chirp", "url": SITE + "/about"},
+            {"@context": "https://schema.org", **APP(
+                "Chirp: Bird Call Detector", STORE["chirp"],
+                "Bird-sound monitoring for your yard: a listening station records calls, BirdNET identifies "
+                "them, and the app shows every bird with photos, spectrograms and a self-building life list.",
+                "iOS, iPadOS, watchOS, tvOS", {"image": page["image"], "sameAs": [SITE + "/about"]})},
+        ]
+    if name == "apps.html":
+        return [{"@context": "https://schema.org", "@graph": [
+            APP("Chirp: Bird Call Detector", STORE["chirp"],
+                "Your yard's birds, recordings, life list and alerts from your Chirp station.",
+                "iOS, iPadOS, watchOS, tvOS"),
+            APP("Chirp Lite: Backyard Birds", STORE["lite"],
+                "A simple, family-friendly view of the birds at your Chirp site."),
+            APP("Chirp Live: Bird Sound ID", STORE["live"],
+                "Names birds by sound through your iPhone's microphone, anywhere you walk."),
+        ]}]
+    return [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Chirp", "item": SITE + "/about"},
+        {"@type": "ListItem", "position": 2, "name": page["crumb"], "item": page["url"]},
+    ]}]
+
+
+def esc(s):
+    return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
+
+
+def head_block(name, page):
+    t, d = esc(page["title"]), esc(page["desc"])
+    tags = [
+        f'<meta name="description" content="{d}">',
+        f'<link rel="canonical" href="{page["url"]}">',
+        '<meta property="og:type" content="website">',
+        '<meta property="og:site_name" content="Chirp">',
+        f'<meta property="og:url" content="{page["url"]}">',
+        f'<meta property="og:title" content="{t}">',
+        f'<meta property="og:description" content="{d}">',
+        f'<meta property="og:image" content="{page["image"]}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        f'<meta name="twitter:title" content="{t}">',
+        f'<meta name="twitter:description" content="{d}">',
+        f'<meta name="twitter:image" content="{page["image"]}">',
+        '<meta name="apple-itunes-app" content="app-id=6820995435">',
+        # width/height on images reserve their space while loading; this
+        # keeps their height following the page's CSS widths (zero
+        # specificity, so any page rule still wins).
+        '<style>:where(img[width][height]){height:auto}</style>',
+    ]
+    for data in structured(name, page):
+        tags.append('<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "</script>")
+    return "<!-- seo (scripts/seo-pages.py) -->\n" + "\n".join(tags) + "\n<!-- /seo -->\n"
+
+
+def size_of(folder, src):
+    path = os.path.join(folder, src.split("?")[0])
+    if not os.path.isfile(path):
+        return None
+    if path.endswith(".svg"):
+        m = re.search(r'viewBox="[\d.\-]+ [\d.\-]+ ([\d.]+) ([\d.]+)"', open(path).read(3000))
+        return (round(float(m.group(1))), round(float(m.group(2)))) if m else None
+    with Image.open(path) as im:
+        return im.size
+
+
+def fix_images(folder, html):
+    def one(m):
+        tag = m.group(0)
+        src = re.search(r'src="([^"]+)"', tag)
+        if not src or src.group(1).startswith(("http", "data:")):
+            return tag
+        # Not in the Apps cards' fixed-height frames, whose layout relies on
+        # the image's own size.
+        framed = re.search(r'class="shot shot-(?:phone|watch|tv)"[^>]*>\s*$', html[max(0, m.start() - 120):m.start()])
+        if "width=" not in tag and not framed:
+            wh = size_of(folder, src.group(1))
+            if wh:
+                tag = tag.replace("<img ", f'<img width="{wh[0]}" height="{wh[1]}" ', 1)
+        if 'alt=""' in tag and "about-img/" in src.group(1):
+            cap = re.search(r"^\s*(?:</[^>]+>\s*)*<figcaption[^>]*>(.*?)</figcaption>", html[m.end():m.end() + 400], re.S)
+            if cap:
+                text = " ".join(re.sub(r"<[^>]+>", " ", cap.group(1)).split())
+                if text:
+                    tag = tag.replace('alt=""', f'alt="Chirp app: {esc(text)}"', 1)
+        return tag
+    return re.sub(r"<img [^>]*>", one, html)
+
+
+def store_links(html):
+    """Write the App Store addresses into the page (site.js used to fill
+    them in), so links work without JavaScript and search engines see them."""
+    html = re.sub(r'(<a [^>]*data-appstore(?:-badge)?\b[^>]*?)href="#"', rf'\1href="{STORE["chirp"]}"', html)
+    html = re.sub(r'(<a [^>]*data-livestore\b[^>]*?)href="#"', rf'\1href="{STORE["live"]}"', html)
+    html = re.sub(r'(<a [^>]*data-litestore\b[^>]*?)href="#"', rf'\1href="{STORE["lite"]}"', html)
+    html = re.sub(r'(<a [^>]*data-tvstore\b[^>]*?)href="#"', rf'\1href="{STORE["tv"]}"', html)
+    html = re.sub(r'(<a [^>]*data-appstore\b[^>]*?) hidden\b', r"\1", html)
+    html = re.sub(r'(<[a-z]+ [^>]*data-appstore-soon\b)(?![^>]*\bhidden\b)', r"\1 hidden", html)
+    return html
+
+
+def main(folder):
+    for name, page in PAGES.items():
+        path = os.path.join(folder, name)
+        html = open(path, encoding="utf-8").read()
+        html = re.sub(r"<!-- seo \(scripts/seo-pages.py\) -->.*?<!-- /seo -->\n", "", html, flags=re.S)
+        # Old single tags the block replaces.
+        html = re.sub(r'<meta name="description"[^>]*>\n?', "", html)
+        html = re.sub(r'<meta property="og:[a-z_]+"[^>]*>\n?', "", html)
+        html = re.sub(r'<link rel="canonical"[^>]*>\n?', "", html)
+        html = re.sub(r"<title>.*?</title>", f"<title>{esc(page['title'])}</title>", html, count=1, flags=re.S)
+        html = html.replace("</title>", "</title>\n" + head_block(name, page).rstrip("\n"), 1)
+        html = fix_images(folder, html)
+        html = store_links(html)
+        open(path, "w", encoding="utf-8").write(html)
+        print("ok", name)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

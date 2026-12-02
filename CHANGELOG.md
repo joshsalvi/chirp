@@ -1,3 +1,10 @@
+## 0.5.19.as — 2026-12-02 — ENHANCEMENT — Faster app, website search
+
+- Bird photos from iNaturalist load at 1024 px instead of 2048 px, about a third of the download; the full-screen view keeps the full size.
+- The app loads only its own theme's fonts.
+- Multi-site servers: the life list, statistics and settings caches keep each site's entries, and a station upload clears only its own site's.
+- Website: titles, descriptions, canonical addresses, link previews and structured data for every page; /guide and similar short addresses redirect to the page; App Store links work without JavaScript.
+
 ## 0.5.19.ar — 2026-11-30 — ENHANCEMENT — Gestures
 
 - Swipe sideways on a recording to move to the next or previous one from the list you opened it from; ‹ › buttons and the arrow keys do the same. Back returns to the list.

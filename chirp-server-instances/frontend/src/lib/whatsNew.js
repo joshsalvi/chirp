@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.5.19.ar',
+  version: '0.5.19.as',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.5.19.l',
@@ -37,6 +37,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.5.19.as', summary: 'Faster: bird photos load at a third of the size, less to download before the app appears.' },
     { version: '0.5.19.ar', summary: 'Swipe between recordings, tap a tab again to jump to the top, swipe the More menu down to close it.' },
     { version: '0.5.19.aq', summary: 'Drag the playback bar to move through a recording, with a finger or a mouse.' },
     { version: '0.5.19.ap', summary: 'Short calls stay visible on Chirp Lite recording pictures.' },

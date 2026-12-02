@@ -1251,6 +1251,10 @@ async def _website_elsewhere(request, call_next):
     # The website (about, guides, support, privacy) lives on ourchirp.com;
     # other servers send old links and bookmarks there.
     p = request.url.path
+    if request.method in ("GET", "HEAD") and (to := _website.pretty_redirect(p)):
+        from fastapi.responses import RedirectResponse
+        q = f"?{request.url.query}" if request.url.query else ""
+        return RedirectResponse(f"{to}{q}", status_code=301)
     if not _website.HOSTS_WEBSITE and request.method in ("GET", "HEAD") and _website.website_page(p):
         from fastapi.responses import RedirectResponse
         q = f"?{request.url.query}" if request.url.query else ""
@@ -1373,10 +1377,22 @@ def _crawler_file(name: str):
     if name == "robots.txt":
         if not _w.HOSTS_WEBSITE:
             return PlainTextResponse("User-agent: *\nDisallow: /\n")
-        allow = "".join(f"Allow: /{p}\n" for p in _SITEMAP_PAGES) + "Allow: /about-img/\nAllow: /$\n"
+        # The pages, plus the files they need to render (search engines draw
+        # the page before indexing it).
+        assets = ["about-img/", "badges/", "docs.css", "site.js", "logo.svg", "icon-192.png", "lite-icon-192.png",
+                  "favicon.svg", "favicon.ico", "apple-touch-icon.png"]
+        allow = "".join(f"Allow: /{p}\n" for p in _SITEMAP_PAGES + assets) + "Allow: /$\n"
         return PlainTextResponse(f"User-agent: *\n{allow}Disallow: /\n\nSitemap: {base}/sitemap.xml\n")
     if name == "sitemap.xml" and _w.HOSTS_WEBSITE:
-        urls = "".join(f"<url><loc>{base}/{p}</loc></url>" for p in _SITEMAP_PAGES)
+        import datetime as _dt
+
+        def _lastmod(p):
+            f = STATIC_DIR / (p if p.endswith(".html") else p + ".html")
+            try:
+                return f"<lastmod>{_dt.datetime.utcfromtimestamp(f.stat().st_mtime).date().isoformat()}</lastmod>"
+            except OSError:
+                return ""
+        urls = "".join(f"<url><loc>{base}/{p}</loc>{_lastmod(p)}</url>" for p in _SITEMAP_PAGES)
         from fastapi.responses import Response
         return Response('<?xml version="1.0" encoding="UTF-8"?>'
                         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>',
@@ -1420,6 +1436,8 @@ def spa_response(full_path: str, request, static_dir: Path):
     page = "lite.html" if full_path.strip("/").split("/", 1)[0] == "lite" else "index.html"
     index = static_dir / page
     if index.exists():
+        if page == "index.html" and not full_path.strip("/") and _website.HOSTS_WEBSITE:
+            return HTMLResponse(_website.root_page(index), headers={"Cache-Control": "no-cache"})
         return FileResponse(str(index))
     return HTMLResponse("<h1>Chirp</h1>")
 

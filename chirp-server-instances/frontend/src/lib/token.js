@@ -52,8 +52,18 @@ function isOwnServer(path) {
   try { return new URL(path, window.location.href).origin === window.location.origin } catch { return false }
 }
 
+// iNaturalist's "original" photos run to 2048 px and about 1 MB; its
+// 1024 px "large" copy (about 300 KB) is plenty for cards and headers. The
+// full-screen photo view uses the address as is.
+const INAT_ORIGINAL = /^(https:\/\/(?:static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com)\/photos\/\d+\/)original(\.\w+)$/i
+export function displayPhoto(url) {
+  const m = typeof url === 'string' && url.match(INAT_ORIGINAL)
+  return m ? `${m[1]}large${m[2]}` : url
+}
+
 export function mediaUrl(path) {
   if (!path) return path
+  path = displayPhoto(path)
   const token = tokenStore.get()
   if (!token || !isOwnServer(path)) return path
   const sep = path.includes('?') ? '&' : '?'

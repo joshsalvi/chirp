@@ -27,6 +27,45 @@ def website_page(path: str) -> bool:
     return path in WEBSITE_PAGES or path.startswith("about-img/")
 
 
+# Short addresses people type or link to: one permanent address per page.
+PRETTY = {"setup", "guide", "troubleshooting", "support", "testflight", "privacy"}
+
+
+def pretty_redirect(path: str):
+    """/guide → /guide.html (301) on ourchirp.com, so search engines see one
+    address per page instead of the guide and an app page at /guide."""
+    p = path.strip("/")
+    return f"/{p}.html" if HOSTS_WEBSITE and p in PRETTY else None
+
+
+# The app page at ourchirp.com/ is the sign-in screen. For search engines
+# and link previews it points to the About page, which describes Chirp.
+ROOT_HEAD = (
+    '<link rel="canonical" href="https://ourchirp.com/about" />\n'
+    '  <meta property="og:type" content="website" />\n'
+    '  <meta property="og:site_name" content="Chirp" />\n'
+    '  <meta property="og:url" content="https://ourchirp.com/about" />\n'
+    '  <meta property="og:title" content="Chirp: know every bird in your yard by its song" />\n'
+    '  <meta property="og:description" content="A station in your yard records bird calls, BirdNET names each bird, '
+    'and the Chirp app shows what it heard." />\n'
+    '  <meta property="og:image" content="https://ourchirp.com/about-img/0-dashboard.jpg" />\n'
+    '  <meta name="twitter:card" content="summary_large_image" />\n'
+    '  <meta name="apple-itunes-app" content="app-id=6820995435" />\n'
+)
+_root_page = {}
+
+
+def root_page(index_path) -> str:
+    """index.html with ROOT_HEAD added, read once per file version."""
+    import os as _os
+    key = (str(index_path), _os.path.getmtime(index_path))
+    if key not in _root_page:
+        html = open(index_path, encoding="utf-8").read()
+        _root_page.clear()
+        _root_page[key] = html.replace("</title>", "</title>\n  " + ROOT_HEAD.rstrip("\n"), 1)
+    return _root_page[key]
+
+
 CANONICAL_HOST = "ourchirp.com"
 _WWW = "www." + CANONICAL_HOST
 

@@ -60,16 +60,26 @@ def photo_of(p: Optional[BirdProfile]) -> Optional[str]:
     return p.photo_url or None
 
 
+_INAT_ORIGINAL = re.compile(r"^(https://(?:static\.inaturalist\.org|inaturalist-open-data\.s3\.amazonaws\.com)/photos/\d+/)original(\.\w+)$", re.I)
+
+
+def display_photo(url: str) -> str:
+    """iNaturalist's 1024 px "large" copy in place of its 2048 px original
+    (about 300 KB instead of 1 MB): plenty for a phone-width photo."""
+    m = _INAT_ORIGINAL.match(url or "")
+    return f"{m.group(1)}large{m.group(2)}" if m else url
+
+
 def profile_photos(db, p: BirdProfile, extra: int = 5, yours: int = 4) -> list:
     """A bird's photos, main one first: the profile's, up to `extra` more from
     iNaturalist/Wikipedia, then up to `yours` uploaded at this site."""
     photos = []
     main = photo_of(p)
     if main:
-        photos.append({"url": main, "credit": p.photo_credit})
+        photos.append({"url": display_photo(main), "credit": p.photo_credit})
     for x in (p.extra_photos or [])[:extra]:
         if x.get("url") and x["url"] != main:
-            photos.append({"url": x["url"], "credit": x.get("credit")})
+            photos.append({"url": display_photo(x["url"]), "credit": x.get("credit")})
     if yours:
         for bp in (db.query(BirdPhoto).filter(BirdPhoto.bird_profile_id == p.id, BirdPhoto.ai_match.isnot(False))
                    .order_by(BirdPhoto.uploaded_at.desc()).limit(yours).all()):
