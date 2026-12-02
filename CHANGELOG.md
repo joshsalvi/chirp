@@ -1,3 +1,7 @@
+## 0.5.19.at — 2026-12-02 — ENHANCEMENT — Photo carousels
+
+- Photo carousels (dashboard, bird profiles) load the first photo first, at high priority; the others load as you swipe toward them.
+
 ## 0.5.19.as — 2026-12-02 — ENHANCEMENT — Faster app, website search
 
 - Bird photos from iNaturalist load at 1024 px instead of 2048 px, about a third of the download; the full-screen view keeps the full size.

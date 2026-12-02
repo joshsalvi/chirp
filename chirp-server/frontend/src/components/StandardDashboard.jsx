@@ -27,7 +27,7 @@ function hourIn(tz) {
   catch { return new Date().getHours() }
 }
 
-function Photo({ src, className, style, alt = '', onLoad }) {
+function Photo({ src, className, style, alt = '', onLoad, eager = false }) {
   const [bad, setBad] = useState(false)
   if (!src || bad) {
     return (
@@ -36,7 +36,8 @@ function Photo({ src, className, style, alt = '', onLoad }) {
       </div>
     )
   }
-  return <img src={mediaUrl(src)} alt={alt} className={className} style={style} onError={() => setBad(true)} onLoad={onLoad} loading="lazy"/>
+  return <img src={mediaUrl(src)} alt={alt} className={className} style={style} onError={() => setBad(true)} onLoad={onLoad}
+              loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined}/>
 }
 
 // The latest bird's photo fills its box, and the box takes roughly the
@@ -54,7 +55,7 @@ function HeroPhoto({ hero }) {
     <div className="sd-hero-photo" style={style}>
       <PhotoCarousel items={photos} label={`Photos of ${hero.name}`} renderSlide={(src, i) => (
         <Link to={to} aria-label={hero.name} className="block w-full h-full">
-          <Photo src={src} alt={i ? '' : hero.name} className="w-full h-full object-cover"
+          <Photo src={src} alt={i ? '' : hero.name} className="w-full h-full object-cover" eager={!i}
                  onLoad={i ? undefined : e => { const im = e.currentTarget; if (im.naturalHeight) setRatio(im.naturalWidth / im.naturalHeight) }}/>
         </Link>
       )}/>
