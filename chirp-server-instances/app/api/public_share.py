@@ -163,21 +163,22 @@ def _page(token: str, db, share, rec, base: str) -> str:
             seen.add(d.common_name)
             birds.append({"name": d.common_name, "sci": d.scientific_name or "", "at": round(d.start_time, 1),
                           "conf": round(d.confidence * 100), "color": colors.get(d.common_name, "#ef4444")})
-    # One link per detection; detections that overlap in time share one
-    # longer link covering all of them.
-    groups = []
+    # One link per identification: a bird's overlapping (or touching)
+    # detection windows join into one longer link, start to stop. BirdNET's
+    # 5 s windows step every 2.5 s, so a bird that keeps calling is one link.
+    groups, open_ = [], {}
     for d in dets:
         st, en = float(d.start_time or 0), float(d.end_time or d.start_time or 0)
-        if groups and st < groups[-1]["end"]:
-            g = groups[-1]
+        g = open_.get(d.common_name)
+        if g is not None and st <= g["end"] + 0.01:
             g["end"] = max(g["end"], en)
+            g["conf"] = max(g["conf"], round(d.confidence * 100))
         else:
-            g = {"start": st, "end": en, "ids": {}}
+            g = {"start": st, "end": en, "name": d.common_name, "sci": d.scientific_name or "",
+                 "conf": round(d.confidence * 100), "color": colors.get(d.common_name, "#ef4444")}
+            open_[d.common_name] = g
             groups.append(g)
-        prev = g["ids"].get(d.common_name)
-        if prev is None or d.confidence > prev["conf"]:
-            g["ids"][d.common_name] = {"name": d.common_name, "sci": d.scientific_name or "",
-                                       "conf": round(d.confidence * 100), "color": colors.get(d.common_name, "#ef4444")}
+    groups.sort(key=lambda g: (g["start"], -g["conf"]))
     regions = [{"s": d.start_time or 0, "e": d.end_time or 0, "c": colors.get(d.common_name, "#ef4444"),
                 "t": f"{d.common_name} {round(d.confidence * 100)}%"} for d in dets]
     top = max(out.detections, key=lambda d: d.confidence) if out.detections else None
@@ -194,12 +195,10 @@ def _page(token: str, db, share, rec, base: str) -> str:
     def mmss(t: float) -> str:
         return f"{int(t // 60)}:{t % 60:04.1f}"
     def row(g) -> str:
-        ids = sorted(g["ids"].values(), key=lambda i: -i["conf"])
-        names = "".join(f'<span class="n" style="--c:{e(i["color"])}">{e(i["name"])}<span class="cf">{i["conf"]}%</span></span>'
-                        f'<span class="s">{e(i["sci"])}</span>' for i in ids)
-        many = f' class="many"' if len(ids) > 1 else ""
-        return (f'<li><button type="button" data-at="{g["start"]:.2f}" data-to="{g["end"]:.2f}"{many} style="--c:{e(ids[0]["color"])}">'
-                f'<span class="t">{mmss(g["start"])}<br>–{mmss(g["end"])}</span><span class="ids">{names}</span></button></li>')
+        return (f'<li><button type="button" data-at="{g["start"]:.2f}" data-to="{g["end"]:.2f}" style="--c:{e(g["color"])}">'
+                f'<span class="t">{mmss(g["start"])}<br>–{mmss(g["end"])}</span>'
+                f'<span class="ids"><span class="n">{e(g["name"])}<span class="cf">{g["conf"]}%</span></span>'
+                f'<span class="s">{e(g["sci"])}</span></span></button></li>')
     rows = "".join(row(g) for g in groups)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -239,7 +238,7 @@ h1{{font:600 clamp(28px,7vw,40px)/1.1 Georgia,"Lora",serif;margin:20px 0 4px;let
 .opts label{{display:flex;gap:6px;align-items:center;cursor:pointer}}
 .spec{{display:block;width:100%;border-radius:12px;margin-top:14px;background:#0b140d}}
 ul{{list-style:none;padding:0;margin:0}}li button{{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:64px 1fr;gap:2px 12px;padding:12px 8px;border-top:1px solid #22332a;cursor:pointer;border-left:3px solid var(--c,#f2c230)}}
-li button.many{{background:rgba(255,255,255,.03)}}li button.on{{background:#1c2e21}}li button:focus-visible{{outline:2px solid #eab308;outline-offset:-2px}}
+li button.on{{background:#1c2e21}}li button:focus-visible{{outline:2px solid #eab308;outline-offset:-2px}}
 .ids{{display:grid;gap:1px 0}}.cf{{margin-left:auto;color:#a9b4a5;font:12px ui-monospace,monospace}}
 li button:hover{{background:#16241a}}.t{{color:var(--c,#f2c230);line-height:1.35;font:13px ui-monospace,monospace;padding-top:3px}}.n{{font-weight:600;display:flex;align-items:center;gap:8px}}.n:before{{content:"";width:10px;height:10px;border-radius:3px;background:var(--c,#f2c230);flex:none}}.s{{color:#a9b4a5;font-style:italic;font-size:14px}}
 .h2{{font-size:13px;font-weight:600;color:#a9b4a5;text-transform:uppercase;letter-spacing:.06em;margin:24px 0 6px}}
@@ -262,18 +261,18 @@ footer a{{color:#f2c230;text-decoration:none}}
   <audio id="a" preload="metadata" src="/s/{e(token)}/audio"></audio>
 </section>
 <img class="spec" src="/s/{e(token)}/spectrogram.png" alt="Spectrogram of the recording, with each bird marked where it sings" loading="lazy">
-{f'<h2 class="h2">{len(dets)} detection{"s" if len(dets) != 1 else ""} · tap one to hear it</h2><ul aria-label="Detections">{rows}</ul>' if rows else ''}
+{f'<h2 class="h2">{len(groups)} identification{"s" if len(groups) != 1 else ""} · tap one to hear it</h2><ul aria-label="Detections">{rows}</ul>' if rows else ''}
 <footer><span>{e(until)}</span><a href="/about">Chirp: know every bird in your yard →</a></footer>
 </main>
 <script>
-const D={data},N=200,H=26;let stopAt=null,onBtn=null;const $=id=>document.getElementById(id);const a=$('a'),wave=$('wave'),scrub=$('scrub'),bars=$('bars'),ic=$('icon');
+const D={data},N=200,H=26;let stopAt=null,onBtn=null,last=-1,el=[];const $=id=>document.getElementById(id);const a=$('a'),wave=$('wave'),scrub=$('scrub'),bars=$('bars'),ic=$('icon');
 const fmt=s=>!s||isNaN(s)?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const len=()=>isFinite(a.duration)&&a.duration>0?a.duration:D.duration;
 const T=D.duration||1;$('rgs').innerHTML=D.regions.map(r=>`<div class="rg" title="${{r.t.replace(/"/g,'&quot;')}}" style="left:${{r.s/T*100}}%;width:${{Math.max(.3,(r.e-r.s)/T*100)}}%;background:${{r.c}};border-left:2px solid ${{r.c}}"></div>`).join('');
-let el=[];function setBars(h){{bars.innerHTML=h.map(v=>`<i style="height:${{Math.max(2,v)*2}}px"></i>`).join('');el=[...bars.children];last=-1;draw();}}
+function setBars(h){{bars.innerHTML=h.map(v=>`<i style="height:${{Math.max(2,v)*2}}px"></i>`).join('');el=[...bars.children];last=-1;draw();}}
 setBars(Array.from({{length:N}},(_,i)=>4+Math.abs(Math.sin(i*.18)*10+Math.sin(i*.07)*6)));
 fetch('/s/{e(token)}/waveform').then(r=>r.ok?r.json():null).then(d=>{{if(!d||!Array.isArray(d.waveform))return;const raw=d.waveform.map(([m,x])=>Math.abs(x-m)),pk=Math.max(...raw,.001);setBars(raw.map(v=>Math.max(2,Math.round(v/pk*H))));}}).catch(()=>{{}});
-let last=-1;function draw(){{if(stopAt!=null&&a.currentTime>=stopAt){{a.pause();stopAt=null;}}const d=len(),t=a.currentTime,f=d>0?Math.min(1,t/d):0,p=(f*100)+'%';$('ph').style.left=p;$('fl').style.width=p;$('th').style.left=p;
+function draw(){{if(stopAt!=null&&a.currentTime>=stopAt){{a.pause();stopAt=null;}}const d=len(),t=a.currentTime,f=d>0?Math.min(1,t/d):0,p=(f*100)+'%';$('ph').style.left=p;$('fl').style.width=p;$('th').style.left=p;
  const k=Math.ceil(f*el.length);if(k!==last){{el.forEach((b,i)=>b.classList.toggle('p',i<k));last=k;}}
  const c=fmt(t)+' / '+fmt(d);$('tm').textContent=c;$('clock').textContent=c;scrub.setAttribute('aria-valuenow',Math.round(t));}}
 a.addEventListener('timeupdate',draw);a.addEventListener('loadedmetadata',draw);

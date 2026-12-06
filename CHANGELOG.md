@@ -1,3 +1,8 @@
+## 0.5.19.aw — 2026-12-06 — CRITICAL — Shared page playback
+
+- Shared pages' play button, scrub bar and links work again (a script error stopped them in 0.5.19.av).
+- Each bird gets one link per stretch it calls, start to stop; its overlapping detection windows join, other birds keep their own links.
+
 ## 0.5.19.av — 2026-12-06 — ENHANCEMENT — Shared page player
 
 - Shared pages use the recording page's player: waveform with each detection shaded in its spectrogram colour, playhead and scrub bar.

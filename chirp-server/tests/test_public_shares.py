@@ -46,7 +46,8 @@ def test_public_page_audio_and_views(client):
     assert views >= 1
 
 
-def test_overlapping_detections_share_one_link(client):
+def test_each_bird_one_link_per_stretch(client):
+    """Overlapping windows of one bird join; different birds stay apart."""
     from app.database import SessionLocal
     from app.models import Detection
     db = SessionLocal()
@@ -54,16 +55,19 @@ def test_overlapping_detections_share_one_link(client):
                      confidence=0.7, start_time=2, end_time=5, source="device"))
     db.add(Detection(id="ov-2", recording_id="rec-a", common_name="Carolina Wren", label="Thryothorus ludovicianus_Carolina Wren",
                      confidence=0.8, start_time=7, end_time=9, source="device"))
+    db.add(Detection(id="ov-3", recording_id="rec-a", common_name="Tufted Titmouse", label="Baeolophus bicolor_Tufted Titmouse",
+                     confidence=0.6, start_time=4, end_time=5, source="device"))
     db.commit(); db.close()
     try:
         tok = client.post("/api/v1/recordings/rec-a/share", json={"days": 1}).json()["token"]
         page = client.get(f"/s/{tok}").text
-        assert 'data-at="0.00" data-to="5.00" class="many"' in page        # Blue Jay 0–3 and Titmouse 2–5
+        assert 'data-at="0.00" data-to="3.00"' in page        # Blue Jay
+        assert 'data-at="2.00" data-to="5.00"' in page        # Titmouse: overlaps, but its own link
         assert 'data-at="7.00" data-to="9.00"' in page
-        assert page.count("data-to=") == 2
+        assert page.count("data-to=") == 3
     finally:
         db = SessionLocal()
-        db.query(Detection).filter(Detection.id.in_(["ov-1", "ov-2"])).delete(synchronize_session=False)
+        db.query(Detection).filter(Detection.id.in_(["ov-1", "ov-2", "ov-3"])).delete(synchronize_session=False)
         db.commit(); db.close()
 
 
