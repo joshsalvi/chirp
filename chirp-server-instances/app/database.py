@@ -324,6 +324,10 @@ def _migrate_columns(target_engine=None):
     # Startup runs ALTER TABLE ADD COLUMN for any that are missing.
     # Safe to run repeatedly — skips already-existing columns.
     pending = {
+        "share_tokens": [
+            ("created_by",     "VARCHAR"),
+            ("last_viewed_at", "DATETIME"),
+        ],
         "recordings": [
             ("inat_observation_id",  "VARCHAR"),
             ("inat_observation_url", "VARCHAR"),
@@ -557,6 +561,8 @@ def _migrate_columns(target_engine=None):
             ("server_reanalyze_on_upload",     "BOOLEAN"),
             ("server_reanalyze_delete_device", "BOOLEAN"),
             ("show_deleted_detections",        "BOOLEAN"),
+            ("public_shares_enabled",          "BOOLEAN DEFAULT 1"),
+            ("share_default_days",             "INTEGER DEFAULT 30"),
             ("range_maps_enabled",          "BOOLEAN"),
             ("observation_heatmap_enabled", "BOOLEAN"),
             # Explicit DEFAULT 1 (unlike the two flags just above, which

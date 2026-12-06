@@ -73,8 +73,11 @@ final class Listener: ObservableObject {
     private var clips: [Int: [Float]] = [:]
     private let locator = LocationOnce()
     private let recorder = SessionRecorder()
-    private let playEngine = AVAudioEngine()
-    private let player = AVAudioPlayerNode()
+    /// Station playback. Built fresh for each listen (makePlayback), so a
+    /// route or format change since the last one can't leave it unable to start.
+    private var playEngine = AVAudioEngine()
+    private var player = AVAudioPlayerNode()
+    private var routeObserver: NSObjectProtocol?
     private var stationTask: Task<Void, Never>?
     private var stitcher = StationStitcher()
     private var stationSinceAnalysis = 0
@@ -134,6 +137,7 @@ final class Listener: ObservableObject {
             stationPlaying = false
             playEngine.mainMixerNode.removeTap(onBus: 0)
             player.stop(); playEngine.stop()
+            if let o = routeObserver { NotificationCenter.default.removeObserver(o); routeObserver = nil }
         } else {
             engine.inputNode.removeTap(onBus: 0)
             engine.stop()
@@ -242,23 +246,7 @@ final class Listener: ObservableObject {
                 try session.setActive(true)
                 guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: BirdNET.sampleRate,
                                                  channels: 1, interleaved: false) else { return }
-                if player.engine == nil { playEngine.attach(player) }
-                playEngine.connect(player, to: playEngine.mainMixerNode, format: format)
-                // Level bars from the sound as it plays, so they move smoothly.
-                playEngine.mainMixerNode.removeTap(onBus: 0)
-                playEngine.mainMixerNode.installTap(onBus: 0, bufferSize: 2048, format: nil) { [weak self] buffer, _ in
-                    guard let ch = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
-                    ScopeFeed.shared.append(Array(UnsafeBufferPointer(start: ch, count: Int(buffer.frameLength))),
-                                            sampleRate: buffer.format.sampleRate)
-                    var sum: Float = 0
-                    for i in 0..<Int(buffer.frameLength) { sum += ch[i] * ch[i] }
-                    let rms = (sum / Float(buffer.frameLength)).squareRoot()
-                    Task { @MainActor [weak self] in
-                        guard let self, self.stationPlaying else { return }
-                        self.push(level: rms)
-                    }
-                }
-                try playEngine.start()
+                try await makePlayback(format: format)
                 ClipPlayer.listenerActive = true
                 queuedSeconds = 0; reserveTarget = 3.5; stationPlaying = false; answerTimes = []
                 recorder.begin()
@@ -302,7 +290,71 @@ final class Listener: ObservableObject {
                     }
                 }
             } catch {
-                state = .failed("Couldn't start: \(error.localizedDescription)"); DiagLog.note("listen: \(self.state)")
+                state = .failed("Couldn't start the station's sound. Try again; if it keeps happening, restart Chirp Live. (\((error as NSError).code))")
+                DiagLog.note("listen: \(self.state)")
+            }
+        }
+    }
+
+    /// A new engine and player for station sound, started. iOS sometimes
+    /// refuses to start one (error -50) right after the audio route or the
+    /// session changed; then it waits a moment, renews the session and tries
+    /// a fresh engine once more.
+    private func makePlayback(format: AVAudioFormat) async throws {
+        let session = AVAudioSession.sharedInstance()
+        var lastError: Error?
+        for attempt in 0..<3 {
+            let engine = AVAudioEngine(), node = AVAudioPlayerNode()
+            engine.attach(node)
+            engine.connect(node, to: engine.mainMixerNode, format: format)
+            // Level bars from the sound as it plays, so they move smoothly.
+            engine.mainMixerNode.installTap(onBus: 0, bufferSize: 2048, format: nil) { [weak self] buffer, _ in
+                guard let ch = buffer.floatChannelData?[0], buffer.frameLength > 0 else { return }
+                ScopeFeed.shared.append(Array(UnsafeBufferPointer(start: ch, count: Int(buffer.frameLength))),
+                                        sampleRate: buffer.format.sampleRate)
+                var sum: Float = 0
+                for i in 0..<Int(buffer.frameLength) { sum += ch[i] * ch[i] }
+                let rms = (sum / Float(buffer.frameLength)).squareRoot()
+                Task { @MainActor [weak self] in
+                    guard let self, self.stationPlaying else { return }
+                    self.push(level: rms)
+                }
+            }
+            engine.prepare()
+            do {
+                try engine.start()
+                playEngine = engine; player = node
+                watchRoute(format: format)
+                return
+            } catch {
+                lastError = error
+                DiagLog.note("station playback start \(attempt + 1): \((error as NSError).domain) \((error as NSError).code)")
+                engine.mainMixerNode.removeTap(onBus: 0)
+                engine.stop()
+                try? session.setActive(false, options: .notifyOthersOnDeactivation)
+                try await Task.sleep(for: .milliseconds(300 * (attempt + 1)))
+                try session.setCategory(.playback, mode: .default)
+                try session.setActive(true)
+            }
+        }
+        throw lastError ?? NSError(domain: "ChirpLive", code: -50)
+    }
+
+    /// Headphones, AirPods or a speaker joining or leaving stops the engine;
+    /// start it again and carry on from what is queued.
+    private func watchRoute(format: AVAudioFormat) {
+        if let o = routeObserver { NotificationCenter.default.removeObserver(o) }
+        routeObserver = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange,
+                                                               object: playEngine, queue: .main) { [weak self] _ in
+            Task { @MainActor [weak self] in
+                guard let self, self.stationTask != nil else { return }
+                do {
+                    self.playEngine.prepare()
+                    try self.playEngine.start()
+                    if self.stationPlaying { self.player.play() }
+                } catch {
+                    DiagLog.note("station playback restart: \((error as NSError).code)")
+                }
             }
         }
     }

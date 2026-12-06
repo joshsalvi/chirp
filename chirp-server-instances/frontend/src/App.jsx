@@ -1,4 +1,4 @@
-import { Routes, Route, NavLink, useNavigate, Navigate, useLocation, useNavigationType } from 'react-router-dom'
+import { Routes, Route, NavLink, useNavigate, Navigate, useLocation, useNavigationType, useParams } from 'react-router-dom'
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, lazy, Suspense } from 'react'
 import { LayoutDashboard, Mic, MapPin, Settings, Activity, BarChart2, Bell, Upload, Award, Users, LogOut, User, Radio, ChevronLeft, ChevronRight, Menu, X, Feather, Terminal, ChevronDown, BookOpen, MessageSquare, GitBranch, FileText, AudioLines, Shield, Moon, RefreshCw } from 'lucide-react'
 import { createWebSocket, api, tokenStore, markNavigation } from './lib/api'
@@ -86,6 +86,13 @@ function prefetchPages() {
 // sign-in or another site never reuses it.
 const ME_CACHE_KEY = 'chirp_me_cache'
 // Shown while signed in through "Try the demo" (api/auth.py).
+// Links made before share pages existed (/share/<token>) open the public page.
+function OldShareLink() {
+  const { token } = useParams()
+  useEffect(() => { window.location.replace(`/s/${encodeURIComponent(token)}`) }, [token])
+  return null
+}
+
 function DemoBanner() {
   return (
     <div className="flex items-center justify-center gap-2 px-3 py-1.5 text-xs flex-wrap text-center"
@@ -922,7 +929,7 @@ export default function App() {
                 <Route path="/changelog"      element={<Changelog/>}/>
                 <Route path="/logs"          element={<Logs/>}/>
                 <Route path="/techdocs"      element={<TechDocs/>}/>
-                <Route path="/share/:token"   element={<RecordingDetail shared/>}/>
+                <Route path="/share/:token"   element={<OldShareLink/>}/>
               </Routes>
             </Suspense>
           </ErrorBoundary>

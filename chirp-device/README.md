@@ -32,6 +32,8 @@ These are two independent `sounddevice` streams opened to the same physical devi
 
 ## Installation
 
+Quickest: in Chirp, open **Devices → Add a station** and run the command it gives you on the Pi. It does everything below and connects the station. By hand:
+
 ```bash
 # CPU-only (BirdNET via Python/TFLite)
 chmod +x install.sh && ./install.sh

@@ -128,6 +128,8 @@ class SettingsIn(BaseModel):
     server_reanalyze_on_upload: Optional[bool] = None
     server_reanalyze_delete_device: Optional[bool] = None
     show_deleted_detections: Optional[bool] = None
+    public_shares_enabled: Optional[bool] = None
+    share_default_days: Optional[int] = None
     range_maps_enabled: Optional[bool] = None
     observation_heatmap_enabled: Optional[bool] = None
     allow_manual_reanalyze: Optional[bool] = None
@@ -273,6 +275,8 @@ class SettingsOut(BaseModel):
     server_reanalyze_on_upload: Optional[bool] = True
     server_reanalyze_delete_device: Optional[bool] = True
     show_deleted_detections: Optional[bool] = False
+    public_shares_enabled: Optional[bool] = True
+    share_default_days: Optional[int] = 30
     range_maps_enabled: Optional[bool] = False
     observation_heatmap_enabled: Optional[bool] = False
     allow_manual_reanalyze: Optional[bool] = True
@@ -388,6 +392,8 @@ _MIGRATION_DEFAULTS = [
     ("server_reanalyze_on_upload",     True),
     ("server_reanalyze_delete_device", True),
     ("show_deleted_detections",        False),
+    ("public_shares_enabled",          True),
+    ("share_default_days",             30),
     ("range_maps_enabled", False),
     ("observation_heatmap_enabled", False),
     ("allow_manual_reanalyze", True),
@@ -552,6 +558,9 @@ def update_settings(body: SettingsIn, background_tasks: BackgroundTasks, db: Ses
     for k in ("exp_nighthawk_start", "exp_nighthawk_end"):
         if k in data and (not isinstance(data[k], str) or not _re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", data[k] or "")):
             raise HTTPException(status_code=422, detail="Night audio times must be HH:MM (24-hour)")
+    if "share_default_days" in data:
+        # 0 = links never expire; otherwise 1 day to 5 years.
+        data["share_default_days"] = int(min(1825, max(0, int(data["share_default_days"]))))
     if "detection_model" in data and data["detection_model"] not in ("birdnet3", "birdnet24"):
         raise HTTPException(status_code=422, detail="detection_model must be birdnet3 or birdnet24")
     if data.get("exp_birdnet3_min_conf") is not None:
@@ -1025,7 +1034,9 @@ def list_device_keys(db: Session = Depends(get_db)):
     endpoint; not a new exposure."""
     s = db.query(AppSettings).first()
     keys = (s.device_api_keys or []) if s else []
-    return [{"id": k["id"], "name": k["name"], "created_at": k.get("created_at"), "key": k.get("key")} for k in keys]
+    return [{"id": k.get("id"), "name": k.get("name") or "Device", "created_at": k.get("created_at"), "key": k.get("key"),
+             # Add a station (services/station_setup.py): when the Pi fetched its script.
+             "setup_fetched_at": k.get("setup_fetched_at")} for k in keys]
 
 
 @router.post("/device-keys", status_code=201)

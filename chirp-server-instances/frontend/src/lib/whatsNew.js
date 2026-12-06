@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.5.19.at',
+  version: '0.5.19.au',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.5.19.l',
@@ -37,6 +37,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.5.19.au', summary: 'Share links with an expiry you choose and a public listening page; add a station with one command; clearer sound when the background changes.' },
     { version: '0.5.19.at', summary: 'Bird photo carousels load the first photo first; the rest follow as you swipe.' },
     { version: '0.5.19.as', summary: 'Faster: bird photos load at a third of the size, less to download before the app appears.' },
     { version: '0.5.19.ar', summary: 'Swipe between recordings, tap a tab again to jump to the top, swipe the More menu down to close it.' },

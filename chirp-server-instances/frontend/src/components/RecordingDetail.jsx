@@ -24,6 +24,7 @@ import { cartoDarkUrl } from '../lib/mapTiles'
 import { scrub } from '../lib/scrub'
 import { useSwipeNav } from '../lib/gestures'
 import { trailAround } from '../lib/recordingTrail'
+import { ShareDialog } from './ShareLinks'
 
 function CollapsibleSection({ title, icon: Icon, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen)
@@ -837,46 +838,6 @@ function DeleteModal({ recording, onDeleted, onClose }) {
   )
 }
 
-// ── Share modal ───────────────────────────────────────────────────────────────
-function ShareModal({ recording, onClose }) {
-  const [shareUrl, setShareUrl] = useState(null)
-  const [copied, setCopied] = useState(false)
-  useEffect(() => {
-    api.recordings.share(recording.id)
-      .then(d => setShareUrl(window.location.origin + d.url))
-  }, [recording.id])
-  return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70"
-         onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="bg-surface-800 border border-surface-600 rounded-2xl w-full max-w-md">
-        <div className="flex items-center justify-between p-5 border-b border-surface-700">
-          <h2 className="font-semibold text-white flex items-center gap-2">
-            <Share2 size={15} className="text-chirp-500"/> Share Recording
-          </h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-200"><X size={18}/></button>
-        </div>
-        <div className="p-5">
-          <p className="text-sm text-gray-400 mb-3">Anyone with this link can view without logging in.</p>
-          {shareUrl
-            ? <div className="flex gap-2">
-                <input className="input flex-1 font-mono text-xs" readOnly value={shareUrl}/>
-                <button className="btn-primary flex items-center gap-1.5 flex-shrink-0"
-                        onClick={async () => {
-                          await navigator.clipboard.writeText(shareUrl)
-                          hapticEvent('success')
-                          setCopied(true); setTimeout(() => setCopied(false), 2000)
-                        }}>
-                  {copied ? <><Check size={13}/> Copied</> : <><Copy size={13}/> Copy</>}
-                </button>
-              </div>
-            : <div className="h-10 bg-surface-700 animate-pulse rounded"/>}
-        </div>
-      </div>
-    </div>,
-    document.body
-  )
-}
-
 // ── Collapsible detection legend ─────────────────────────────────────────────
 function CollapsibleLegend({ detections, isBat, colorPalette }) {
   const [open, setOpen] = useState(false)
@@ -1579,7 +1540,7 @@ export default function RecordingDetail({ shared = false }) {
   const seekRef = useRef(null)
 
   useEffect(() => {
-    const promise = shared ? api.recordings.getShared(token) : api.recordings.get(id)
+    const promise = api.recordings.get(id)
     promise
       .then(data => {
         setRecording(data)
@@ -2245,7 +2206,7 @@ export default function RecordingDetail({ shared = false }) {
                      onClose={() => setShowDelete(false)}/>
       )}
       {showShare && (
-        <ShareModal recording={recording} onClose={() => setShowShare(false)}/>
+        <ShareDialog recording={recording} onClose={() => setShowShare(false)}/>
       )}
 
       {/* Comments — collapsible, open by default */}

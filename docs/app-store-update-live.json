@@ -1,5 +1,5 @@
 {
-  "_comment": "Chirp Live 1.6 update: BUNDLE_ID=com.joshuasalvimd.chirplive python3 scripts/asc.py listing docs/app-store-update-live.json (no screenshots needed; the earlier ones carry over).",
+  "_comment": "Chirp Live update: BUNDLE_ID=com.joshuasalvimd.chirplive python3 scripts/asc.py listing docs/app-store-update-live.json app-store/live-1125 (captioned set from scripts/live-promo.py).",
   "app_info": {
     "name": "Chirp Live: Bird Sound ID",
     "subtitle": "Name birds by their song",
@@ -17,11 +17,20 @@
     "keywords": "bird,birding,birdsong,bird call,identify,birdnet,song,sound,nature,walk,hike,wildlife,audio,owl",
     "support_url": "https://ourchirp.com/support.html",
     "marketing_url": "https://ourchirp.com/about",
-    "whats_new": "• Haptics: a light tap when a new bird appears. Turn it off in Settings → Haptics.\n• No Chirp site? Settings → Sign in → Try the demo station plays a backyard recording while your iPhone names the birds."
+    "whats_new": "• Fixes listening through a Chirp station sometimes failing to start with \"error -50\".\n• Station sound picks up again after AirPods, headphones or a speaker connect or disconnect."
   },
   "review": {
     "demo_account_name": "appreview",
     "demo_account_required": false,
     "notes": "Chirp Live identifies birds from sound on the iPhone, using the BirdNET model. No account is needed and nothing has to be set up.\n\nTo try it: tap Start listening on the first screen and allow the microphone (location is optional). Play bird song near the iPhone, for example a recording from allaboutbirds.org or xeno-canto.org on another device; birds appear within a few seconds. Tap the red button to stop and see the session summary, with each bird's clip to play. Past sessions are in the Sessions tab.\n\nSigning in is optional and only for people who already have an account on a Chirp site (Chirp is a home bird-monitoring system; ourchirp.com hosts sites). Chirp Live doesn't create or delete accounts; accounts are made and deleted on the Chirp site. To look at the signed-in features without a password: Settings → Sign in to a Chirp site → Try the demo station. Its station plays back a recording from a backyard, so Listen with the station names birds at any time. Or sign in to site ourchirp.com as user appreview with the password in the review information. Signed in, sessions are also saved to the site, and the Listen tab offers \"Listen with\" a station, which plays a listening station's microphone in Natick, Massachusetts while the iPhone names the birds.\n\nThe app has no purchases, ads, tracking or user-generated content shared with others. Bird identification: BirdNET (K. Lisa Yang Center for Conservation Bioacoustics, Cornell Lab of Ornithology, and Chemnitz University of Technology), CC BY-NC-SA 4.0; the app is free."
+  },
+  "screenshots": {
+    "APP_IPHONE_67": [
+      "1-listen.png",
+      "2-summary.png",
+      "3-sessions.png",
+      "4-station.png",
+      "5-welcome.png"
+    ]
   }
 }

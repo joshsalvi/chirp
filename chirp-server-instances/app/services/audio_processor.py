@@ -29,7 +29,7 @@ import os
 # boost=apply_noise_reduction fix. v4 = noise profile from the quietest
 # frames, a soft expander between calls, and gain capped by the noise
 # floor instead of boosting every recording's peak to 0.92.
-DSP_VERSION = "v4"
+DSP_VERSION = "v5"
 
 import subprocess
 import uuid
@@ -134,6 +134,41 @@ def quiet_frames_noise(x: np.ndarray, sr: float, pct: float = 25.0):
     return np.concatenate([x[i * n:(i + 1) * n] for i in idx])
 
 
+def reduce_noise_tracking(x: np.ndarray, sr: float, seg_s: float = 6.0, hop_s: float = 4.5,
+                          prop_decrease: float = 0.9) -> np.ndarray:
+    """Stationary spectral gating with a noise profile per 6 s window, taken
+    from that window's quietest frames and crossfaded over 1.5 s. One profile
+    for a whole recording missed backgrounds that change: during a passing
+    car or wind swell it removed under 1 dB, against about 20 dB in the steady
+    parts. Short recordings (under about 9 s) use one profile as before."""
+    kw = dict(sr=sr, stationary=True, prop_decrease=prop_decrease, n_std_thresh_stationary=1.5,
+              freq_mask_smooth_hz=500, time_mask_smooth_ms=64)
+    whole = quiet_frames_noise(x, sr)
+    n, seg, hop = len(x), int(seg_s * sr), int(hop_s * sr)
+    if whole is None:
+        return _noisereduce.reduce_noise(y=x, sr=sr, stationary=False, prop_decrease=0.65)
+    if n <= seg * 1.5:
+        return _noisereduce.reduce_noise(y=x, y_noise=whole, **kw)
+    fade = seg - hop
+    ramp = 0.5 - 0.5 * np.cos(np.linspace(0.0, np.pi, fade))
+    out = np.zeros(n, dtype=np.float64)
+    wsum = np.zeros(n, dtype=np.float64)
+    starts = list(range(0, n - seg, hop)) + [n - seg]
+    for i, a in enumerate(starts):
+        b = a + seg
+        chunk = x[a:b]
+        prof = quiet_frames_noise(chunk, sr)
+        r = _noisereduce.reduce_noise(y=chunk, y_noise=prof if prof is not None else whole, **kw)
+        w = np.ones(seg)
+        if i > 0:
+            w[:fade] = ramp
+        if i < len(starts) - 1:
+            w[-fade:] = ramp[::-1]
+        out[a:b] += r * w
+        wsum[a:b] += w
+    return (out / np.maximum(wsum, 1e-9)).astype(np.float32)
+
+
 def soft_expander(x: np.ndarray, sr: float, depth_db: float = -10.0, open_db: float = 6.0,
                   attack_ms: float = 5.0, release_ms: float = 300.0) -> np.ndarray:
     """Lowers what's left between calls: 10 ms frames at the hiss floor go down
@@ -143,7 +178,10 @@ def soft_expander(x: np.ndarray, sr: float, depth_db: float = -10.0, open_db: fl
     if len(x) < sr * 0.2:
         return x
     r, n = _frame_rms(_hiss_band(x, sr), sr, 10)
-    floor = max(float(np.percentile(r, 20)), 1e-12)
+    # Floor tracked over 4 s, so a louder stretch of background (wind, a car)
+    # is lowered too, not read as calls; never below the whole-clip floor.
+    floor = np.maximum(_ndimage.percentile_filter(r, 20, size=min(401, len(r)), mode="nearest"),
+                       max(float(np.percentile(r, 20)), 1e-12))
     openness = np.clip(20 * np.log10(r / floor) / open_db, 0.0, 1.0)
     target = 10 ** ((1.0 - openness) * depth_db / 20.0)
     a, rl = np.exp(-10.0 / attack_ms), np.exp(-10.0 / release_ms)
@@ -669,6 +707,7 @@ except ImportError:
 
 try:
     import scipy.signal as _spsignal
+    import scipy.ndimage as _ndimage
     _SCIPY_OK = True
 except ImportError:
     _SCIPY_OK = False
@@ -1428,17 +1467,10 @@ class AudioProcessor:
                 # of it than the non-stationary estimate did (measured: about
                 # 2 dB better signal-to-noise before, 10–20 dB now). Smoothed
                 # masks keep it from warbling ("musical noise").
+                # The profile follows the background through the recording
+                # (reduce_noise_tracking above).
                 noise_sample = quiet_frames_noise(filtered, sr)
-                if noise_sample is not None:
-                    reduced = _noisereduce.reduce_noise(
-                        y=filtered, sr=sr, y_noise=noise_sample, stationary=True,
-                        prop_decrease=0.9, n_std_thresh_stationary=1.5,
-                        freq_mask_smooth_hz=500, time_mask_smooth_ms=64,
-                    )
-                else:
-                    reduced = _noisereduce.reduce_noise(
-                        y=filtered, sr=sr, stationary=False, prop_decrease=0.65,
-                    )
+                reduced = reduce_noise_tracking(filtered, sr)
             return reduced, noise_sample
         except Exception as e:
             # Fall back to just the bandpass result if noisereduce itself

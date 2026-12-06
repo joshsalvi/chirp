@@ -405,8 +405,10 @@ export const api = {
       try { msg = extractErrorDetail(JSON.parse(msg)?.detail, msg) } catch {}
       throw new Error(msg)
     },
-    share: (id) => request(`/recordings/${id}/share`, { method: 'POST' }),
-    getShared: (token) => request(`/recordings/shared/${token}`),
+    // days: a number, or null for a link that never expires; omit for the site default.
+    share: (id, days) => request(`/recordings/${id}/share`, { method: 'POST',
+      body: JSON.stringify(days === undefined ? { default: true } : { days }) }),
+    shares: (id) => request(`/recordings/${id}/shares`),
     delete: (id, { deleteFiles=true, hardDelete=true } = {}) => request(`/recordings/${id}?delete_files=${deleteFiles}&hard_delete=${hardDelete}`, { method: 'DELETE' }),
     storageStatus: () => request(`/recordings/storage/status`),
     purgeOrphans: (target, confirm = false) =>
@@ -594,6 +596,9 @@ export const api = {
 
   devices: {
     list: () => request('/devices'),
+    // Add a station: a new key and the one-line command for the Pi (services/station_setup.py).
+    setupCode: (name, serverUrl) => request('/devices/setup-code', { method: 'POST',
+      body: JSON.stringify({ name, server_url: serverUrl }) }),
     get: (id) => request(`/devices/${id}`),
     rename: (id, name) => request(`/devices/${id}`, { method: 'PATCH', body: JSON.stringify({ name }) }),
     pushConfig: (id, config) => request(`/devices/${id}/managed-config`, { method: 'PUT', body: JSON.stringify({ config }) }),
@@ -637,6 +642,10 @@ export const api = {
       const proto = location.protocol === 'https:' ? 'wss' : 'ws'
       return `${proto}://${location.host}/api/v1/logs/server/stream`
     },
+  },
+  shares: {
+    list: (includeExpired = false) => request(`/shares${includeExpired ? '?include_expired=true' : ''}`),
+    revoke: (token) => request(`/shares/${encodeURIComponent(token)}`, { method: 'DELETE' }),
   },
   settings: {
     get: () => request('/settings'),

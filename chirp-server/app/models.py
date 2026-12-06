@@ -891,6 +891,12 @@ class AppSettings(Base):
     # True: all detections counted regardless of recording deletion status
     show_deleted_detections          = Column(Boolean, default=False)
 
+    # Public share links (services/shares.py): whether members may make
+    # them, and how many days a new link lasts unless changed when sharing
+    # (0 = never expires).
+    public_shares_enabled            = Column(Boolean, default=True)
+    share_default_days               = Column(Integer, default=30)
+
     # Range maps — experimental feature, off by default
     # Set to True in Settings to enable range map fetching and display
     range_maps_enabled         = Column(Boolean, default=False)
@@ -1084,8 +1090,10 @@ class ShareToken(Base):
     token        = Column(String, primary_key=True)
     recording_id = Column(String, ForeignKey("recordings.id"), nullable=False, index=True)
     created_at   = Column(DateTime, default=datetime.utcnow)
-    expires_at   = Column(DateTime, nullable=True)
+    expires_at   = Column(DateTime, nullable=True)     # None = never expires
     view_count   = Column(Integer, default=0)
+    created_by   = Column(String, nullable=True)       # username of whoever shared it
+    last_viewed_at = Column(DateTime, nullable=True)
 
 
 class RegionalSpecies(Base):

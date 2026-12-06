@@ -8,7 +8,7 @@ import {
   ChevronDown, Brain, Lock, HardDrive, Sliders, Clock, FlaskConical,
   Palette, CheckCircle, Mail, Send, Smartphone, GripVertical, Stethoscope,
   Download, AlertCircle, CheckCircle2, XCircle, Server, Database, Cpu, Zap, Mic, Activity,
-  Plug, Radio, LayoutDashboard, Sparkles, X, Search, ChevronRight, ChevronLeft, Volume2, AudioLines, Moon, Globe, Calendar, Cloud
+  Plug, Radio, LayoutDashboard, Sparkles, X, Search, ChevronRight, ChevronLeft, Volume2, AudioLines, Moon, Globe, Calendar, Cloud, Share2
 } from 'lucide-react'
 import { api, clearApiCache } from '../lib/api'
 import { saveUrl } from '../lib/download'
@@ -23,6 +23,7 @@ import { setGlobalTimezone } from '../lib/time'
 import { useAppInfo } from '../lib/appVersion'
 import { THEMES, applyTheme, getStoredTheme, getCustomThemes, saveCustomTheme, deleteCustomTheme } from '../lib/theme'
 import UnifiedCard from './UnifiedCard'
+import { SharedLinksSettings } from './ShareLinks'
 const NearMisses = lazy(() => import('./NearMisses'))
 const NightThresholds = lazy(() => import('./NightThresholds'))
 const MyNotifications = lazy(() => import('./MyNotifications'))
@@ -2619,7 +2620,7 @@ function ExpandableError({ text }) {
 // starts the tab's content (see GroupHeader); `blurb` shows on the Settings
 // home list (phones) and under the tab title.
 const SETTINGS_TABS = [
-  { id: 'mine',         label: 'My Notifications',  icon: Bell,         anchor: 'settings-my-notifications',   blurb: 'Your push and email alerts, journals and watched birds', adminOnly: false },
+  { id: 'mine',         label: 'My Notifications',  icon: Bell,         anchor: 'settings-my-notifications',   blurb: 'Your push and email alerts, journals, watched birds and shared links', adminOnly: false },
   { id: 'appearance',   label: 'Appearance',        icon: Palette,      anchor: 'settings-appearance',         blurb: 'Theme, dashboard style, card layout and installing the app', adminOnly: false },
   { id: 'site',         label: 'General',           icon: MapPin,       anchor: 'settings-site-group',         blurb: 'Location, time zone, web address and what everyone sees', adminOnly: true },
   { id: 'detection',    label: 'Detection',         icon: Brain,        anchor: 'settings-detection-group',    blurb: 'BirdNET model and thresholds, night callers, server analysis and recording limits', adminOnly: true },
@@ -2640,6 +2641,7 @@ const CARD_KEYWORDS = {
   'settings-exp-heatmap': 'heatmap, observation map, iNaturalist sightings',
   'settings-exp-nighthawk': 'Nighthawk, night flight calls, migration, night audio, flight calls',
   'settings-pwa': 'install app, home screen, PWA, progressive web app',
+  'settings-shared-links': 'shared links, share recording, public link, expiry, expires, revoke, stop sharing, default link length',
   'settings-my-notifications': 'my notifications, push alerts, email alerts, watched birds, daily digest, journal notifications, station offline',
   'settings-detection-model': 'detection model, BirdNET v3, BirdNET 2.4, model version, minimum confidence, compare, owls',
   'settings-bats': 'bats, bat detection, echolocation, ultrasonic microphone, AudioMoth, species classification, pulse rate, active hours, FM sweep, wobble',
@@ -3707,6 +3709,9 @@ export default function SettingsPage({ currentUser } = {}) {
 
       <GroupHeader id="settings-my-notifications"/>
       <Suspense fallback={<div className="card h-40 animate-pulse"/>}><MyNotifications/></Suspense>
+      <Section icon={Share2} title="Shared Links" id="settings-shared-links">
+        <SharedLinksSettings isAdmin={isAdmin}/>
+      </Section>
 
       <GroupHeader id="settings-appearance"/>
       <ThemeSection />

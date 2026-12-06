@@ -1,3 +1,16 @@
+## 0.5.19.au — 2026-12-06 — ENHANCEMENT — Share links, one-command stations, clearer sound
+
+- Sharing a recording makes a public page (/s/…) with the sound, spectrogram and birds heard; no account needed, no location shown.
+- Each link's expiry is picked when it's made: 1 day to 1 year, or never; 30 days by default.
+- Settings → Shared Links: see and stop links; admins set the default expiry or turn links off for the site.
+- Old /share/… links open the new page.
+- Devices → Add a station: name it, copy one command, paste it on the Pi. It installs Chirp, connects it and starts it; the dialog shows when the Pi has the script and when the station checks in.
+- Enhanced sound tracks a changing background (passing car, wind): noise during a swell drops about 8 dB more; steady parts unchanged.
+
+## 1.4.6 (chirp-device) — 2026-12-06 — ENHANCEMENT — Connect command
+
+- tools/set_server.py writes the server and key into config.yaml, keeping comments; used by Add a station.
+
 ## 0.5.19.at — 2026-12-02 — ENHANCEMENT — Photo carousels
 
 - Photo carousels (dashboard, bird profiles) load the first photo first, at high priority; the others load as you swipe toward them.

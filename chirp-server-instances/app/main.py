@@ -872,7 +872,6 @@ def _is_media_path(path: str) -> bool:
         r"|bat-activity/[^/]+/audio"
         r"|night-calls/(upload|accepting)"
         r"|night-calls/[^/]+/(audio|spectrogram)"
-        r"|recordings/shared/[^/]+"
         r"|devices/pair"
         r"|devices/[^/]+/(config|heartbeat)"
         r"|devices/discover"
@@ -897,6 +896,7 @@ _VIEWER_WRITE_OK = re.compile(
     r"|diagnostics/client"
     r"|recordings/ai-warm"
     r"|recordings/[^/]+/(comments(/[^/]+)?|share)"
+    r"|shares/[^/]+"
     r"|birds/([^/]+/comments(/[^/]+)?|ensure/.*)"
     r"|live-detect/(analyze|save-session)"
     r"|auth/watch-token|auth/lite-token"
@@ -1288,6 +1288,12 @@ app.include_router(watch_router.router, prefix="/api/v1/watch", tags=["watch"])
 app.include_router(tv_router.router, prefix="/api/v1/tv", tags=["tv"])
 app.include_router(lite_router.router, prefix="/api/v1/lite", tags=["lite"])
 app.include_router(near_misses_router.router, prefix="/api/v1/near-misses", tags=["near-misses"])
+from .api import public_share as _public_share
+from .api import station_setup as _station_setup
+app.include_router(_public_share.router, prefix="/api/v1", tags=["shares"])
+app.include_router(_public_share.public_router, tags=["shares"])
+app.include_router(_station_setup.router, prefix="/api/v1", tags=["devices"])
+app.include_router(_station_setup.public_router, tags=["devices"])
 # ourchirp.com only: hosted-site requests, the push relay, traffic (app/website).
 _website.mount(app)
 from .api import support as support_router

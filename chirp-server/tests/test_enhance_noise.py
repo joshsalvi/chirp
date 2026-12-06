@@ -62,3 +62,29 @@ def test_rumble_filter_alone_adds_no_gain(station_clip, tmp_path):
     y, _ = sf.read(AudioProcessor().enhance_audio(path, str(tmp_path), "hp", low_hz=1000,
                                                   apply_noise_reduction=False))
     assert _levels(y, sr)[1] <= _levels(x, sr)[1] + 1    # hiss no louder than the original
+
+
+def test_background_swell_is_cleaned_too(tmp_path):
+    """A passing car or wind swell (background 15 dB louder for ~10 s): the
+    noise profile follows it, so calls still stand above it afterwards."""
+    from scipy import signal
+    from app.services.audio_processor import AudioProcessor
+    sr, D = 48000, 40
+    rng = np.random.default_rng(2)
+    t = np.arange(D * sr) / sr
+    b, a = signal.butter(1, 2000 / (sr / 2))
+    noise = signal.lfilter(b, a, 0.002 * rng.standard_normal(len(t))) * (1 + 5 * np.exp(-((t - 20) / 5) ** 2)) \
+        + 0.0008 * rng.standard_normal(len(t))
+    ch = np.zeros_like(t)
+    for s in np.arange(1.0, D - 1, 2.0):
+        m = (t >= s) & (t < s + 0.3)
+        ch[m] = 0.008 * np.sin(2 * np.pi * (3600 + 900 * (t[m] - s)) * t[m]) * np.hanning(m.sum())
+    p = tmp_path / "swell.wav"
+    sf.write(p, (noise + ch).astype(np.float32), sr, subtype="PCM_16")
+    y, _ = sf.read(AudioProcessor().enhance_audio(str(p), str(tmp_path), "s", low_hz=1000))
+    g = np.dot(y, ch) / np.dot(ch, ch)
+    gaps = ~(np.convolve((np.abs(ch) > 1e-5).astype(float), np.ones(sr // 10), "same") > 0)
+    loud = (t > 15) & (t < 25)
+    before = _db(np.sqrt(np.mean((noise + ch)[gaps & loud] ** 2)))
+    after = _db(np.sqrt(np.mean((y / g)[gaps & loud] ** 2)))
+    assert before - after > 6                              # was under 1 dB with one profile

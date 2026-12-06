@@ -5021,36 +5021,7 @@ def get_waveform(
 
 # ── Share Tokens ──────────────────────────────────────────────────────────────
 
-@router.post("/{recording_id}/share")
-def create_share_link(recording_id: str, db: Session = Depends(get_db)):
-    """Generate a public shareable link for a recording (no auth required to view)."""
-    from ..models import ShareToken
-    rec = db.query(Recording).filter(Recording.id == recording_id).first()
-    if not rec:
-        raise HTTPException(status_code=404, detail="Recording not found")
-    existing = db.query(ShareToken).filter(ShareToken.recording_id == recording_id).first()
-    if existing:
-        return {"token": existing.token, "url": f"/share/{existing.token}"}
-    import secrets
-    token = secrets.token_urlsafe(16)
-    db.add(ShareToken(token=token, recording_id=recording_id))
-    db.commit()
-    return {"token": token, "url": f"/share/{token}"}
-
-
-@router.get("/shared/{token}")
-def get_shared_recording(token: str, db: Session = Depends(get_db)):
-    """Load a shared recording by its share token."""
-    from ..models import ShareToken
-    st = db.query(ShareToken).filter(ShareToken.token == token).first()
-    if not st:
-        raise HTTPException(status_code=404, detail="Share link not found or expired")
-    st.view_count = (st.view_count or 0) + 1
-    db.commit()
-    rec = db.query(Recording).filter(Recording.id == st.recording_id).first()
-    if not rec:
-        raise HTTPException(status_code=404, detail="Recording no longer exists")
-    return recording_to_out(rec, db)
+# Share links: api/public_share.py (made with an expiry, opened at /s/<token>).
 
 
 # ── iNaturalist submission ─────────────────────────────────────────────────────

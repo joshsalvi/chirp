@@ -1,0 +1,68 @@
+"""
+Station setup codes (services/station_setup.py).
+
+  POST /api/v1/devices/setup-code   admin: new key + code + the one-line command
+  GET  /install/{code}              public: the setup script for that code
+"""
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import PlainTextResponse
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from ..database import get_db
+from ..services import station_setup
+from .auth import get_current_user, who_is
+
+router = APIRouter()
+public_router = APIRouter()
+
+
+class SetupIn(BaseModel):
+    name: Optional[str] = None
+    server_url: Optional[str] = None
+
+
+def _origin(request: Request, given: Optional[str]) -> str:
+    """The address the Pi should use: what the app sent when it's a web
+    address, else this request's own host (behind the proxy's headers)."""
+    if given and given.startswith(("http://", "https://")) and len(given) < 200:
+        return given.rstrip("/")
+    proto = request.headers.get("x-forwarded-proto") or request.url.scheme
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+    return f"{proto.split(',')[0].strip()}://{host.split(',')[0].strip()}"
+
+
+@router.post("/devices/setup-code", status_code=201)
+def make_setup_code(body: SetupIn, request: Request, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    if not who_is(request, user)[1]:
+        raise HTTPException(403, "Only an admin can add a station.")
+    server = _origin(request, body.server_url)
+    entry = station_setup.create(db, body.name or "Station")
+    return {
+        "key_id": entry["id"],
+        "name": entry["name"],
+        "code": entry["setup_code"],
+        "expires_at": entry["setup_expires"] + "Z",
+        "server": server,
+        "command": f"curl -fsSL {server}/install/{entry['setup_code']} | bash",
+    }
+
+
+@public_router.get("/install/{code}", response_class=PlainTextResponse)
+def install_script(code: str, request: Request):
+    with station_setup.open_code(code) as (db, entry):
+        if entry is None:
+            body = ("#!/usr/bin/env bash\n"
+                    "echo 'This setup code has expired or was never made. In Chirp, open Devices → Add a station for a new one.' >&2\n"
+                    "exit 1\n")
+            return PlainTextResponse(body, status_code=410, headers={"Cache-Control": "no-store"})
+        server = _origin(request, None)
+        try:
+            text = station_setup.script(server, entry)
+        except ValueError:
+            raise HTTPException(400, "This server's address can't be used in a setup script.")
+        station_setup.mark_fetched(db, entry["id"])
+    return PlainTextResponse(text, headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex",
+                                            "Content-Type": "text/x-shellscript; charset=utf-8"})

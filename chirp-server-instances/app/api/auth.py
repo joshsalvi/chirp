@@ -122,6 +122,20 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     return None
 
 
+def who_is(request, user) -> tuple:
+    """(username, is_admin) for a request. The site's own user row when there
+    is one; otherwise the signed token's name and role (a multi-site member
+    with no row at this site); no token at all means sign-in is off: one
+    household, full access."""
+    if user is not None:
+        return user.username, user.role == "admin"
+    auth = request.headers.get("Authorization", "")
+    payload = verify_token(auth[7:]) if auth.startswith("Bearer ") else None
+    if payload:
+        return payload.get("sub"), payload.get("role") == "admin"
+    return None, True
+
+
 def require_admin(user: Optional[User] = Depends(get_current_user)):
     if user is None:
         return None   # auth disabled

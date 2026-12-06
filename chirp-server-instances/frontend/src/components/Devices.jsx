@@ -5,11 +5,12 @@ import {
   Cpu, Wifi, WifiOff, MapPin, RefreshCw, Trash2, Edit2,
   Check, X, ChevronDown, ChevronUp, Radio, Mic, Zap,
   Activity, Copy, Plus, AudioLines,
-  AlertCircle, Settings2, Info, ExternalLink, FileText, Server, Cloud
+  AlertCircle, Settings2, Info, ExternalLink, FileText, Server, Cloud, Key, Terminal
 } from 'lucide-react'
 import { BirdBuddyIcon } from './BirdBatIcons'
 import MicFrequencyResponse from './MicFrequencyResponse'
 import BleDeviceSetup from './BleDeviceSetup'
+import AddStation from './AddStation'
 // Lazy-loaded: SSHTerminal pulls in xterm (a full terminal emulator),
 // which is only needed when someone explicitly opens the SSH panel for a
 // device — bundling it into the main chunk meant every page load paid for
@@ -1245,6 +1246,7 @@ function DevicesInner() {
   const [logsDevice, setLogsDevice] = useState(null)
   const [loading, setLoading] = useState(true)
   const [showNewKey, setShowNewKey] = useState(false)
+  const [showAdd, setShowAdd] = useState(false)
   const [serverHasLocation, setServerHasLocation] = useState(false)
   const [discovering, setDiscovering] = useState(false)
   const [discovered, setDiscovered] = useState([])
@@ -1401,9 +1403,14 @@ function DevicesInner() {
             {discovering ? <RefreshCw size={14} className="animate-spin"/> : <Radio size={14}/>}
             <span className="hidden sm:inline">{discovering ? 'Scanning…' : 'Discover'}</span>
           </button>
-          <button onClick={() => setShowNewKey(true)} className="btn-primary flex items-center gap-2 py-2 px-4 text-sm flex-shrink-0">
-            <Plus size={14}/> <span className="hidden sm:inline">New Device Key</span>
+          <button onClick={() => setShowNewKey(true)} className="btn-secondary flex items-center gap-2 py-2 px-4 text-sm flex-shrink-0" title="A key for setting up a station by hand">
+            <Key size={14}/> <span className="hidden sm:inline">Device Key</span>
           </button>
+          {isAdmin && (
+            <button onClick={() => setShowAdd(true)} className="btn-primary flex items-center gap-2 py-2 px-4 text-sm flex-shrink-0">
+              <Plus size={14}/> <span className="hidden sm:inline">Add a station</span><span className="sm:hidden">Add</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -1642,36 +1649,27 @@ function DevicesInner() {
       {devices.length === 0 && (
         <div className="card p-6 space-y-4">
           <h2 className="text-base font-semibold text-white flex items-center gap-2">
-            <Radio size={16} className="text-chirp-500"/> Pairing a Raspberry Pi
+            <Radio size={16} className="text-chirp-500"/> Build your first station
           </h2>
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-            No station yet? The <a href="https://ourchirp.com/setup.html" target="_blank" rel="noopener" style={{ color: 'var(--accent-400)' }}>setup guide ↗</a> covers the parts list, installing Chirp on the Pi and connecting it here.
+            A Raspberry Pi 5 and a USB microphone. After the Pi is on your Wi-Fi, one command installs Chirp and connects it here.
           </p>
-          <ol className="space-y-3 text-sm text-gray-400">
-            <li className="flex gap-3">
-              <span className="flex-shrink-0 w-5 h-5 rounded-full bg-chirp-700/50 text-chirp-300 text-xs flex items-center justify-center font-bold">1</span>
-              <span>Click <strong className="text-gray-200">New Device Key</strong> above to generate an API key for your Pi.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="flex-shrink-0 w-5 h-5 rounded-full bg-chirp-700/50 text-chirp-300 text-xs flex items-center justify-center font-bold">2</span>
-              <span>On your Pi, add the key to <code className="text-chirp-400">config.yaml</code> under <code className="text-chirp-400">server_sync</code>.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="flex-shrink-0 w-5 h-5 rounded-full bg-chirp-700/50 text-chirp-300 text-xs flex items-center justify-center font-bold">3</span>
-              <span>Start (or restart) the chirp-device service on the Pi. It will pair automatically and appear here.</span>
-            </li>
-            <li className="flex gap-3">
-              <span className="flex-shrink-0 w-5 h-5 rounded-full bg-chirp-700/50 text-chirp-300 text-xs flex items-center justify-center font-bold">4</span>
-              <span>Configure BirdNET settings, push the config, and the Pi applies it within 60 seconds.</span>
-            </li>
-          </ol>
+          {isAdmin ? (
+            <button onClick={() => setShowAdd(true)} className="btn-primary flex items-center gap-2">
+              <Terminal size={14}/> Add a station
+            </button>
+          ) : (
+            <p className="text-sm text-gray-400">Ask an admin of this site to add a station.</p>
+          )}
           <p className="text-sm text-gray-400">
-            Step-by-step, including building the station and automatic setup with Discover:{' '}
-            <a href="https://ourchirp.com/setup.html#connect" target="_blank" rel="noopener" style={{ color: 'var(--accent-400)' }}>setup guide ↗</a>
+            Prefer doing it by hand, or setting up over Bluetooth? See the{' '}
+            <a href="/setup.html" target="_blank" rel="noopener" style={{ color: 'var(--accent-400)' }}>setup guide ↗</a>.
           </p>
         </div>
       )}
 
+
+      {showAdd && <AddStation onClose={() => { setShowAdd(false); load() }} onAdded={load}/>}
 
       {showNewKey && (
         <NewKeyModal
