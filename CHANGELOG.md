@@ -1,3 +1,8 @@
+## 0.5.19.av — 2026-12-06 — ENHANCEMENT — Shared page player
+
+- Shared pages use the recording page's player: waveform with each detection shaded in its spectrogram colour, playhead and scrub bar.
+- Every detection is a link with its start and stop times; overlapping detections share one longer link. Tapping one plays that stretch and stops at its end.
+
 ## 0.5.19.au — 2026-12-06 — ENHANCEMENT — Share links, one-command stations, clearer sound
 
 - Sharing a recording makes a public page (/s/…) with the sound, spectrogram and birds heard; no account needed, no location shown.

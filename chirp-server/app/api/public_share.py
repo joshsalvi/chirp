@@ -10,7 +10,7 @@ public page a link opens.
   GET /s/{token}                  public page: photo, player, spectrogram, the birds heard
   GET /s/{token}/audio            the recording (?enhanced=1 for the clearer version)
   GET /s/{token}/spectrogram.png
-  GET /s/{token}/strip.png        small spectrogram strip for the scrubber
+  GET /s/{token}/waveform         waveform points for the player (as on the recording page)
 
 The public routes need no account; each request checks the link is still
 live (services/shares.py).
@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -151,12 +151,35 @@ def _page(token: str, db, share, rec, base: str) -> str:
     from .recordings import recording_to_out
     from .lite import display_photo
     out = recording_to_out(rec, db)
+    from ..services.audio_processor import pick_species_colors
+    dets = sorted(out.detections, key=lambda d: d.start_time or 0)
+    # Same colours as the spectrogram's boxes and the recording page's
+    # waveform: the site's palette over species in order of first call.
+    palette = getattr(_settings(db), "detection_color_palette", None) or "vivid"
+    colors = pick_species_colors(list(dict.fromkeys(d.common_name for d in dets)), palette)
     birds, seen = [], set()
-    for d in sorted(out.detections, key=lambda d: d.start_time):
+    for d in dets:
         if d.common_name not in seen:
             seen.add(d.common_name)
             birds.append({"name": d.common_name, "sci": d.scientific_name or "", "at": round(d.start_time, 1),
-                          "conf": round(d.confidence * 100)})
+                          "conf": round(d.confidence * 100), "color": colors.get(d.common_name, "#ef4444")})
+    # One link per detection; detections that overlap in time share one
+    # longer link covering all of them.
+    groups = []
+    for d in dets:
+        st, en = float(d.start_time or 0), float(d.end_time or d.start_time or 0)
+        if groups and st < groups[-1]["end"]:
+            g = groups[-1]
+            g["end"] = max(g["end"], en)
+        else:
+            g = {"start": st, "end": en, "ids": {}}
+            groups.append(g)
+        prev = g["ids"].get(d.common_name)
+        if prev is None or d.confidence > prev["conf"]:
+            g["ids"][d.common_name] = {"name": d.common_name, "sci": d.scientific_name or "",
+                                       "conf": round(d.confidence * 100), "color": colors.get(d.common_name, "#ef4444")}
+    regions = [{"s": d.start_time or 0, "e": d.end_time or 0, "c": colors.get(d.common_name, "#ef4444"),
+                "t": f"{d.common_name} {round(d.confidence * 100)}%"} for d in dets]
     top = max(out.detections, key=lambda d: d.confidence) if out.detections else None
     photo = display_photo(top.bird_photo_url) if top and top.bird_photo_url else ""
     title = ", ".join(b["name"] for b in sorted(birds, key=lambda b: -b["conf"])[:2]) or "A recording"
@@ -165,12 +188,19 @@ def _page(token: str, db, share, rec, base: str) -> str:
              if share.expires_at else "This link doesn't expire.")
     e = html.escape
     url = f"{base}/s/{token}"
-    data = json.dumps({"duration": out.duration_seconds or 0, "birds": birds})
+    data = json.dumps({"duration": out.duration_seconds or 0, "regions": regions}).replace("</", "<\\/")
     photo_tag = (f'<img class="photo" src="{e(photo)}" alt="{e(top.common_name)}" referrerpolicy="no-referrer">'
                  if photo else "")
-    rows = "".join(
-        f'<li><button type="button" data-at="{b["at"]}"><span class="t">{int(b["at"] // 60)}:{int(b["at"] % 60):02d}</span>'
-        f'<span class="n">{e(b["name"])}</span><span class="s">{e(b["sci"])}</span></button></li>' for b in birds)
+    def mmss(t: float) -> str:
+        return f"{int(t // 60)}:{t % 60:04.1f}"
+    def row(g) -> str:
+        ids = sorted(g["ids"].values(), key=lambda i: -i["conf"])
+        names = "".join(f'<span class="n" style="--c:{e(i["color"])}">{e(i["name"])}<span class="cf">{i["conf"]}%</span></span>'
+                        f'<span class="s">{e(i["sci"])}</span>' for i in ids)
+        many = f' class="many"' if len(ids) > 1 else ""
+        return (f'<li><button type="button" data-at="{g["start"]:.2f}" data-to="{g["end"]:.2f}"{many} style="--c:{e(ids[0]["color"])}">'
+                f'<span class="t">{mmss(g["start"])}<br>–{mmss(g["end"])}</span><span class="ids">{names}</span></button></li>')
+    rows = "".join(row(g) for g in groups)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
@@ -187,20 +217,32 @@ main{{max-width:720px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 2
 .photo{{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;background:#1a2a1e}}
 h1{{font:600 clamp(28px,7vw,40px)/1.1 Georgia,"Lora",serif;margin:20px 0 4px;letter-spacing:-.5px}}
 .meta{{color:#a9b4a5;margin:0 0 18px}}
-.player{{background:#16241a;border:1px solid #24382a;border-radius:18px;padding:14px}}
-.row{{display:flex;align-items:center;gap:12px}}
-.play{{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:#f2c230;color:#15130a;cursor:pointer;display:grid;place-items:center}}
-.play svg{{width:22px;height:22px}}
-.track{{position:relative;flex:1;height:64px;border-radius:10px;overflow:hidden;background:#0b140d;cursor:pointer;touch-action:pan-y}}
-.track img{{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;opacity:.95}}
-.played{{position:absolute;inset:0 auto 0 0;background:rgba(242,194,48,.18);pointer-events:none}}
-.head{{position:absolute;top:0;bottom:0;width:2px;background:#f2c230;pointer-events:none}}
-.clock{{display:flex;justify-content:space-between;color:#a9b4a5;font:12px ui-monospace,monospace;margin-top:6px}}
-.opts{{display:flex;gap:16px;margin-top:10px;color:#a9b4a5;font-size:14px}}
+.player{{background:#16241a;border:1px solid #24382a;border-radius:18px;overflow:hidden}}
+.wave{{position:relative;height:56px;background:#0b140d;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}}
+.wave .lbl{{position:absolute;top:4px;left:8px;z-index:2;font-size:12px;font-weight:500;color:#9ca3af;pointer-events:none}}
+.wave .rg{{position:absolute;top:0;bottom:0;opacity:.25;pointer-events:none}}
+.bars{{position:absolute;inset:0;display:flex;align-items:center;gap:1px;padding:0 4px;pointer-events:none}}
+.bars i{{flex:1;display:block;border-radius:1px;background:linear-gradient(#4b5563 50%,rgba(55,65,81,.7) 50%)}}
+.bars i.p{{background:linear-gradient(#ef4444 50%,rgba(239,68,68,.7) 50%)}}
+.wave .ph{{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.8);pointer-events:none}}
+.wave .tm{{position:absolute;bottom:4px;right:8px;font:12px ui-monospace,monospace;color:#9ca3af;background:rgba(11,20,13,.6);padding:0 4px;border-radius:4px;pointer-events:none}}
+.scrub{{position:relative;height:20px;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:none}}
+.scrub .tr{{position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:#2f4234}}
+.scrub .fl{{position:absolute;left:0;top:50%;height:4px;margin-top:-2px;border-radius:4px;background:#eab308}}
+.scrub .th{{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.5);transform:translate(-50%,-50%);pointer-events:none}}
+.scrub:focus-visible .th{{outline:2px solid #eab308;outline-offset:2px}}
+.ctl{{display:flex;align-items:center;gap:12px;padding:4px 16px 12px}}
+.play{{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:#ca8a04;color:#fff;cursor:pointer;display:grid;place-items:center}}
+.play:hover{{background:#eab308}}.play svg{{width:16px;height:16px}}
+.clock{{color:#9ca3af;font:12px ui-monospace,monospace}}
+.opts{{margin-left:auto;color:#a9b4a5;font-size:13px}}
 .opts label{{display:flex;gap:6px;align-items:center;cursor:pointer}}
 .spec{{display:block;width:100%;border-radius:12px;margin-top:14px;background:#0b140d}}
-ul{{list-style:none;padding:0;margin:20px 0 0}}li button{{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:52px 1fr;gap:2px 12px;padding:12px 4px;border-top:1px solid #22332a;cursor:pointer}}
-li button:hover{{background:#16241a}}.t{{grid-row:span 2;color:#f2c230;font:13px ui-monospace,monospace;padding-top:3px}}.n{{font-weight:600}}.s{{color:#a9b4a5;font-style:italic;font-size:14px}}
+ul{{list-style:none;padding:0;margin:0}}li button{{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:64px 1fr;gap:2px 12px;padding:12px 8px;border-top:1px solid #22332a;cursor:pointer;border-left:3px solid var(--c,#f2c230)}}
+li button.many{{background:rgba(255,255,255,.03)}}li button.on{{background:#1c2e21}}li button:focus-visible{{outline:2px solid #eab308;outline-offset:-2px}}
+.ids{{display:grid;gap:1px 0}}.cf{{margin-left:auto;color:#a9b4a5;font:12px ui-monospace,monospace}}
+li button:hover{{background:#16241a}}.t{{color:var(--c,#f2c230);line-height:1.35;font:13px ui-monospace,monospace;padding-top:3px}}.n{{font-weight:600;display:flex;align-items:center;gap:8px}}.n:before{{content:"";width:10px;height:10px;border-radius:3px;background:var(--c,#f2c230);flex:none}}.s{{color:#a9b4a5;font-style:italic;font-size:14px}}
+.h2{{font-size:13px;font-weight:600;color:#a9b4a5;text-transform:uppercase;letter-spacing:.06em;margin:24px 0 6px}}
 footer{{margin-top:28px;color:#8d988a;font-size:14px;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between}}
 footer a{{color:#f2c230;text-decoration:none}}
 </style></head><body><main>
@@ -208,35 +250,48 @@ footer a{{color:#f2c230;text-decoration:none}}
 <h1>{e(title)}</h1>
 <p class="meta">Heard {e(when)} · {round(out.duration_seconds or 0)} s · recorded with Chirp</p>
 <section class="player" aria-label="Recording">
-  <div class="row">
-    <button class="play" id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path id="icon" d="M8 5v14l11-7z"/></svg></button>
-    <div class="track" id="track" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="{round(out.duration_seconds or 0)}" aria-valuenow="0">
-      <img src="/s/{e(token)}/strip.png" alt="" draggable="false"><div class="played" id="played"></div><div class="head" id="head" style="left:0"></div>
-    </div>
+  <div class="wave" id="wave"><span class="lbl" id="lbl">Full Recording</span><div id="rgs"></div><div class="bars" id="bars"></div><div class="ph" id="ph" style="left:0"></div><div class="tm" id="tm">0:00 / 0:00</div></div>
+  <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="{round(out.duration_seconds or 0)}" aria-valuenow="0">
+    <div class="tr"></div><div class="fl" id="fl" style="width:0"></div><div class="th" id="th" style="left:0"></div>
   </div>
-  <div class="clock"><span id="now">0:00</span><span id="len"></span></div>
-  <div class="opts"><label><input type="checkbox" id="clear"> Clearer sound</label></div>
+  <div class="ctl">
+    <button class="play" id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor"><path id="icon" d="M8 5v14l11-7z"/></svg></button>
+    <span class="clock" id="clock">0:00 / 0:00</span>
+    <span class="opts"><label><input type="checkbox" id="clear"> Enhanced</label></span>
+  </div>
   <audio id="a" preload="metadata" src="/s/{e(token)}/audio"></audio>
 </section>
 <img class="spec" src="/s/{e(token)}/spectrogram.png" alt="Spectrogram of the recording, with each bird marked where it sings" loading="lazy">
-{f'<ul aria-label="Birds in this recording">{rows}</ul>' if rows else ''}
+{f'<h2 class="h2">{len(dets)} detection{"s" if len(dets) != 1 else ""} · tap one to hear it</h2><ul aria-label="Detections">{rows}</ul>' if rows else ''}
 <footer><span>{e(until)}</span><a href="/about">Chirp: know every bird in your yard →</a></footer>
 </main>
 <script>
-const D={data};const a=document.getElementById('a'),tr=document.getElementById('track'),pl=document.getElementById('played'),hd=document.getElementById('head'),ic=document.getElementById('icon');
-const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const len=()=>isFinite(a.duration)&&a.duration>0?a.duration:D.duration;document.getElementById('len').textContent=fmt(D.duration);
-function draw(){{const f=Math.min(1,a.currentTime/len()||0);pl.style.width=(f*100)+'%';hd.style.left=(f*100)+'%';document.getElementById('now').textContent=fmt(a.currentTime);tr.setAttribute('aria-valuenow',Math.round(a.currentTime));}}
-a.addEventListener('timeupdate',draw);a.addEventListener('play',()=>{{ic.setAttribute('d','M7 5h4v14H7zM13 5h4v14h-4z');loop();}});a.addEventListener('pause',()=>ic.setAttribute('d','M8 5v14l11-7z'));a.addEventListener('ended',()=>ic.setAttribute('d','M8 5v14l11-7z'));
+const D={data},N=200,H=26;let stopAt=null,onBtn=null;const $=id=>document.getElementById(id);const a=$('a'),wave=$('wave'),scrub=$('scrub'),bars=$('bars'),ic=$('icon');
+const fmt=s=>!s||isNaN(s)?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const len=()=>isFinite(a.duration)&&a.duration>0?a.duration:D.duration;
+const T=D.duration||1;$('rgs').innerHTML=D.regions.map(r=>`<div class="rg" title="${{r.t.replace(/"/g,'&quot;')}}" style="left:${{r.s/T*100}}%;width:${{Math.max(.3,(r.e-r.s)/T*100)}}%;background:${{r.c}};border-left:2px solid ${{r.c}}"></div>`).join('');
+let el=[];function setBars(h){{bars.innerHTML=h.map(v=>`<i style="height:${{Math.max(2,v)*2}}px"></i>`).join('');el=[...bars.children];last=-1;draw();}}
+setBars(Array.from({{length:N}},(_,i)=>4+Math.abs(Math.sin(i*.18)*10+Math.sin(i*.07)*6)));
+fetch('/s/{e(token)}/waveform').then(r=>r.ok?r.json():null).then(d=>{{if(!d||!Array.isArray(d.waveform))return;const raw=d.waveform.map(([m,x])=>Math.abs(x-m)),pk=Math.max(...raw,.001);setBars(raw.map(v=>Math.max(2,Math.round(v/pk*H))));}}).catch(()=>{{}});
+let last=-1;function draw(){{if(stopAt!=null&&a.currentTime>=stopAt){{a.pause();stopAt=null;}}const d=len(),t=a.currentTime,f=d>0?Math.min(1,t/d):0,p=(f*100)+'%';$('ph').style.left=p;$('fl').style.width=p;$('th').style.left=p;
+ const k=Math.ceil(f*el.length);if(k!==last){{el.forEach((b,i)=>b.classList.toggle('p',i<k));last=k;}}
+ const c=fmt(t)+' / '+fmt(d);$('tm').textContent=c;$('clock').textContent=c;scrub.setAttribute('aria-valuenow',Math.round(t));}}
+a.addEventListener('timeupdate',draw);a.addEventListener('loadedmetadata',draw);
+a.addEventListener('play',()=>{{ic.setAttribute('d','M7 5h4v14H7zM13 5h4v14h-4z');loop();}});const stopI=()=>ic.setAttribute('d','M8 5v14l11-7z');a.addEventListener('pause',stopI);a.addEventListener('ended',stopI);
 function loop(){{draw();if(!a.paused)requestAnimationFrame(loop);}}
-document.getElementById('play').onclick=()=>a.paused?a.play():a.pause();
-function seek(t){{a.currentTime=Math.max(0,Math.min(len()-0.05,t));draw();}}
-tr.addEventListener('pointerdown',e=>{{tr.setPointerCapture(e.pointerId);const at=ev=>{{const r=tr.getBoundingClientRect();seek((ev.clientX-r.left)/r.width*len());}};at(e);
- const mv=ev=>at(ev),up=()=>{{tr.removeEventListener('pointermove',mv);tr.removeEventListener('pointerup',up);tr.removeEventListener('pointercancel',up);}};
- tr.addEventListener('pointermove',mv);tr.addEventListener('pointerup',up);tr.addEventListener('pointercancel',up);}});
-tr.addEventListener('keydown',e=>{{if(e.key==='ArrowRight')seek(a.currentTime+2);if(e.key==='ArrowLeft')seek(a.currentTime-2);if(e.key===' '){{e.preventDefault();a.paused?a.play():a.pause();}}}});
-document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{{seek(+b.dataset.at);a.play();}});
-document.getElementById('clear').onchange=e=>{{const t=a.currentTime,p=!a.paused;a.src='/s/{e(token)}/audio'+(e.target.checked?'?enhanced=1':'');a.addEventListener('loadedmetadata',()=>{{a.currentTime=t;if(p)a.play();}},{{once:true}});}};
+$('play').onclick=()=>a.paused?a.play():a.pause();
+function seek(t){{try{{a.currentTime=Math.max(0,Math.min(len()-0.05,t));}}catch(_){{}}draw();if(a.paused)a.play().catch(()=>{{}});}}
+function drag(node){{node.addEventListener('pointerdown',e=>{{if(e.button>0)return;node.setPointerCapture(e.pointerId);const at=ev=>{{const r=node.getBoundingClientRect();seek(Math.max(0,Math.min(1,(ev.clientX-r.left)/r.width))*len());}};at(e);
+ const mv=ev=>at(ev),up=()=>{{node.removeEventListener('pointermove',mv);node.removeEventListener('pointerup',up);node.removeEventListener('pointercancel',up);}};
+ node.addEventListener('pointermove',mv);node.addEventListener('pointerup',up);node.addEventListener('pointercancel',up);}});}}
+drag(wave);drag(scrub);
+scrub.addEventListener('keydown',e=>{{if(e.key==='ArrowRight'){{e.preventDefault();seek(a.currentTime+2);}}if(e.key==='ArrowLeft'){{e.preventDefault();seek(a.currentTime-2);}}if(e.key===' '){{e.preventDefault();a.paused?a.play():a.pause();}}}});
+// A detection link plays its span and stops at its end.
+const rows=[...document.querySelectorAll('[data-at]')];
+rows.forEach(b=>b.onclick=()=>{{stopAt=+b.dataset.to;onBtn&&onBtn.classList.remove('on');onBtn=b;b.classList.add('on');seek(+b.dataset.at);}});
+a.addEventListener('timeupdate',()=>{{if(stopAt!=null&&a.currentTime>=stopAt){{a.pause();stopAt=null;}}}});
+const clearSpan=()=>{{stopAt=null;onBtn&&onBtn.classList.remove('on');onBtn=null;}};wave.addEventListener('pointerdown',clearSpan);scrub.addEventListener('pointerdown',clearSpan);
+$('clear').onchange=e=>{{const t=a.currentTime,p=!a.paused;$('lbl').textContent='Full Recording'+(e.target.checked?' (Enhanced)':'');a.src='/s/{e(token)}/audio'+(e.target.checked?'?enhanced=1':'');a.addEventListener('loadedmetadata',()=>{{a.currentTime=t;if(p)a.play();}},{{once:true}});}};
 </script></body></html>"""
 
 
@@ -283,12 +338,13 @@ def public_spectrogram(token: str):
         return resp
 
 
-@public_router.get("/s/{token}/strip.png")
-def public_strip(token: str):
-    from .lite import strip
+@public_router.get("/s/{token}/waveform")
+def public_waveform(token: str):
+    """The recording page's waveform data (200 points), for the shared page."""
+    from fastapi import Response
+    from .recordings import get_waveform
     with shares.open_share(token) as (db, share, rec):
         if not share:
             raise HTTPException(410, "This link has expired")
-        resp = strip(rec.id, db=db)
-        resp.headers.update({**_NOINDEX, "Cache-Control": "private, max-age=3600"})
-        return resp
+        data = get_waveform(rec.id, Response(), points=200, db=db)
+    return JSONResponse(data, headers={**_NOINDEX, "Cache-Control": "private, max-age=3600"})

@@ -39,8 +39,32 @@ def test_public_page_audio_and_views(client):
     assert page.status_code == 200 and "Blue Jay" in page.text
     assert "noindex" in page.text and "42.28" not in page.text      # never shows location
     assert client.get(f"/s/{tok}/audio").status_code in (200, 206)
+    assert 'data-at="0.00" data-to="3.00"' in page.text and "0:00.0<br>–0:03.0" in page.text   # detection link, start–stop
+    wf = client.get(f"/s/{tok}/waveform")
+    assert wf.status_code == 200 and len(wf.json()["waveform"]) > 10
     views = [x for x in client.get("/api/v1/recordings/rec-a/shares").json()["shares"] if x["token"] == tok][0]["views"]
     assert views >= 1
+
+
+def test_overlapping_detections_share_one_link(client):
+    from app.database import SessionLocal
+    from app.models import Detection
+    db = SessionLocal()
+    db.add(Detection(id="ov-1", recording_id="rec-a", common_name="Tufted Titmouse", label="Baeolophus bicolor_Tufted Titmouse",
+                     confidence=0.7, start_time=2, end_time=5, source="device"))
+    db.add(Detection(id="ov-2", recording_id="rec-a", common_name="Carolina Wren", label="Thryothorus ludovicianus_Carolina Wren",
+                     confidence=0.8, start_time=7, end_time=9, source="device"))
+    db.commit(); db.close()
+    try:
+        tok = client.post("/api/v1/recordings/rec-a/share", json={"days": 1}).json()["token"]
+        page = client.get(f"/s/{tok}").text
+        assert 'data-at="0.00" data-to="5.00" class="many"' in page        # Blue Jay 0–3 and Titmouse 2–5
+        assert 'data-at="7.00" data-to="9.00"' in page
+        assert page.count("data-to=") == 2
+    finally:
+        db = SessionLocal()
+        db.query(Detection).filter(Detection.id.in_(["ov-1", "ov-2"])).delete(synchronize_session=False)
+        db.commit(); db.close()
 
 
 def test_expired_and_revoked_are_gone(client):
