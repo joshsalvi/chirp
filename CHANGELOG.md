@@ -1,3 +1,7 @@
+## 0.5.19.ax — 2026-12-06 — ENHANCEMENT — Shared page spectrogram
+
+- Shared pages: tap the labeled spectrogram to expand it full screen and scroll along it, as on the recording page.
+
 ## 0.5.19.aw — 2026-12-06 — CRITICAL — Shared page playback
 
 - Shared pages' play button, scrub bar and links work again (a script error stopped them in 0.5.19.av).

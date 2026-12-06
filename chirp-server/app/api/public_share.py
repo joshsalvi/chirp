@@ -236,7 +236,13 @@ h1{{font:600 clamp(28px,7vw,40px)/1.1 Georgia,"Lora",serif;margin:20px 0 4px;let
 .clock{{color:#9ca3af;font:12px ui-monospace,monospace}}
 .opts{{margin-left:auto;color:#a9b4a5;font-size:13px}}
 .opts label{{display:flex;gap:6px;align-items:center;cursor:pointer}}
-.spec{{display:block;width:100%;border-radius:12px;margin-top:14px;background:#0b140d}}
+.specbox{{all:unset;display:block;position:relative;width:100%;margin-top:14px;cursor:zoom-in}}
+.spec{{display:block;width:100%;border-radius:12px;background:#0b140d}}
+.exp{{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;align-items:center;background:rgba(0,0,0,.6);color:rgba(255,255,255,.7);font-size:12px;padding:3px 8px;border-radius:6px}}
+.big{{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.94);display:flex;align-items:center}}.big[hidden]{{display:none}}
+.big .scroll{{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0 16px}}
+.big img{{display:block;height:min(86vh,440px);width:auto;max-width:none;border-radius:12px}}
+.big .x{{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;cursor:pointer;z-index:2}}
 ul{{list-style:none;padding:0;margin:0}}li button{{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:64px 1fr;gap:2px 12px;padding:12px 8px;border-top:1px solid #22332a;cursor:pointer;border-left:3px solid var(--c,#f2c230)}}
 li button.on{{background:#1c2e21}}li button:focus-visible{{outline:2px solid #eab308;outline-offset:-2px}}
 .ids{{display:grid;gap:1px 0}}.cf{{margin-left:auto;color:#a9b4a5;font:12px ui-monospace,monospace}}
@@ -260,7 +266,8 @@ footer a{{color:#f2c230;text-decoration:none}}
   </div>
   <audio id="a" preload="metadata" src="/s/{e(token)}/audio"></audio>
 </section>
-<img class="spec" src="/s/{e(token)}/spectrogram.png" alt="Spectrogram of the recording, with each bird marked where it sings" loading="lazy">
+<button type="button" class="specbox" id="specbtn" aria-label="Expand the spectrogram"><img class="spec" src="/s/{e(token)}/spectrogram.png" alt="Spectrogram of the recording, with each bird marked where it sings" loading="lazy"><span class="exp"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>Expand</span></button>
+<div class="big" id="big" role="dialog" aria-label="Spectrogram, scroll sideways" hidden><button type="button" class="x" id="bigx" aria-label="Close">×</button><div class="scroll"><img src="/s/{e(token)}/spectrogram.png" alt="Spectrogram of the recording, expanded"></div></div>
 {f'<h2 class="h2">{len(groups)} identification{"s" if len(groups) != 1 else ""} · tap one to hear it</h2><ul aria-label="Detections">{rows}</ul>' if rows else ''}
 <footer><span>{e(until)}</span><a href="/about">Chirp: know every bird in your yard →</a></footer>
 </main>
@@ -290,6 +297,7 @@ const rows=[...document.querySelectorAll('[data-at]')];
 rows.forEach(b=>b.onclick=()=>{{stopAt=+b.dataset.to;onBtn&&onBtn.classList.remove('on');onBtn=b;b.classList.add('on');seek(+b.dataset.at);}});
 a.addEventListener('timeupdate',()=>{{if(stopAt!=null&&a.currentTime>=stopAt){{a.pause();stopAt=null;}}}});
 const clearSpan=()=>{{stopAt=null;onBtn&&onBtn.classList.remove('on');onBtn=null;}};wave.addEventListener('pointerdown',clearSpan);scrub.addEventListener('pointerdown',clearSpan);
+const big=$('big');$('specbtn').onclick=()=>{{big.hidden=false;}};$('bigx').onclick=()=>{{big.hidden=true;}};big.addEventListener('click',e=>{{if(e.target===big)big.hidden=true;}});addEventListener('keydown',e=>{{if(e.key==='Escape')big.hidden=true;}});
 $('clear').onchange=e=>{{const t=a.currentTime,p=!a.paused;$('lbl').textContent='Full Recording'+(e.target.checked?' (Enhanced)':'');a.src='/s/{e(token)}/audio'+(e.target.checked?'?enhanced=1':'');a.addEventListener('loadedmetadata',()=>{{a.currentTime=t;if(p)a.play();}},{{once:true}});}};
 </script></body></html>"""
 
