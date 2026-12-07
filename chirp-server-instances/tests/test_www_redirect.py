@@ -18,3 +18,15 @@ def test_api_and_other_hosts_stay():
     assert www_redirect("www.ourchirp.com", "GET", "/ws/notifications", "") is None
     assert www_redirect("ourchirp.com", "GET", "/", "") is None
     assert www_redirect("192.168.1.224:8765", "GET", "/", "") is None
+
+
+def test_demo_addresses_start_the_demo():
+    from app.website import demo_redirect
+    assert demo_redirect("ourchirp.com", "GET", "/demo") == "/login?demo=1"
+    assert demo_redirect("ourchirp.com", "GET", "/demo/") == "/login?demo=1"
+    assert demo_redirect("demo.ourchirp.com", "GET", "/") == "https://ourchirp.com/login?demo=1"
+    assert demo_redirect("demo.ourchirp.com:443", "GET", "/recordings") == "https://ourchirp.com/login?demo=1"
+    assert demo_redirect("ourchirp.com", "GET", "/demos") is None
+    assert demo_redirect("ourchirp.com", "POST", "/demo") is None
+    assert demo_redirect("demo.ourchirp.com", "GET", "/api/v1/health") is None
+

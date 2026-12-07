@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.5.19.ax',
+  version: '0.5.19.ay',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.5.19.l',
@@ -37,6 +37,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.5.19.ay', summary: 'Demo: Exit demo button; open it at ourchirp.com/demo or demo.ourchirp.com.' },
     { version: '0.5.19.ax', summary: 'Shared pages: tap the spectrogram to expand it and scroll along its labels.' },
     { version: '0.5.19.aw', summary: 'Shared pages play again; each bird gets one link per stretch it calls.' },
     { version: '0.5.19.av', summary: 'Shared pages use the recording page\'s player, and every detection is a link with its start and stop times.' },

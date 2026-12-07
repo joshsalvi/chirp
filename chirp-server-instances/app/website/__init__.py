@@ -70,6 +70,21 @@ CANONICAL_HOST = "ourchirp.com"
 _WWW = "www." + CANONICAL_HOST
 
 
+DEMO_START = f"https://{CANONICAL_HOST}/login?demo=1"   # Login.jsx starts the demo on ?demo=1
+
+
+def demo_redirect(host: str, method: str, path: str):
+    """Where ourchirp.com/demo and anything on demo.ourchirp.com go: the
+    demo's start page. API calls are left alone."""
+    if method not in ("GET", "HEAD") or path.startswith("/api/"):
+        return None
+    if (host or "").split(":")[0].lower() == "demo." + CANONICAL_HOST:
+        return DEMO_START
+    if path.rstrip("/") == "/demo":
+        return "/login?demo=1"
+    return None
+
+
 def www_redirect(host: str, method: str, path: str, query: str = ""):
     """The ourchirp.com address for a page asked for at www.ourchirp.com, or
     None. API calls and websockets stay on www: the apps and stations that
@@ -113,6 +128,10 @@ def mount(app):
 
     @app.middleware("http")
     async def _www_to_apex(request, call_next):
+        demo = demo_redirect(request.headers.get("host", ""), request.method, request.url.path)
+        if demo:
+            from fastapi.responses import RedirectResponse
+            return RedirectResponse(demo, status_code=302)
         target = www_redirect(request.headers.get("host", ""), request.method, request.url.path, request.url.query)
         if not target:
             target = https_redirect(request.headers, request.method, request.url.path, request.url.query)

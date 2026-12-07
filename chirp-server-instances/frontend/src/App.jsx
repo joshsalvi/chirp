@@ -93,12 +93,20 @@ function OldShareLink() {
   return null
 }
 
-function DemoBanner() {
+// Exit demo signs out and goes to "/": in a browser at ourchirp.com that's
+// the front page (index.html sends signed-out visitors to /about); in the
+// apps it's the sign-in screen.
+function DemoBanner({ onExit }) {
   return (
     <div className="flex items-center justify-center gap-2 px-3 py-1.5 text-xs flex-wrap text-center"
          style={{ background: 'var(--nav-active-bg)', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border-subtle, var(--border-default))' }}>
       <span><strong style={{ color: 'var(--accent-400)' }}>Demo</strong> · a real yard's birds, read-only</span>
       <a href="https://ourchirp.com/about#start" target="_blank" rel="noopener" style={{ color: 'var(--accent-400)', fontWeight: 600 }}>Get your own ↗</a>
+      <button type="button" onClick={onExit}
+              className="ml-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold transition-colors"
+              style={{ border: '1px solid var(--border-default)', color: 'var(--text-primary)' }}>
+        <LogOut size={12}/> Exit demo
+      </button>
     </div>
   )
 }
@@ -878,7 +886,7 @@ export default function App() {
           </div>
         </header>
 
-        {isDemo && <DemoBanner/>}
+        {isDemo && <DemoBanner onExit={handleLogout}/>}
 
         {/* Page content */}
         {(gap > 0 || refreshing) && (

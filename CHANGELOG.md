@@ -1,3 +1,8 @@
+## 0.5.19.ay — 2026-12-06 — ENHANCEMENT — Exit demo
+
+- Demo banner: Exit demo signs out and returns to the ourchirp.com front page (the sign-in screen in the apps).
+- ourchirp.com/demo and demo.ourchirp.com open the demo.
+
 ## 0.5.19.ax — 2026-12-06 — ENHANCEMENT — Shared page spectrogram
 
 - Shared pages: tap the labeled spectrogram to expand it full screen and scroll along it, as on the recording page.
