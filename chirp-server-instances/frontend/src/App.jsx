@@ -745,7 +745,8 @@ export default function App() {
     localStorage.removeItem('chirp_token')
     clearMeCache()
     sessionStorage.clear()
-    window.location.replace('/')
+    // On demo.ourchirp.com "/" would start the demo again: leave for the front page.
+    window.location.replace(window.location.hostname === 'demo.ourchirp.com' ? 'https://ourchirp.com/about' : '/')
   }
 
   // Page-view activity beacon: fires on every route change once auth state

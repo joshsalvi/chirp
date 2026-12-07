@@ -1,3 +1,8 @@
+## 0.5.19.az — 2026-12-06 — ENHANCEMENT — demo.ourchirp.com
+
+- demo.ourchirp.com serves the demo directly: visitors not signed in start it at once.
+- Exit demo on demo.ourchirp.com signs out and goes to the ourchirp.com front page.
+
 ## 0.5.19.ay — 2026-12-06 — ENHANCEMENT — Exit demo
 
 - Demo banner: Exit demo signs out and returns to the ourchirp.com front page (the sign-in screen in the apps).

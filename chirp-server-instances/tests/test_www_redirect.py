@@ -24,8 +24,7 @@ def test_demo_addresses_start_the_demo():
     from app.website import demo_redirect
     assert demo_redirect("ourchirp.com", "GET", "/demo") == "/login?demo=1"
     assert demo_redirect("ourchirp.com", "GET", "/demo/") == "/login?demo=1"
-    assert demo_redirect("demo.ourchirp.com", "GET", "/") == "https://ourchirp.com/login?demo=1"
-    assert demo_redirect("demo.ourchirp.com:443", "GET", "/recordings") == "https://ourchirp.com/login?demo=1"
+    assert demo_redirect("demo.ourchirp.com", "GET", "/") is None          # served there; index.html starts the demo
     assert demo_redirect("ourchirp.com", "GET", "/demos") is None
     assert demo_redirect("ourchirp.com", "POST", "/demo") is None
     assert demo_redirect("demo.ourchirp.com", "GET", "/api/v1/health") is None

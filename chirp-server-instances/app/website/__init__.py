@@ -74,12 +74,11 @@ DEMO_START = f"https://{CANONICAL_HOST}/login?demo=1"   # Login.jsx starts the d
 
 
 def demo_redirect(host: str, method: str, path: str):
-    """Where ourchirp.com/demo and anything on demo.ourchirp.com go: the
-    demo's start page. API calls are left alone."""
+    """ourchirp.com/demo → the demo's start page. demo.ourchirp.com serves
+    the app itself; index.html starts the demo there for anyone not signed
+    in, and Exit demo leaves for ourchirp.com (App.jsx)."""
     if method not in ("GET", "HEAD") or path.startswith("/api/"):
         return None
-    if (host or "").split(":")[0].lower() == "demo." + CANONICAL_HOST:
-        return DEMO_START
     if path.rstrip("/") == "/demo":
         return "/login?demo=1"
     return None
