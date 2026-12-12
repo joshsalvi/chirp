@@ -623,14 +623,16 @@ function UserRow({ user, onUpdated, onDeleted }) {
   }
 
   return (
-    <div className="card px-4 py-3 flex items-center gap-3" style={{ border: '1px solid var(--border-subtle)', opacity: user.active ? 1 : 0.55 }}>
+    // Phones: name and details on top, buttons on their own row below
+    // (side by side they squeezed the name to nothing). Wider: one row.
+    <div className="card px-4 py-3 flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2.5" style={{ border: '1px solid var(--border-subtle)', opacity: user.active ? 1 : 0.55 }}>
       <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0"
            style={{ background: 'var(--nav-active-bg)', color: 'var(--accent-400)' }}>
         {user.username[0].toUpperCase()}
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-semibold text-sm" style={{ color: 'var(--text-primary)' }}>{user.username}</span>
+          <span className="font-semibold text-sm truncate max-w-full" style={{ color: 'var(--text-primary)' }}>{user.username}</span>
           {user.is_global_admin && (
             <span className="text-[10px] px-1.5 py-0.5 rounded-full font-semibold" style={{ background: 'rgba(167,139,250,.15)', color: '#c4b5fd' }}>
               GLOBAL ADMIN
@@ -647,7 +649,7 @@ function UserRow({ user, onUpdated, onDeleted }) {
           {user.last_login && <> · last seen {new Date(user.last_login).toLocaleDateString()}</>}
         </p>
       </div>
-      <div className="flex items-center gap-1.5 flex-wrap justify-end">
+      <div className="w-full sm:w-auto flex items-center gap-1.5 flex-wrap sm:justify-end sm:flex-shrink-0 pl-12 sm:pl-0">
         <button onClick={() => toggle('is_global_admin')} disabled={busy}
                 className="text-xs px-2.5 py-1 rounded-full font-medium"
                 style={user.is_global_admin

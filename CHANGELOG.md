@@ -1,3 +1,7 @@
+## 0.5.19.bf — 2026-12-12 — BUGFIX — Global Admin users on phones
+
+- Global Admin → Users: on phones the buttons get their own row; they covered the names.
+
 ## 0.5.19.be — 2026-12-12 — BUGFIX — Password reset page
 
 - Password reset links open the reset page; signed out, they went to the sign-in screen.
