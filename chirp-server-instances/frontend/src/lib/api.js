@@ -98,6 +98,9 @@ async function sendRequest(path, options = {}) {
   }
 }
 
+// Pages that work signed out: a 401 there must not bounce to /login.
+const SIGNED_OUT_PAGES = ['/login', '/reset-password']
+
 async function sendRequestOnce(path, options = {}) {
   const token = tokenStore.get()
   const headers = { 'Content-Type': 'application/json', ...options.headers }
@@ -108,7 +111,7 @@ async function sendRequestOnce(path, options = {}) {
   if (res.status === 401) {
     tokenStore.clear()
     // Redirect to login only if not already there
-    if (window.location.pathname !== '/login') {
+    if (!SIGNED_OUT_PAGES.includes(window.location.pathname)) {
       window.location.href = '/login'
     }
     throw new Error('Not authenticated')
@@ -298,7 +301,7 @@ export const api = {
         // successfully, regardless of what the person clicked afterward,
         // with nothing telling them they'd been logged out.
         tokenStore.clear()
-        if (window.location.pathname !== '/login') {
+        if (!SIGNED_OUT_PAGES.includes(window.location.pathname)) {
           window.location.href = '/login'
         }
         throw new Error('Not authenticated')
@@ -318,7 +321,7 @@ export const api = {
         // Same fix as recordings.list() above — see that comment for the
         // full explanation of why this matters.
         tokenStore.clear()
-        if (window.location.pathname !== '/login') {
+        if (!SIGNED_OUT_PAGES.includes(window.location.pathname)) {
           window.location.href = '/login'
         }
         throw new Error('Not authenticated')
@@ -725,7 +728,7 @@ export const api = {
       const res = await fetch(`${BASE}/live-detect/analyze`, { method: 'POST', body: fd, headers })
       if (res.status === 401) {
         tokenStore.clear()
-        if (window.location.pathname !== '/login') window.location.href = '/login'
+        if (!SIGNED_OUT_PAGES.includes(window.location.pathname)) window.location.href = '/login'
         throw new Error('Not authenticated')
       }
       if (!res.ok) {
@@ -756,7 +759,7 @@ export const api = {
       const res = await fetch(`${BASE}/live-detect/save-session`, { method: 'POST', body: fd, headers })
       if (res.status === 401) {
         tokenStore.clear()
-        if (window.location.pathname !== '/login') window.location.href = '/login'
+        if (!SIGNED_OUT_PAGES.includes(window.location.pathname)) window.location.href = '/login'
         throw new Error('Not authenticated')
       }
       if (!res.ok) {

@@ -1,3 +1,7 @@
+## 0.5.19.be — 2026-12-12 — BUGFIX — Password reset page
+
+- Password reset links open the reset page; signed out, they went to the sign-in screen.
+
 ## 0.5.19.bd — 2026-12-12 — ENHANCEMENT — Users, monitoring, SEO, security
 
 - Global Admin → Users: Reset password emails a one-time link (24 hours); shown to copy when there's no email.
