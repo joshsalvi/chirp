@@ -219,6 +219,9 @@ export const api = {
     deleteInstance: (instanceId) => request(`/admin/instances/${instanceId}`, { method: 'DELETE' }),
     users: () => request('/admin/users'),
     updateUser: (userId, body) => request(`/admin/users/${userId}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    resetUserPassword: (userId, sendEmail = true) => request(`/admin/users/${userId}/reset-password`, { method: 'POST', body: JSON.stringify({ send_email: sendEmail }) }),
+    userDeleteCheck: (userId) => request(`/admin/users/${userId}/delete-check`),
+    deleteUser: (userId) => request(`/admin/users/${userId}`, { method: 'DELETE' }),
     tailscaleStatus: () => request('/admin/tailscale-status'),
     tailscaleConfig: (body) => request('/admin/tailscale-config', { method: 'POST', body: JSON.stringify(body) }),
     headscaleNodes: () => request('/admin/headscale-nodes'),
@@ -832,6 +835,9 @@ export const api = {
     approve: (code) => request('/tv/pair/approve', { method: 'POST', body: JSON.stringify({ code }) }),
   },
   auth: {
+    // Password reset link from Global Admin (services/password_reset.py).
+    resetCheck: (token) => request(`/auth/reset-password?token=${encodeURIComponent(token)}`),
+    resetPassword: (token, password) => request('/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, password }) }),
     // Live Detect-only sign-in for the Apple Watch app (30 days)
     watchToken: () => request('/auth/watch-token', { method: 'POST' }),
     deleteAccount: (password) => request('/auth/me/delete', { method: 'POST', body: JSON.stringify({ password }) }),

@@ -26,9 +26,8 @@ PAGES = {
     "about.html": dict(
         url=f"{SITE}/about",
         title="Chirp: know every bird in your yard by its song",
-        desc="Chirp listens in your yard day and night, names each bird by its song with BirdNET, "
-             "and builds your life list, with alerts when a new species turns up. Apps for iPhone, iPad, "
-             "Apple Watch and Apple TV.",
+        desc="Chirp listens in your yard day and night, names each bird by its song, and builds your "
+             "life list, with alerts for new species. For iPhone, iPad, Watch and TV.",
         image=f"{SITE}/about-img/0-dashboard.jpg"),
     "apps.html": dict(
         url=f"{SITE}/apps",
@@ -49,13 +48,13 @@ PAGES = {
         image=SHARE_IMG, crumb="User guide"),
     "troubleshooting.html": dict(
         url=f"{SITE}/troubleshooting.html",
-        title="Chirp troubleshooting",
+        title="Chirp troubleshooting: app, station and detection fixes",
         desc="Fixes for common Chirp problems: the app, notifications, Apple Watch, stations, detections "
              "and running your own server.",
         image=SHARE_IMG, crumb="Troubleshooting"),
     "support.html": dict(
         url=f"{SITE}/support.html",
-        title="Chirp support",
+        title="Chirp support: questions, problems and ideas",
         desc="Get help with Chirp: ask a question, report a problem or suggest an idea for the Chirp apps and stations.",
         image=SHARE_IMG, crumb="Support"),
     "testflight.html": dict(
@@ -65,7 +64,7 @@ PAGES = {
         image=SHARE_IMG, crumb="TestFlight"),
     "privacy.html": dict(
         url=f"{SITE}/privacy.html",
-        title="Chirp privacy policy",
+        title="Chirp privacy policy: what's stored and who sees it",
         desc="What Chirp, Chirp Lite and Chirp Live store, where it's kept and who can see it. No ads, no tracking, no data sales.",
         image=SHARE_IMG, crumb="Privacy"),
 }
@@ -77,9 +76,28 @@ APP = lambda name, url, desc, os_="iOS, iPadOS", extra=None: {
     "publisher": {"@type": "Person", "name": "Joshua Salvi"}, **(extra or {})}
 
 
-def structured(name, page):
+def faq(html, limit=40):
+    """FAQPage from the page's <details><summary>question</summary>answer</details>."""
+    items = []
+    for q, a in re.findall(r"<details[^>]*>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>", html, flags=re.S):
+        q = re.sub(r"<[^>]+>", "", q).strip()
+        a = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", a)).strip()
+        if q and a:
+            items.append({"@type": "Question", "name": q[:200],
+                          "acceptedAnswer": {"@type": "Answer", "text": a[:700]}})
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items[:limit]} if items else None
+
+
+ORG = {"@context": "https://schema.org", "@type": "Organization", "name": "Chirp", "url": SITE + "/about",
+       "logo": SITE + "/icon-512.png",
+       "founder": {"@type": "Person", "name": "Joshua Salvi"},
+       "sameAs": [STORE["chirp"], STORE["live"], STORE["lite"], "https://github.com/joshsalvi/chirp"]}
+
+
+def structured(name, page, html=""):
+    extra = [x for x in [faq(html)] if x]
     if name == "about.html":
-        return [
+        return extra + [ORG,
             {"@context": "https://schema.org", "@type": "WebSite", "name": "Chirp", "url": SITE + "/about"},
             {"@context": "https://schema.org", **APP(
                 "Chirp: Bird Call Detector", STORE["chirp"],
@@ -88,7 +106,7 @@ def structured(name, page):
                 "iOS, iPadOS, watchOS, tvOS", {"image": page["image"], "sameAs": [SITE + "/about"]})},
         ]
     if name == "apps.html":
-        return [{"@context": "https://schema.org", "@graph": [
+        return extra + [{"@context": "https://schema.org", "@graph": [
             APP("Chirp: Bird Call Detector", STORE["chirp"],
                 "Your yard's birds, recordings, life list and alerts from your Chirp station.",
                 "iOS, iPadOS, watchOS, tvOS"),
@@ -97,7 +115,7 @@ def structured(name, page):
             APP("Chirp Live: Bird Sound ID", STORE["live"],
                 "Names birds by sound through your iPhone's microphone, anywhere you walk."),
         ]}]
-    return [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+    return extra + [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Chirp", "item": SITE + "/about"},
         {"@type": "ListItem", "position": 2, "name": page["crumb"], "item": page["url"]},
     ]}]
@@ -107,7 +125,7 @@ def esc(s):
     return s.replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;")
 
 
-def head_block(name, page):
+def head_block(name, page, html=""):
     t, d = esc(page["title"]), esc(page["desc"])
     tags = [
         f'<meta name="description" content="{d}">',
@@ -128,7 +146,7 @@ def head_block(name, page):
         # specificity, so any page rule still wins).
         '<style>:where(img[width][height]){height:auto}</style>',
     ]
-    for data in structured(name, page):
+    for data in structured(name, page, html):
         tags.append('<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "</script>")
     return "<!-- seo (scripts/seo-pages.py) -->\n" + "\n".join(tags) + "\n<!-- /seo -->\n"
 
@@ -189,7 +207,7 @@ def main(folder):
         html = re.sub(r'<meta property="og:[a-z_]+"[^>]*>\n?', "", html)
         html = re.sub(r'<link rel="canonical"[^>]*>\n?', "", html)
         html = re.sub(r"<title>.*?</title>", f"<title>{esc(page['title'])}</title>", html, count=1, flags=re.S)
-        html = html.replace("</title>", "</title>\n" + head_block(name, page).rstrip("\n"), 1)
+        html = html.replace("</title>", "</title>\n" + head_block(name, page, html).rstrip("\n"), 1)
         html = fix_images(folder, html)
         html = store_links(html)
         open(path, "w", encoding="utf-8").write(html)

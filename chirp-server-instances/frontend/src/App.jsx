@@ -12,6 +12,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import ChirpLogo from './components/ChirpLogo'
 import GlassTabBar from './components/GlassTabBar'
 import Login from './components/Login'
+import ResetPassword from './components/ResetPassword'
 import InstancePicker from './components/InstancePicker'
 import WhatsNewModal from './components/WhatsNewModal'
 import HomeIconNotice from './components/HomeIconNotice'
@@ -796,6 +797,7 @@ export default function App() {
     </div>
   )
 
+  if (location.pathname === '/reset-password') return <ResetPassword/>
   if (location.pathname === '/login') {
     if (currentUser) return <Navigate to="/" replace/>
     return <Login onLogin={(data) => { setCurrentUser({ username: data.username, role: data.role }); setRequiresAuth(true); window.location.replace('/') }}/>

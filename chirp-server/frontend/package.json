@@ -1,6 +1,6 @@
 {
   "name": "chirp-frontend",
-  "version": "0.5.19.bb",
+  "version": "0.5.19.bc",
   "private": true,
   "type": "module",
   "scripts": {
@@ -31,7 +31,7 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-markdown": "^10.1.0",
-    "react-router-dom": "^6.22.0",
+    "react-router-dom": "^7.18.7",
     "recharts": "^2.12.0",
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",

@@ -15,6 +15,7 @@ This file is kept in every build; the modules next to it are not.
 chirp-server has the flags part only (app/website.py).
 """
 import os
+import time
 
 HOSTS_WEBSITE = os.environ.get("CHIRP_WEBSITE", "0") == "1"
 WEBSITE_URL = "https://ourchirp.com"
@@ -142,11 +143,16 @@ def mount(app):
     @app.middleware("http")
     async def _count_traffic(request, call_next):
         # Counts every request after it's answered (counts only, no addresses kept).
+        t0 = time.perf_counter()
         response = await call_next(request)
         try:
             from ..api.auth import client_address
+            # Time to the response headers; size from Content-Length (streamed
+            # audio without one isn't counted).
+            size = response.headers.get("content-length")
             traffic.record(request.method, request.url.path, response.status_code, request.headers,
-                           client_address(request))
+                           client_address(request), ms=(time.perf_counter() - t0) * 1000,
+                           nbytes=int(size) if size and size.isdigit() else None)
         except Exception:
             pass
         return response

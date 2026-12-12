@@ -853,6 +853,7 @@ UNPROTECTED = {
     "/api/v1/push-relay/send",    # relay token, see api/push_relay.py
     "/api/v1/live-pack",          # Chirp Live bird picture packs (rate-limited), see website/live_pack.py
     "/api/v1/auth/demo",          # "Try the demo" sign-in (rate-limited), see api/auth.py
+    "/api/v1/auth/reset-password",   # password reset link from Global Admin (rate-limited), see api/auth.py
 }
 
 def _is_media_path(path: str) -> bool:

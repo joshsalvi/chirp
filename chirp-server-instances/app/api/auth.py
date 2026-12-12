@@ -1289,10 +1289,11 @@ class DeleteAccountRequest(BaseModel):
 
 def purge_local_user(db, user) -> None:
     """Remove one person's rows from a location database: push registrations,
-    notifications inbox, activity log, the notes they wrote, and the user row.
+    notifications inbox, activity log, watched birds, the notes they wrote,
+    and the user row.
     Recordings and detections belong to the site and stay."""
-    from ..models import ActivityLog, ApnsDeviceToken, Comment, InboxNotification, PushSubscription
-    for model in (PushSubscription, ApnsDeviceToken, InboxNotification, ActivityLog):
+    from ..models import ActivityLog, ApnsDeviceToken, BirdWatch, Comment, InboxNotification, PushSubscription
+    for model in (PushSubscription, ApnsDeviceToken, InboxNotification, ActivityLog, BirdWatch):
         db.query(model).filter(model.user_id == user.id).delete(synchronize_session=False)
     db.query(Comment).filter(Comment.author == user.username).delete(synchronize_session=False)
     db.delete(user)
@@ -1352,3 +1353,69 @@ def delete_my_account(body: DeleteAccountRequest, token: str = Depends(oauth2_sc
         return {"deleted": True}
     finally:
         reg_db.close()
+
+
+# ── Password reset links (made by a global admin, services/password_reset.py) ──
+
+_resets_by_ip = defaultdict(list)
+RESET_IP_MAX = 20           # reset-page requests per address per hour
+
+
+def _check_reset_rate(request) -> None:
+    ip = client_address(request)
+    now = time.time()
+    recent = [t for t in _resets_by_ip[ip] if now - t < 3600]
+    if len(recent) >= RESET_IP_MAX:
+        _resets_by_ip[ip] = recent
+        from ..security import note
+        note("reset_limited", ip)
+        raise HTTPException(status_code=429, detail="Too many tries from this address. Try again in an hour.")
+    recent.append(now)
+    _resets_by_ip[ip] = recent
+
+
+class PasswordResetIn(BaseModel):
+    token: str
+    password: str
+
+
+def _reset_registry():
+    try:
+        from ..registry_db import RegistrySessionLocal
+        return RegistrySessionLocal()
+    except ImportError:
+        raise HTTPException(404, "Not available on this server")
+
+
+@router.get("/reset-password")
+def reset_password_check(token: str, request: Request):
+    """Whether a reset link still works, and whose it is."""
+    _check_reset_rate(request)
+    from ..services import password_reset
+    reg = _reset_registry()
+    try:
+        u = password_reset.check_token(reg, token)
+        if not u:
+            raise HTTPException(410, "This link has expired or was already used. Ask for a new one.")
+        return {"username": u.username, "min_length": password_reset.MIN_LENGTH}
+    finally:
+        reg.close()
+
+
+@router.post("/reset-password")
+def reset_password(body: PasswordResetIn, request: Request):
+    """Sets a new password from a reset link. The link stops working once used."""
+    _check_reset_rate(request)
+    from ..services import password_reset
+    if len(body.password or "") < password_reset.MIN_LENGTH:
+        raise HTTPException(400, f"Password must be at least {password_reset.MIN_LENGTH} characters")
+    reg = _reset_registry()
+    try:
+        u = password_reset.check_token(reg, body.token)
+        if not u:
+            raise HTTPException(410, "This link has expired or was already used. Ask for a new one.")
+        password_reset.set_password(reg, u, body.password)
+        logger.info("Password reset by link for %s", u.username)
+        return {"ok": True, "username": u.username}
+    finally:
+        reg.close()

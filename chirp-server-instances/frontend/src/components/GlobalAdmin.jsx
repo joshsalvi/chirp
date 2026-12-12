@@ -499,7 +499,115 @@ function InstancesTab({ librarySpecies = 0 }) {
   )
 }
 
-function UserRow({ user, onUpdated }) {
+// Reset password: emails a one-time link (24 h); the link is shown only
+// when there's no email to send it to. Delete: shows what it touches first.
+function UserActions({ user, onDeleted }) {
+  const [open, setOpen] = useState(null)       // 'reset' | 'delete'
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState(null)
+  const [check, setCheck] = useState(null)
+  const [err, setErr] = useState(null)
+  const [copied, setCopied] = useState(false)
+
+  const startDelete = async () => {
+    setOpen('delete'); setErr(null); setCheck(null)
+    try { setCheck(await api.admin.userDeleteCheck(user.id)) } catch (e) { setErr(e.message) }
+  }
+  const reset = async () => {
+    setBusy(true); setErr(null)
+    try { setResult(await api.admin.resetUserPassword(user.id, !!user.email)) } catch (e) { setErr(e.message) } finally { setBusy(false) }
+  }
+  const del = async () => {
+    setBusy(true); setErr(null)
+    try { await api.admin.deleteUser(user.id); onDeleted(user.id) } catch (e) { setErr(e.message); setBusy(false) }
+  }
+  const close = () => { setOpen(null); setResult(null); setErr(null); setCopied(false) }
+  const pill = 'text-xs px-2.5 py-1 rounded-full font-medium'
+
+  return (
+    <>
+      <button onClick={() => setOpen('reset')} className={pill} style={{ background: 'var(--bg-raised)', color: 'var(--text-tertiary)' }}>Reset password</button>
+      <button onClick={startDelete} className={pill} style={{ background: 'rgba(248,113,113,.1)', color: '#f87171' }}>Delete</button>
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/70" role="dialog" aria-modal="true"
+             onClick={e => e.target === e.currentTarget && !busy && close()}>
+          <div className="card w-full max-w-md p-5 space-y-4 rounded-t-2xl sm:rounded-2xl" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}>
+            {open === 'reset' ? (
+              <>
+                <h3 className="font-semibold" style={{ color: 'var(--text-primary)' }}>Reset password for {user.username}</h3>
+                {!result ? (
+                  <>
+                    <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                      {user.email
+                        ? <>Emails <b>{user.email}</b> a link to choose a new password. It works once, for 24 hours; their current password keeps working until they use it.</>
+                        : <>This account has no email. You'll get a one-time link (24 hours) to send them yourself.</>}
+                    </p>
+                    {err && <p className="text-sm" style={{ color: 'var(--pastel-red)' }}>{err}</p>}
+                    <div className="flex gap-2 justify-end">
+                      <button className="btn-secondary" onClick={close} disabled={busy}>Cancel</button>
+                      <button className="btn-primary" onClick={reset} disabled={busy}>{busy ? 'Working…' : user.email ? 'Email reset link' : 'Make link'}</button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    {result.email_sent
+                      ? <p className="text-sm" style={{ color: 'var(--pastel-green)' }}>Sent to {result.email}.</p>
+                      : <>
+                          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                            {user.email ? "Couldn't send email (no mail server set up). " : ''}Send them this link; it works once, for {result.expires_hours} hours:
+                          </p>
+                          <div className="flex gap-2">
+                            <input className="input flex-1 text-xs font-mono" readOnly value={result.link || ''} onFocus={e => e.target.select()}/>
+                            <button className="btn-secondary" onClick={() => { navigator.clipboard?.writeText(result.link); setCopied(true) }}>{copied ? 'Copied' : 'Copy'}</button>
+                          </div>
+                        </>}
+                    <div className="flex justify-end"><button className="btn-primary" onClick={close}>Done</button></div>
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                <h3 className="font-semibold" style={{ color: 'var(--text-primary)' }}>Delete {user.username}?</h3>
+                {!check && !err && <div className="h-16 skeleton rounded-xl"/>}
+                {check && (
+                  check.blocked ? <p className="text-sm" style={{ color: 'var(--pastel-red)' }}>{check.blocked}</p> : (
+                    <div className="text-sm space-y-2" style={{ color: 'var(--text-secondary)' }}>
+                      <p>Removes the account and its access to {check.locations.length} location{check.locations.length === 1 ? '' : 's'}. Their notes, inbox and phone sign-ins go too; recordings and locations stay. This can't be undone.</p>
+                      {check.locations.length > 0 && (
+                        <ul className="space-y-1">
+                          {check.locations.map(l => (
+                            <li key={l.id} className="flex justify-between gap-2">
+                              <span>{l.name} <span style={{ color: 'var(--text-tertiary)' }}>· {l.role}</span></span>
+                              {l.only_admin && <span className="text-xs" style={{ color: '#fbbf24' }}>only admin{l.members > 1 ? '' : ', no other members'}</span>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {check.locations.some(l => l.only_admin) && (
+                        <p className="text-xs" style={{ color: '#fbbf24' }}>Locations marked "only admin" will have no admin afterwards; you can add one from Instances.</p>
+                      )}
+                    </div>
+                  )
+                )}
+                {err && <p className="text-sm" style={{ color: 'var(--pastel-red)' }}>{err}</p>}
+                <div className="flex gap-2 justify-end">
+                  <button className="btn-secondary" onClick={close} disabled={busy}>Cancel</button>
+                  {check && !check.blocked && (
+                    <button className="btn-primary" onClick={del} disabled={busy} style={{ background: '#dc2626', borderColor: '#dc2626' }}>
+                      {busy ? 'Deleting…' : `Delete ${user.username}`}
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+function UserRow({ user, onUpdated, onDeleted }) {
   const [busy, setBusy] = useState(false)
 
   const toggle = async (field) => {
@@ -539,7 +647,7 @@ function UserRow({ user, onUpdated }) {
           {user.last_login && <> · last seen {new Date(user.last_login).toLocaleDateString()}</>}
         </p>
       </div>
-      <div className="flex items-center gap-1.5 flex-shrink-0">
+      <div className="flex items-center gap-1.5 flex-wrap justify-end">
         <button onClick={() => toggle('is_global_admin')} disabled={busy}
                 className="text-xs px-2.5 py-1 rounded-full font-medium"
                 style={user.is_global_admin
@@ -554,6 +662,7 @@ function UserRow({ user, onUpdated }) {
                   : { background: 'rgba(34,197,94,.12)', color: 'var(--pastel-green)' }}>
           {user.active ? 'Disable' : 'Enable'}
         </button>
+        <UserActions user={user} onDeleted={onDeleted}/>
       </div>
     </div>
   )
@@ -577,7 +686,8 @@ function UsersTab() {
 
   return (
     <div className="space-y-2">
-      {users.map(u => <UserRow key={u.id} user={u} onUpdated={handleUpdated}/>)}
+      {users.map(u => <UserRow key={u.id} user={u} onUpdated={handleUpdated}
+                               onDeleted={id => setUsers(prev => prev.filter(x => x.id !== id))}/>)}
     </div>
   )
 }

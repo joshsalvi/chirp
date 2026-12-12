@@ -388,6 +388,119 @@ def update_user(user_id: str, body: UpdateUserRequest, admin: GlobalUser = Depen
         reg_db.close()
 
 
+class ResetPasswordRequest(BaseModel):
+    send_email: bool = True
+
+
+@router.post("/users/{user_id}/reset-password")
+def reset_user_password(user_id: str, request: Request, body: Optional[ResetPasswordRequest] = None,
+                        admin: GlobalUser = Depends(get_current_global_admin)):
+    """Makes a one-time link (24 hours) for the person to choose a new
+    password, and emails it to them. Their current password keeps working
+    until they use it. The link comes back only when it couldn't be emailed,
+    so the admin can pass it on another way."""
+    from ..services import password_reset
+    from ..services.platform_mail import public_url
+    from ..services.demo import DEMO_USER
+    body = body or ResetPasswordRequest()
+    reg_db = RegistrySessionLocal()
+    try:
+        target = reg_db.query(GlobalUser).filter(GlobalUser.id == user_id).first()
+        if not target:
+            raise HTTPException(404, "User not found")
+        if target.username == DEMO_USER:
+            raise HTTPException(400, "The demo account has no password to reset.")
+        base = public_url(request)
+        link = f"{base}/reset-password?token={password_reset.make_token(target)}"
+        sent = password_reset.email(target, link, base) if body.send_email else False
+        logger.info("Global admin %s started a password reset for %s; emailed=%s", admin.username, target.username, sent)
+        return {"email_sent": sent, "email": target.email,
+                "link": None if sent else link, "expires_hours": password_reset.HOURS}
+    finally:
+        reg_db.close()
+
+
+@router.get("/users/{user_id}/delete-check")
+def user_delete_check(user_id: str, admin: GlobalUser = Depends(get_current_global_admin)):
+    """What deleting this account touches: its locations, and the ones
+    where it's the only admin (they'd be left with no admin)."""
+    reg_db = RegistrySessionLocal()
+    try:
+        target = reg_db.query(GlobalUser).filter(GlobalUser.id == user_id).first()
+        if not target:
+            raise HTTPException(404, "User not found")
+        out = []
+        for m in reg_db.query(Membership).filter(Membership.user_id == target.id).all():
+            inst = reg_db.query(Instance).filter(Instance.id == m.instance_id).first()
+            if not inst:
+                continue
+            admins = reg_db.query(Membership).filter(Membership.instance_id == inst.id, Membership.role == "admin").count()
+            members = reg_db.query(Membership).filter(Membership.instance_id == inst.id).count()
+            out.append({"id": inst.id, "name": inst.name, "role": m.role, "members": members,
+                        "only_admin": m.role == "admin" and admins == 1})
+        return {"username": target.username, "locations": out, "blocked": _delete_blocker(reg_db, target, admin)}
+    finally:
+        reg_db.close()
+
+
+def _delete_blocker(reg_db, target, admin) -> Optional[str]:
+    from ..services.demo import DEMO_USER
+    if target.id == admin.id:
+        return "You can't delete your own account here."
+    if target.username == DEMO_USER:
+        return "The demo account can't be deleted."
+    if target.is_global_admin:
+        return "Demote this global admin first."
+    return None
+
+
+@router.delete("/users/{user_id}")
+def delete_user_account(user_id: str, admin: GlobalUser = Depends(get_current_global_admin)):
+    """Deletes the account: its sign-in, its memberships, and at each
+    location its user row, notes, inbox, watched birds and phone/push
+    registrations (as deleting your own account does). Recordings and
+    locations stay; a location it was the only admin of keeps running with
+    no admin until one is added."""
+    from sqlalchemy.orm import sessionmaker
+    from .auth import purge_local_user
+    from ..instance_registry import get_engine_for_instance
+    from ..models import User
+    reg_db = RegistrySessionLocal()
+    try:
+        target = reg_db.query(GlobalUser).filter(GlobalUser.id == user_id).first()
+        if not target:
+            raise HTTPException(404, "User not found")
+        why = _delete_blocker(reg_db, target, admin)
+        if why:
+            raise HTTPException(400, why)
+        name = target.username
+        memberships = reg_db.query(Membership).filter(Membership.user_id == target.id).all()
+        cleared = 0
+        for m in memberships:
+            inst = reg_db.query(Instance).filter(Instance.id == m.instance_id).first()
+            if inst:
+                try:
+                    db = sessionmaker(bind=get_engine_for_instance(inst.db_filename))()
+                    try:
+                        # Same cleanup as deleting your own account (api/auth.py).
+                        for u in db.query(User).filter(User.username == name).all():
+                            purge_local_user(db, u)
+                            cleared += 1
+                    finally:
+                        db.close()
+                except Exception as e:
+                    logger.warning("Local user cleanup skipped at %s: %s", inst.id, e)
+            reg_db.delete(m)
+        for inst in reg_db.query(Instance).filter(Instance.created_by_user_id == target.id).all():
+            inst.created_by_user_id = None
+        reg_db.delete(target)
+        reg_db.commit()
+        logger.info("Global admin %s deleted account %s (%d locations)", admin.username, name, len(memberships))
+        return {"ok": True, "username": name, "locations": len(memberships), "local_rows": cleared}
+    finally:
+        reg_db.close()
+
+
 @router.get("/tailscale-status")
 def get_tailscale_status(request: Request, admin: GlobalUser = Depends(get_current_global_admin)):
     """

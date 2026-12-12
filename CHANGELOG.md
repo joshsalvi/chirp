@@ -1,3 +1,15 @@
+## 0.5.19.bc — 2026-12-12 — ENHANCEMENT — Users, monitoring, SEO, security
+
+- Global Admin → Users: Reset password emails a one-time link (24 hours); shown to copy when there's no email.
+- Global Admin → Users: Delete account, after showing its locations and any it's the only admin of.
+- New /reset-password page for those links.
+- Deleting an account also removes its watched birds.
+- Traffic: page and API answer times, slowest addresses, requests by hour, data sent.
+- Traffic: visits from search engines and AI assistants, the pages they land on, and what search crawlers fetch.
+- Traffic: SEO check of every public page (title, description, canonical, sharing tags, structured data, headings, alt text).
+- Website: longer titles for Troubleshooting, Support and Privacy; shorter About description; FAQ and organization structured data.
+- React Router 7 (fixes an open-redirect advisory in 6.x); build-tool packages updated.
+
 ## 0.5.19.bb — 2026-12-12 — BUGFIX — Shared page photo credit
 
 - Shared pages: the photo credit moves to the top corner, clear of the photo dots.
