@@ -1,3 +1,7 @@
+## 0.5.19.bb — 2026-12-12 — BUGFIX — Shared page photo credit
+
+- Shared pages: the photo credit moves to the top corner, clear of the photo dots.
+
 ## 0.5.19.ba — 2026-12-12 — ENHANCEMENT — Photos and bird ranking
 
 - Recording page and shared pages: swipe through the top bird's photos, the same set as its profile page.

@@ -262,7 +262,7 @@ main{{max-width:720px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 2
 .car{{position:relative}}.trk{{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}}.trk::-webkit-scrollbar{{display:none}}
 .sl{{flex:0 0 100%;scroll-snap-align:start;margin:0;position:relative}}
 .photo{{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#1a2a1e}}
-.sl figcaption{{position:absolute;right:8px;bottom:8px;max-width:70%;font-size:11px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.45);padding:2px 7px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.sl figcaption{{position:absolute;right:8px;top:8px;max-width:70%;font-size:11px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.45);padding:2px 7px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .dots{{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}}.dots i{{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}}.dots i.on{{background:#fff}}
 h1{{font:600 clamp(28px,7vw,40px)/1.1 Georgia,"Lora",serif;margin:20px 0 4px;letter-spacing:-.5px}}
 .meta{{color:#a9b4a5;margin:0 0 18px}}
