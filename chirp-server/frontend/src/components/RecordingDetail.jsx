@@ -11,7 +11,7 @@ import {
   Archive, ArchiveRestore, Server, Cpu, MessageSquare, Bookmark, BookmarkCheck, Bird, ChevronLeft, ChevronRight
 } from 'lucide-react'
 import { BirdIcon, BatIcon } from './BirdBatIcons'
-import { api, clearApiCache } from '../lib/api'
+import { api, mediaUrl, clearApiCache } from '../lib/api'
 import { saveUrl } from '../lib/download'
 import { pickSpeciesColors, DEFAULT_PALETTE, confBadgeClass, confLabel } from '../lib/detectionColors'
 import { useTz, toLocalInput, fromLocalInput } from '../lib/time'
@@ -24,6 +24,7 @@ import { scrub } from '../lib/scrub'
 import { useSwipeNav } from '../lib/gestures'
 import { trailAround } from '../lib/recordingTrail'
 import { ShareDialog } from './ShareLinks'
+import PhotoCarousel from './PhotoCarousel'
 import { cartoDarkUrl } from '../lib/mapTiles'
 
 function CollapsibleSection({ title, icon: Icon, defaultOpen = false, children }) {
@@ -1301,7 +1302,10 @@ function SpeciesGroups({ detections, recordingId, seekRef, duration, batMetadata
       if (!map.has(name)) map.set(name, [])
       map.get(name).push(det)
     }
-    return [...map.entries()]  // [[name, [dets]], ...]
+    // Most certain bird first: best confidence, then how many detections
+    // (colours still follow first appearance, matching the spectrogram).
+    const best = ds => Math.max(...ds.map(d => d.confidence || 0))
+    return [...map.entries()].sort((a, b) => (best(b[1]) - best(a[1])) || (b[1].length - a[1].length))
   }, [detections])
 
   const [expanded, setExpanded] = useState(new Set())  // all collapsed by default
@@ -1801,6 +1805,10 @@ export default function RecordingDetail({ shared = false }) {
     ? [...detections].sort((a, b) => (b.confidence || 0) - (a.confidence || 0))[0]
     : null
   const heroPhoto = recording.top_species_photo_url
+  // The top bird's photos as on its profile page; swipe between them.
+  const heroPhotos = recording.top_species_photos?.length
+    ? recording.top_species_photos.filter(p => p?.url)
+    : (heroPhoto ? [{ url: heroPhoto }] : [])
   const uniqueSpeciesCount = new Set(detections.map(d => d.common_name)).size
 
   return (
@@ -1813,17 +1821,22 @@ export default function RecordingDetail({ shared = false }) {
       <div className="card overflow-hidden animate-fade-in">
         <div className="relative" style={{ height: 'clamp(380px, 48vw, 460px)' }}>
           <div className="absolute inset-0 overflow-hidden">
-            {heroPhoto ? (
-              <>
-                <img src={heroPhoto} alt="" aria-hidden="true"
-                     className="absolute inset-0 w-full h-full object-cover"
-                     style={{ filter: 'blur(28px) brightness(0.5) saturate(1.1)', transform: 'scale(1.15)' }}/>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <img src={heroPhoto} alt={displayName}
-                       className="max-w-full max-h-full w-auto h-auto object-contain"
-                       style={{ boxShadow: '0 10px 36px rgba(0,0,0,.4)' }}/>
-                </div>
-              </>
+            {heroPhotos.length ? (
+              // Photos stored on this server need the signed-in request that
+              // mediaUrl() adds; iNaturalist/Wikipedia addresses pass through.
+              <PhotoCarousel items={heroPhotos} label={`Photos of ${displayName}`} className="absolute inset-0"
+                renderSlide={(p, i) => (
+                  <div className="relative w-full h-full overflow-hidden">
+                    <img src={mediaUrl(p.url)} alt="" aria-hidden="true"
+                         className="absolute inset-0 w-full h-full object-cover"
+                         style={{ filter: 'blur(28px) brightness(0.5) saturate(1.1)', transform: 'scale(1.15)' }}/>
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <img src={mediaUrl(p.url)} alt={i ? '' : displayName} title={p.credit || undefined}
+                           className="max-w-full max-h-full w-auto h-auto object-contain"
+                           style={{ boxShadow: '0 10px 36px rgba(0,0,0,.4)' }}/>
+                    </div>
+                  </div>
+                )}/>
             ) : (
               <div className="absolute inset-0 flex items-center justify-center" style={{ background: 'linear-gradient(135deg, var(--bg-raised), var(--bg-card))' }}>
                 {recording.is_bat

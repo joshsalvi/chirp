@@ -140,3 +140,46 @@ def test_multi_site_token_finds_its_site(client):
     assert page.status_code == 200 and "Wood Thrush" in page.text
     # Same prefix, unknown token: gone, not looked up in the main database.
     assert client.get(f"/s/{iid.replace('-', '')[:8]}-missing").status_code == 410
+
+
+def test_title_ranks_by_best_confidence_and_shows_profile_photos(client):
+    """The title names the two most certain birds (best confidence, then
+    count), not whichever scored higher on its first call; the photo strip is
+    the top bird's photos as on its profile page."""
+    from app.database import SessionLocal
+    from app.models import BirdProfile, Detection
+    db = SessionLocal()
+    # Creeper's one call (58%) beats Downy's first (40%), but Downy's best is 60%.
+    rows = [("rk-1", "Brown Creeper", 0.58, 1), ("rk-2", "Downy Woodpecker", 0.40, 4),
+            ("rk-3", "Downy Woodpecker", 0.60, 7), ("rk-4", "Downy Woodpecker", 0.50, 10)]
+    for i, n, c, t in rows:
+        db.add(Detection(id=i, recording_id="rec-a", common_name=n, label=f"x_{n}", confidence=c,
+                         start_time=t, end_time=t + 3, source="device"))
+    bj = db.query(BirdProfile).filter(BirdProfile.common_name == "Blue Jay").first()
+    made = bj is None
+    if made:
+        bj = BirdProfile(id="bp-bj", label="Cyanocitta cristata_Blue Jay", common_name="Blue Jay", scientific_name="Cyanocitta cristata")
+        db.add(bj)
+    old = (bj.photo_url, bj.photo_credit, bj.extra_photos)
+    bj.photo_url, bj.photo_credit = "https://example.org/jay-main.jpg", "(c) A"
+    bj.extra_photos = [{"url": "https://example.org/jay-2.jpg", "credit": "(c) B"},
+                       {"url": "/data/local-only.jpg", "credit": "x"}]
+    db.commit(); db.close()
+    try:
+        tok = client.post("/api/v1/recordings/rec-a/share", json={"days": 1}).json()["token"]
+        page = client.get(f"/s/{tok}").text
+        assert "<h1>Blue Jay, Downy Woodpecker</h1>" in page          # Blue Jay 62%, then Downy (best 60%), not Creeper
+        assert page.count('class="sl"') == 2                           # web photos only
+        assert "jay-main.jpg" in page and "jay-2.jpg" in page and "local-only" not in page
+        assert "(c) B" in page and 'id="dots"' in page
+        rec = client.get("/api/v1/recordings/rec-a").json()
+        assert [p["url"] for p in rec["top_species_photos"]][:2] == ["https://example.org/jay-main.jpg", "https://example.org/jay-2.jpg"]
+    finally:
+        db = SessionLocal()
+        db.query(Detection).filter(Detection.id.in_([r[0] for r in rows])).delete(synchronize_session=False)
+        bj = db.query(BirdProfile).filter(BirdProfile.common_name == "Blue Jay").first()
+        if made:
+            db.delete(bj)
+        else:
+            bj.photo_url, bj.photo_credit, bj.extra_photos = old
+        db.commit(); db.close()

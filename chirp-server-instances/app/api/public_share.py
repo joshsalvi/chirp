@@ -147,6 +147,39 @@ def _fmt_when(ts: Optional[datetime]) -> str:
     return ts.strftime("%B %-d, %Y")
 
 
+def rank_species(dets) -> list:
+    """Species names, most certain first: best confidence, then how many
+    times it was detected (the recording page orders its cards the same way)."""
+    best, count = {}, {}
+    for d in dets:
+        best[d.common_name] = max(best.get(d.common_name, 0), d.confidence or 0)
+        count[d.common_name] = count.get(d.common_name, 0) + 1
+    return sorted(best, key=lambda n: (-best[n], -count[n]))
+
+
+def public_photos(db, name: str, fallback: str = None) -> list:
+    """The bird's photos as on its profile page (main one, then up to five
+    from iNaturalist/Wikipedia), web addresses only: a photo stored on this
+    server needs a signed-in request, which a public page can't make."""
+    from ..models import BirdProfile
+    from .lite import display_photo
+    p = db.query(BirdProfile).filter(BirdProfile.common_name == name).first()
+    out, seen = [], set()
+    if p:
+        cands = [{"url": p.photo_url, "credit": p.photo_credit}] + [
+            {"url": x.get("url"), "credit": x.get("credit")} for x in (p.extra_photos or [])[:5]]
+    else:
+        cands = []
+    if fallback:
+        cands.append({"url": fallback, "credit": None})
+    for c in cands:
+        u = c.get("url") or ""
+        if u.startswith(("https://", "http://")) and u not in seen:
+            seen.add(u)
+            out.append({"url": display_photo(u), "credit": c.get("credit")})
+    return out[:6]
+
+
 def _page(token: str, db, share, rec, base: str) -> str:
     from .recordings import recording_to_out
     from .lite import display_photo
@@ -181,17 +214,30 @@ def _page(token: str, db, share, rec, base: str) -> str:
     groups.sort(key=lambda g: (g["start"], -g["conf"]))
     regions = [{"s": d.start_time or 0, "e": d.end_time or 0, "c": colors.get(d.common_name, "#ef4444"),
                 "t": f"{d.common_name} {round(d.confidence * 100)}%"} for d in dets]
+    ranked = rank_species(dets)
     top = max(out.detections, key=lambda d: d.confidence) if out.detections else None
-    photo = display_photo(top.bird_photo_url) if top and top.bird_photo_url else ""
-    title = ", ".join(b["name"] for b in sorted(birds, key=lambda b: -b["conf"])[:2]) or "A recording"
+    photos = public_photos(db, top.common_name, top.bird_photo_url) if top else []
+    photo = photos[0]["url"] if photos else ""
+    title = ", ".join(ranked[:2]) or "A recording"
     when = _fmt_when(rec.trigger_timestamp)
     until = (f"This link works until {share.expires_at.strftime('%B %-d, %Y')}."
              if share.expires_at else "This link doesn't expire.")
     e = html.escape
     url = f"{base}/s/{token}"
     data = json.dumps({"duration": out.duration_seconds or 0, "regions": regions}).replace("</", "<\\/")
-    photo_tag = (f'<img class="photo" src="{e(photo)}" alt="{e(top.common_name)}" referrerpolicy="no-referrer">'
-                 if photo else "")
+    def cap(p) -> str:
+        return f'<figcaption>{e(p["credit"])}</figcaption>' if p.get("credit") else ""
+    slides = "".join(
+        f'<figure class="sl"><img class="photo" src="{e(p["url"])}" alt="{e(top.common_name) if not i else ""}" '
+        f'referrerpolicy="no-referrer"{"" if i == 0 else " loading=lazy"}>'
+        f'{cap(p)}</figure>'
+        for i, p in enumerate(photos))
+    on = ' class="on"'
+    dots = "".join("<i" + (on if not i else "") + "></i>" for i in range(len(photos))) if len(photos) > 1 else ""
+    dots_div = '<div class="dots" id="dots">' + dots + "</div>" if dots else ""
+    photo_tag = (f'<div class="car" aria-roledescription="carousel" aria-label="Photos of {e(top.common_name)}">'
+                 f'<div class="trk" id="trk">{slides}</div>{dots_div}</div>'
+                 if photos else "")
     def mmss(t: float) -> str:
         return f"{int(t // 60)}:{t % 60:04.1f}"
     def row(g) -> str:
@@ -213,7 +259,11 @@ def _page(token: str, db, share, rec, base: str) -> str:
 <style>
 *{{box-sizing:border-box}}body{{margin:0;background:#0f1a12;color:#efe9da;font:16px/1.5 -apple-system,BlinkMacSystemFont,"DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}}
 main{{max-width:720px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 20px 40px}}
-.photo{{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:20px;background:#1a2a1e}}
+.car{{position:relative}}.trk{{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}}.trk::-webkit-scrollbar{{display:none}}
+.sl{{flex:0 0 100%;scroll-snap-align:start;margin:0;position:relative}}
+.photo{{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#1a2a1e}}
+.sl figcaption{{position:absolute;right:8px;bottom:8px;max-width:70%;font-size:11px;color:rgba(255,255,255,.75);background:rgba(0,0,0,.45);padding:2px 7px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.dots{{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;pointer-events:none}}.dots i{{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45)}}.dots i.on{{background:#fff}}
 h1{{font:600 clamp(28px,7vw,40px)/1.1 Georgia,"Lora",serif;margin:20px 0 4px;letter-spacing:-.5px}}
 .meta{{color:#a9b4a5;margin:0 0 18px}}
 .player{{background:#16241a;border:1px solid #24382a;border-radius:18px;overflow:hidden}}
@@ -297,6 +347,7 @@ const rows=[...document.querySelectorAll('[data-at]')];
 rows.forEach(b=>b.onclick=()=>{{stopAt=+b.dataset.to;onBtn&&onBtn.classList.remove('on');onBtn=b;b.classList.add('on');seek(+b.dataset.at);}});
 a.addEventListener('timeupdate',()=>{{if(stopAt!=null&&a.currentTime>=stopAt){{a.pause();stopAt=null;}}}});
 const clearSpan=()=>{{stopAt=null;onBtn&&onBtn.classList.remove('on');onBtn=null;}};wave.addEventListener('pointerdown',clearSpan);scrub.addEventListener('pointerdown',clearSpan);
+const trk=$('trk'),dts=$('dots');if(trk&&dts)trk.addEventListener('scroll',()=>{{const k=Math.round(trk.scrollLeft/Math.max(trk.clientWidth,1));[...dts.children].forEach((d,i)=>d.classList.toggle('on',i===k));}},{{passive:true}});
 const big=$('big');$('specbtn').onclick=()=>{{big.hidden=false;}};$('bigx').onclick=()=>{{big.hidden=true;}};big.addEventListener('click',e=>{{if(e.target===big)big.hidden=true;}});addEventListener('keydown',e=>{{if(e.key==='Escape')big.hidden=true;}});
 $('clear').onchange=e=>{{const t=a.currentTime,p=!a.paused;$('lbl').textContent='Full Recording'+(e.target.checked?' (Enhanced)':'');a.src='/s/{e(token)}/audio'+(e.target.checked?'?enhanced=1':'');a.addEventListener('loadedmetadata',()=>{{a.currentTime=t;if(p)a.play();}},{{once:true}});}};
 </script></body></html>"""

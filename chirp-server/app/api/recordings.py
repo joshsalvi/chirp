@@ -385,6 +385,7 @@ class RecordingOut(BaseModel):
     processing_error: Optional[str]
     top_species: Optional[str]
     top_species_photo_url: Optional[str] = None   # photo of the top-confidence species
+    top_species_photos: Optional[List[dict]] = None   # detail page only: that bird's photos, as on its profile
     max_confidence: float
     spectrogram_url: Optional[str]
     audio_url: str
@@ -2104,7 +2105,14 @@ def get_recording(recording_id: str, db: Session = Depends(get_db)):
     rec = db.query(Recording).filter(Recording.id == recording_id).first()
     if not rec:
         raise HTTPException(status_code=404, detail="Recording not found")
-    return recording_to_out(rec, db)
+    out = recording_to_out(rec, db)
+    if out.top_species:
+        # The top bird's photos, as its profile page shows them (main one,
+        # then up to five from iNaturalist/Wikipedia).
+        from .lite import profile_photos
+        p = db.query(BirdProfile).filter(BirdProfile.common_name == out.top_species).first()
+        out.top_species_photos = profile_photos(db, p, extra=5, yours=0) if p else None
+    return out
 
 
 # Recordings with an AI Second Opinion in progress (this process).

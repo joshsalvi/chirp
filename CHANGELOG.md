@@ -1,3 +1,9 @@
+## 0.5.19.ba — 2026-12-12 — ENHANCEMENT — Photos and bird ranking
+
+- Recording page and shared pages: swipe through the top bird's photos, the same set as its profile page.
+- Shared page titles name the two most certain birds: best confidence, then number of detections (was each bird's first call).
+- Recording page lists birds in that order too (was order of first call); colours unchanged.
+
 ## 0.5.19.az — 2026-12-06 — ENHANCEMENT — demo.ourchirp.com
 
 - demo.ourchirp.com serves the demo directly: visitors not signed in start it at once.
