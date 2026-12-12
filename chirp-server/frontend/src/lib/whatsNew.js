@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.5.19.bc',
+  version: '0.5.19.bd',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.5.19.l',
@@ -37,7 +37,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
-    { version: '0.5.19.bc', summary: 'Global Admin: reset passwords by email, delete accounts, speed and search monitoring, SEO check.' },
+    { version: '0.5.19.bd', summary: 'Global Admin: reset passwords by email, delete accounts, speed and search monitoring, SEO check.' },
     { version: '0.5.19.bb', summary: 'Shared pages: photo credit no longer covers the photo dots.' },
     { version: '0.5.19.ba', summary: 'Recordings and shared pages show all the top bird\'s photos; birds ranked by best confidence.' },
     { version: '0.5.19.az', summary: 'demo.ourchirp.com opens straight into the demo; Exit demo there goes to ourchirp.com.' },

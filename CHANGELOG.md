@@ -1,4 +1,4 @@
-## 0.5.19.bc — 2026-12-12 — ENHANCEMENT — Users, monitoring, SEO, security
+## 0.5.19.bd — 2026-12-12 — ENHANCEMENT — Users, monitoring, SEO, security
 
 - Global Admin → Users: Reset password emails a one-time link (24 hours); shown to copy when there's no email.
 - Global Admin → Users: Delete account, after showing its locations and any it's the only admin of.
@@ -8,7 +8,8 @@
 - Traffic: visits from search engines and AI assistants, the pages they land on, and what search crawlers fetch.
 - Traffic: SEO check of every public page (title, description, canonical, sharing tags, structured data, headings, alt text).
 - Website: longer titles for Troubleshooting, Support and Privacy; shorter About description; FAQ and organization structured data.
-- React Router 7 (fixes an open-redirect advisory in 6.x); build-tool packages updated.
+- Build-tool packages updated (npm audit). React Router stays on 6: its 6.x advisory needs untrusted links, which Chirp doesn't use.
+- 0.5.19.bc wasn't deployed: React Router 7 put the first page load over its size budget.
 
 ## 0.5.19.bb — 2026-12-12 — BUGFIX — Shared page photo credit
 
