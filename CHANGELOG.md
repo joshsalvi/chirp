@@ -1,3 +1,13 @@
+## 0.5.19.bg — 2026-12-14 — ENHANCEMENT — Search and AI assistants
+
+- TestFlight page: what each beta covers, what to look for, switching back to the App Store version, and a FAQ (about 300 → 700 words).
+- llms.txt and llms-full.txt: the site in brief and every public page's text, for AI assistants; built with the pages.
+- robots.txt names AI search crawlers (ChatGPT, Claude, Perplexity, Apple, Google and others) and points to llms.txt.
+- Setup guide gets step-by-step structured data; the TestFlight FAQ gets FAQ data.
+- One address per page: /about.html → /about, /apps.html → /apps, /index.html → / (301).
+- Website pages cached 10 minutes and images and styles a week, by browsers and Cloudflare.
+- Traffic → Search check also checks llms.txt.
+
 ## 0.5.19.bf — 2026-12-12 — BUGFIX — Global Admin users on phones
 
 - Global Admin → Users: on phones the buttons get their own row; they covered the names.

@@ -1373,6 +1373,21 @@ from . import security as _security  # noqa: E402
 
 _SITEMAP_PAGES = ["about", "apps", "setup.html", "guide.html", "troubleshooting.html", "support.html",
                   "testflight.html", "privacy.html"]
+_SITEMAP_PAGE_FILES = {p if p.endswith(".html") else p + ".html" for p in _SITEMAP_PAGES}
+
+
+_AI_AGENTS = ["OAI-SearchBot", "ChatGPT-User", "GPTBot", "Claude-SearchBot", "Claude-User", "ClaudeBot",
+              "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "Applebot",
+              "DuckAssistBot", "Amazonbot", "MistralAI-User"]
+
+# Website files that change only on deploy: cached by browsers and
+# Cloudflare (pages briefly, images and styles for a week).
+_PAGE_CACHE = "public, max-age=600, stale-while-revalidate=86400"
+_ASSET_CACHE = "public, max-age=604800, stale-while-revalidate=86400"
+_WEBSITE_ASSETS = ("about-img/", "badges/", "docs.css", "site.js", "logo.svg", "favicon", "icon-", "lite-icon-",
+                   "apple-touch-icon", "llms")
+# One address per page: the .html twins of /about and /apps, and /index.html.
+_CANONICAL_REDIRECTS = {"about.html": "/about", "apps.html": "/apps", "index.html": "/"}
 
 
 def _crawler_file(name: str):
@@ -1387,9 +1402,13 @@ def _crawler_file(name: str):
         # The pages, plus the files they need to render (search engines draw
         # the page before indexing it).
         assets = ["about-img/", "badges/", "docs.css", "site.js", "logo.svg", "icon-192.png", "lite-icon-192.png",
-                  "favicon.svg", "favicon.ico", "apple-touch-icon.png"]
+                  "favicon.svg", "favicon.ico", "apple-touch-icon.png", "llms.txt", "llms-full.txt"]
         allow = "".join(f"Allow: /{p}\n" for p in _SITEMAP_PAGES + assets) + "Allow: /$\n"
-        return PlainTextResponse(f"User-agent: *\n{allow}Disallow: /\n\nSitemap: {base}/sitemap.xml\n")
+        # AI assistants' search and answer crawlers are named so it's plain
+        # they're welcome to the public pages (same rules as everyone).
+        agents = "".join(f"User-agent: {a}\n" for a in _AI_AGENTS)
+        return PlainTextResponse(f"User-agent: *\n{agents}{allow}Disallow: /\n\n"
+                                 f"Sitemap: {base}/sitemap.xml\n# Site summary for AI assistants: {base}/llms.txt\n")
     if name == "sitemap.xml" and _w.HOSTS_WEBSITE:
         import datetime as _dt
 
@@ -1415,6 +1434,10 @@ def _crawler_file(name: str):
 
 def spa_response(full_path: str, request, static_dir: Path):
     """The file, the app page, or a 404 for the catch-all route."""
+    if _website.HOSTS_WEBSITE and full_path in _CANONICAL_REDIRECTS:
+        from fastapi.responses import RedirectResponse
+        q = request.url.query
+        return RedirectResponse(_CANONICAL_REDIRECTS[full_path] + (f"?{q}" if q else ""), status_code=301)
     if full_path.strip("/") in ("about", "apps"):   # public pages (frontend/public/about.html, apps.html)
         full_path = full_path.strip("/") + ".html"
     # Older iOS asks for the "-precomposed" icon name before reading the page.
@@ -1434,7 +1457,15 @@ def spa_response(full_path: str, request, static_dir: Path):
     if static_file != root and root not in static_file.parents:
         return PlainTextResponse("Not Found", status_code=404)
     if static_file.is_file():
-        return FileResponse(str(static_file))
+        headers = None
+        if _website.HOSTS_WEBSITE:
+            if full_path in _SITEMAP_PAGE_FILES:
+                headers = {"Cache-Control": _PAGE_CACHE}
+            elif full_path.startswith(_WEBSITE_ASSETS):
+                headers = {"Cache-Control": _ASSET_CACHE}
+            if full_path.endswith(".txt") and full_path.startswith("llms"):
+                return FileResponse(str(static_file), media_type="text/markdown; charset=utf-8", headers=headers)
+        return FileResponse(str(static_file), headers=headers)
     # A missing file (anything with an extension) is a 404; app routes
     # (/recordings/…) get the app page.
     if "." in full_path.rsplit("/", 1)[-1]:

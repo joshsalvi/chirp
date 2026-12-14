@@ -94,8 +94,81 @@ ORG = {"@context": "https://schema.org", "@type": "Organization", "name": "Chirp
        "sameAs": [STORE["chirp"], STORE["live"], STORE["lite"], "https://github.com/joshsalvi/chirp"]}
 
 
+def howto(html, page):
+    """HowTo from the numbered sections ("1 · What you need …") and the
+    text under each, for the setup guide."""
+    steps = []
+    for anchor, title, body in re.findall(
+            r'<h2 id="([^"]+)">\s*\d+\s*·\s*(.*?)</h2>(.*?)(?=<h2 |</main>)', html, flags=re.S):
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)\b.*?</\1>", "", body, flags=re.S))).strip()
+        steps.append({"@type": "HowToStep", "name": re.sub(r"<[^>]+>", "", title).strip(),
+                      "url": f"{page['url']}#{anchor}", "text": text[:500]})
+    if len(steps) < 2:
+        return None
+    return {"@context": "https://schema.org", "@type": "HowTo", "name": "Build and set up a Chirp bird-sound station",
+            "description": page["desc"], "step": steps,
+            "tool": [{"@type": "HowToTool", "name": n} for n in ("Raspberry Pi 5", "USB microphone", "microSD card")]}
+
+
+def page_text(html):
+    """Readable text of a page, headings marked with #, for llms-full.txt."""
+    body = html[html.find("<main"):] if "<main" in html else html[html.find("<body"):]
+    body = re.sub(r"<(script|style|svg|form|nav|footer)\b.*?</\1>", " ", body, flags=re.S)
+    body = re.sub(r"<(a|span|div|p|li)\b[^>]*\shidden\b[^>]*>.*?</\1>", " ", body, flags=re.S)   # "Coming soon" and the like
+    body = re.sub(r"<h([1-3])[^>]*>(.*?)</h\1>", lambda m: "\n\n" + "#" * int(m.group(1)) + " " + m.group(2) + "\n", body, flags=re.S)
+    body = re.sub(r"<summary[^>]*>(.*?)</summary>", r"\n\n**\1**\n", body, flags=re.S)
+    body = re.sub(r"<li[^>]*>", "\n- ", body)
+    body = re.sub(r"<(p|div|tr|br|details)[^>]*>", "\n", body)
+    body = re.sub(r"<[^>]+>", "", body)
+    import html as _h
+    body = _h.unescape(body)
+    lines = [re.sub(r"[ \t]+", " ", l).strip() for l in body.split("\n")]
+    out, blank = [], False
+    for l in lines:
+        if not l:
+            if not blank and out:
+                out.append("")
+            blank = True
+        else:
+            out.append(l); blank = False
+    return "\n".join(out).strip()
+
+
+LLMS_INTRO = """# Chirp
+
+> Chirp is a bird-sound monitoring system for your yard. A small listening station (a Raspberry Pi with a USB microphone) records bird calls around the clock, BirdNET names each bird, and the Chirp apps show what was heard: recordings with spectrograms, a self-building life list, species profiles and alerts for new birds. Free apps for iPhone, iPad, Apple Watch and Apple TV, plus Chirp Lite (simple, family view) and Chirp Live (names birds through the iPhone's microphone on a walk, no station or account needed). Run your own server with Docker, or use the hosted site at ourchirp.com.
+
+- Made by Joshua Salvi. Free for personal use; code at https://github.com/joshsalvi/chirp (PolyForm Noncommercial 1.0.0).
+- Try a read-only demo of a real yard: https://ourchirp.com/demo
+- Chirp on the App Store: {chirp}
+- Chirp Live on the App Store: {live}
+- Chirp Lite on the App Store: {lite}
+"""
+
+
+def write_llms(folder):
+    """llms.txt (the site in brief, for AI assistants) and llms-full.txt
+    (every public page's text), from the same pages as the sitemap."""
+    order = ["about.html", "apps.html", "setup.html", "guide.html", "troubleshooting.html",
+             "testflight.html", "support.html", "privacy.html"]
+    short = [LLMS_INTRO.format(**STORE), "## Pages", ""]
+    full = [LLMS_INTRO.format(**STORE)]
+    for name in order:
+        page = PAGES.get(name)
+        if not page:
+            continue
+        html = open(os.path.join(folder, name), encoding="utf-8").read()
+        short.append(f"- [{page['title']}]({page['url']}): {page['desc']}")
+        full += ["", "---", "", f"Source: {page['url']}", "", page_text(html)]
+    short += ["", "## Optional", "", f"- [Full text of every page]({SITE}/llms-full.txt)",
+              f"- [Sitemap]({SITE}/sitemap.xml)", ""]
+    open(os.path.join(folder, "llms.txt"), "w", encoding="utf-8").write("\n".join(short))
+    open(os.path.join(folder, "llms-full.txt"), "w", encoding="utf-8").write("\n".join(full) + "\n")
+    print("ok llms.txt, llms-full.txt")
+
+
 def structured(name, page, html=""):
-    extra = [x for x in [faq(html)] if x]
+    extra = [x for x in [faq(html), howto(html, page) if name == "setup.html" else None] if x]
     if name == "about.html":
         return extra + [ORG,
             {"@context": "https://schema.org", "@type": "WebSite", "name": "Chirp", "url": SITE + "/about"},
@@ -212,6 +285,7 @@ def main(folder):
         html = store_links(html)
         open(path, "w", encoding="utf-8").write(html)
         print("ok", name)
+    write_llms(folder)
 
 
 if __name__ == "__main__":
