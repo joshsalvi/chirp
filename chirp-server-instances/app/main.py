@@ -1371,8 +1371,7 @@ STATIC_DIR = Path(__file__).parent / "static"
 from fastapi.responses import PlainTextResponse  # noqa: E402
 from . import security as _security  # noqa: E402
 
-_SITEMAP_PAGES = ["about", "apps", "setup.html", "guide.html", "troubleshooting.html", "support.html",
-                  "testflight.html", "privacy.html"]
+_SITEMAP_PAGES = _website.SITEMAP_PAGES
 _SITEMAP_PAGE_FILES = {p if p.endswith(".html") else p + ".html" for p in _SITEMAP_PAGES}
 
 
@@ -1390,6 +1389,14 @@ _WEBSITE_ASSETS = ("about-img/", "badges/", "docs.css", "site.js", "logo.svg", "
 _CANONICAL_REDIRECTS = {"about.html": "/about", "apps.html": "/apps", "index.html": "/"}
 
 
+def _indexnow_key() -> str:
+    try:
+        from .website.indexnow import KEY
+        return KEY
+    except ImportError:          # public builds leave the website modules out
+        return "indexnow"
+
+
 def _crawler_file(name: str):
     """robots.txt, sitemap.xml and security.txt. Only ourchirp.com's
     website is open to search engines; every other server asks them to
@@ -1402,7 +1409,8 @@ def _crawler_file(name: str):
         # The pages, plus the files they need to render (search engines draw
         # the page before indexing it).
         assets = ["about-img/", "badges/", "docs.css", "site.js", "logo.svg", "icon-192.png", "lite-icon-192.png",
-                  "favicon.svg", "favicon.ico", "apple-touch-icon.png", "llms.txt", "llms-full.txt", "BingSiteAuth.xml"]
+                  "favicon.svg", "favicon.ico", "apple-touch-icon.png", "llms.txt", "llms-full.txt", "BingSiteAuth.xml",
+                  f"{_indexnow_key()}.txt"]
         allow = "".join(f"Allow: /{p}\n" for p in _SITEMAP_PAGES + assets) + "Allow: /$\n"
         # AI assistants' search and answer crawlers are named so it's plain
         # they're welcome to the public pages (same rules as everyone).

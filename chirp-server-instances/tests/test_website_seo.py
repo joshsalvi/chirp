@@ -64,3 +64,25 @@ def test_llms_files_generated():
     full = open(os.path.join(pub, "llms-full.txt")).read()
     assert short.startswith("# Chirp\n\n> ") and "https://ourchirp.com/testflight.html" in short
     assert full.count("Source: https://ourchirp.com/") == 8 and "Coming soon" not in full
+
+
+def test_indexnow_key_file_and_submit_once(tmp_path, monkeypatch):
+    import json, os
+    from app.website import indexnow
+    pub = os.path.join(os.path.dirname(__file__), "..", "frontend", "public")
+    assert open(os.path.join(pub, f"{indexnow.KEY}.txt")).read().strip() == indexnow.KEY
+    sent = []
+    monkeypatch.setattr(indexnow, "_state_path", lambda: str(tmp_path / "indexnow.json"))
+    monkeypatch.setattr(indexnow, "submit", lambda urls, v: sent.append((v, urls)) or 202)
+    indexnow.submit_if_new("1.0", ["https://ourchirp.com/about"])
+    indexnow.submit_if_new("1.0", ["https://ourchirp.com/about"])        # same version: not again
+    indexnow.submit_if_new("1.1", ["https://ourchirp.com/about"])
+    assert [v for v, _ in sent] == ["1.0", "1.1"]
+    assert json.load(open(tmp_path / "indexnow.json"))["version"] == "1.1"
+
+
+def test_robots_allows_indexnow_key(monkeypatch):
+    from app import main, website
+    from app.website.indexnow import KEY
+    monkeypatch.setattr(website, "HOSTS_WEBSITE", True)
+    assert f"Allow: /{KEY}.txt" in main._crawler_file("robots.txt").body.decode()

@@ -19,6 +19,9 @@ import time
 
 HOSTS_WEBSITE = os.environ.get("CHIRP_WEBSITE", "0") == "1"
 WEBSITE_URL = "https://ourchirp.com"
+# Public pages, in sitemap order (sitemap.xml, robots.txt, IndexNow).
+SITEMAP_PAGES = ["about", "apps", "setup.html", "guide.html", "troubleshooting.html", "support.html",
+                 "testflight.html", "privacy.html"]
 WEBSITE_PAGES = {"about", "about.html", "apps", "apps.html", "setup.html", "guide.html", "troubleshooting.html", "support.html", "testflight.html",
                  "privacy.html", "docs.css", "site.js"}
 
@@ -125,6 +128,15 @@ def mount(app):
 
     from . import monitor
     monitor.start()
+
+    # IndexNow: tell participating search engines about the pages after each release.
+    try:
+        from ..config import settings
+        from . import indexnow
+        indexnow.start(settings.app_version, [f"{WEBSITE_URL}/{p}" for p in SITEMAP_PAGES])
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning("IndexNow not started: %s", e)
 
     @app.middleware("http")
     async def _www_to_apex(request, call_next):

@@ -1,3 +1,7 @@
+## 0.5.19.bi — 2026-12-15 — ENHANCEMENT — IndexNow
+
+- ourchirp.com submits its public pages to IndexNow (Bing, Yandex, Seznam, Naver and others) once per release, so they recrawl soon after.
+
 ## 0.5.19.bh — 2026-12-15 — DEVELOPER — Bing and GitHub community files
 
 - ourchirp.com/BingSiteAuth.xml for Bing Webmaster Tools.
