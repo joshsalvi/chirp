@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in Chirp isn't working as it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for reporting. For security problems, please use the Security tab instead (see SECURITY.md)."
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      multiple: true
+      options:
+        - Server or web app
+        - Station (Raspberry Pi)
+        - Chirp for iPhone / iPad / Watch
+        - Chirp for Apple TV
+        - Chirp Lite
+        - Chirp Live
+        - ourchirp.com (hosted site)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: "Server version (Settings → About), station version (chirp-device/VERSION), app version."
+      placeholder: "Server 0.5.19.bg, station 1.4.6, iPhone app 1.2"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. Open …\n2. Tap …\n3. See …"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: "Server: docker logs chirp-server-instances. Station: journalctl -u chirp-device -n 100. Remove keys, passwords and addresses before pasting."
+      render: text

@@ -1,3 +1,8 @@
+## 0.5.19.bh — 2026-12-15 — DEVELOPER — Bing and GitHub community files
+
+- ourchirp.com/BingSiteAuth.xml for Bing Webmaster Tools.
+- GitHub: code of conduct, contributing guide, security policy, accessibility statement, issue templates (bug, idea) and a pull request template.
+
 ## 0.5.19.bg — 2026-12-14 — ENHANCEMENT — Search and AI assistants
 
 - TestFlight page: what each beta covers, what to look for, switching back to the App Store version, and a FAQ (about 300 → 700 words).

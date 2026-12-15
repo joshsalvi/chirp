@@ -1,0 +1,26 @@
+name: Idea or feature request
+description: Suggest something new or better
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like to do that you can't now?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How do you picture it working?
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part?
+      multiple: true
+      options:
+        - Server or web app
+        - Station (Raspberry Pi)
+        - iPhone / iPad / Watch / TV apps
+        - Chirp Lite
+        - Chirp Live
+        - Not sure

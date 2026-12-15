@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Setup help and troubleshooting
+    url: https://ourchirp.com/troubleshooting.html
+    about: Answers to the most common station, server and app problems.
+  - name: Report a security problem
+    url: https://github.com/joshsalvi/chirp/security/advisories/new
+    about: Please report vulnerabilities privately, not as an issue.
+  - name: Try the demo
+    url: https://ourchirp.com/demo
+    about: A read-only Chirp site with a real yard's birds.

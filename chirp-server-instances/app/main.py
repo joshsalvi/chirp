@@ -1402,7 +1402,7 @@ def _crawler_file(name: str):
         # The pages, plus the files they need to render (search engines draw
         # the page before indexing it).
         assets = ["about-img/", "badges/", "docs.css", "site.js", "logo.svg", "icon-192.png", "lite-icon-192.png",
-                  "favicon.svg", "favicon.ico", "apple-touch-icon.png", "llms.txt", "llms-full.txt"]
+                  "favicon.svg", "favicon.ico", "apple-touch-icon.png", "llms.txt", "llms-full.txt", "BingSiteAuth.xml"]
         allow = "".join(f"Allow: /{p}\n" for p in _SITEMAP_PAGES + assets) + "Allow: /$\n"
         # AI assistants' search and answer crawlers are named so it's plain
         # they're welcome to the public pages (same rules as everyone).
