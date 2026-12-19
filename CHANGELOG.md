@@ -1,3 +1,27 @@
+## 0.5.19.bl — 2026-12-19 — ENHANCEMENT — Watched birds summary
+
+- The 7 pm "Your watched birds today" notification opens a new Watched birds page for that day.
+- Each watched bird heard: recordings, first and last time heard, best confidence, and a button to its best recording.
+- Birds not heard are listed below; arrows step through earlier days.
+- Older watched-bird notifications in the inbox open the page for the day they were sent.
+- About page on phones: the app screens now sit right under the headline, so the page opens with pictures.
+- About page: removed a duplicate FAQ link in the menu.
+
+## 0.5.19.bk — 2026-12-17 — ENHANCEMENT — About page you can hear
+
+- About page opens with a sample call from a Chirp station: press Play to hear a Blue Jay while a cursor moves across its spectrogram. Nothing plays on its own.
+- New headline, "Hear every bird in your yard," and buttons: Try the demo, Set up my yard, and Join with a code for people already invited.
+- "How do you want to use Chirp?" now sits right under the top, with what each choice needs (invite code; Pi + microphone with our server; your own Docker server), plus links to Chirp Live and Chirp Nest.
+- Feature tour shows three screens (today's birds, play back a call, new-species alerts); the rest are under More features. On phones each screen is cropped to the part the text describes.
+- Removed leftover "coming soon" App Store notes from the About, Apps, Setup and Support pages.
+- Chirp Nest page: the status light stays off unless you press the button, during setup or for a fault; new pictures with an unlit window.
+- Global Admin → Traffic: "Clicks on the website" counts taps on these buttons and on Play, by name only (no cookies or addresses).
+
+## 0.5.19.bj — 2026-12-17 — ENHANCEMENT — Chirp Nest coming soon
+
+- New ourchirp.com/nest page: Chirp Nest, an all-in-one outdoor station, with a waitlist that lands in Global Admin → Messages.
+- About page: the top screenshot shows the Standard dashboard; the "New" app banner is gone.
+
 ## 0.5.19.bi — 2026-12-15 — ENHANCEMENT — IndexNow
 
 - ourchirp.com submits its public pages to IndexNow (Bing, Yandex, Seznam, Naver and others) once per release, so they recrawl soon after.

@@ -164,6 +164,53 @@ def add_watch(body: dict, db: Session = Depends(get_db), user=Depends(get_curren
     return _watch_out(w)
 
 
+@router.get("/watches/day")
+def watched_birds_day(date: str = None, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    """The Watched birds page (where the 7 pm push opens): every watched
+    species on one site-local day (default today), heard first, with
+    recordings, best confidence, first and last time heard and photo."""
+    from datetime import date as _date, datetime as _dt, timedelta as _td, timezone as _tzu
+    from ..models import AppSettings, BirdProfile, BirdWatch
+    from sqlalchemy import func
+    from ..services.bird_watch import watched_day
+    from ..services.email_service import site_today
+    from ..services.scheduled_push import site_tz
+    import os
+    u = _me(db, user)
+    try:
+        day = _date.fromisoformat(date) if date else site_today(db)
+    except ValueError:
+        raise HTTPException(400, "date must be YYYY-MM-DD")
+    s = db.query(AppSettings).filter(AppSettings.id == 1).first()
+    tz = site_tz(s)
+
+    def utc(d):
+        return _dt.combine(d, _dt.min.time(), tzinfo=tz).astimezone(_tzu.utc).replace(tzinfo=None)
+    watches = db.query(BirdWatch).filter(BirdWatch.user_id == u.id).order_by(BirdWatch.common_name).all()
+    heard = watched_day(db, [w.common_name for w in watches], utc(day), utc(day + _td(days=1)), tz)
+    heard_keys = {h["name"].lower() for h in heard}
+    mode = {(w.common_name or "").lower(): w.mode for w in watches}
+    quiet = [{"name": w.common_name, "recordings": 0} for w in watches
+             if (w.common_name or "").lower() not in heard_keys]
+    species = heard + quiet
+    names = [x["name"] for x in species]
+    profiles = {p.common_name.lower(): p for p in db.query(BirdProfile)
+                .filter(func.lower(BirdProfile.common_name).in_([n.lower() for n in names])).all()} if names else {}
+    for x in species:
+        p = profiles.get(x["name"].lower())
+        x["mode"] = mode.get(x["name"].lower())
+        x["profile_id"] = p.id if p else None
+        x["photo_url"] = (f"/api/v1/birds/{p.id}/photo" if p and p.photo_path and os.path.exists(p.photo_path)
+                          else (p.photo_url if p else None))
+    return {
+        "date": day.isoformat(), "day": day.strftime("%A, %B %-d, %Y"),
+        "partial": day >= site_today(db),
+        "watched": len(watches), "heard": len(heard),
+        "recordings": sum(h["recordings"] for h in heard),
+        "species": species,
+    }
+
+
 @router.put("/watches/{watch_id}")
 def update_watch(watch_id: str, body: dict, db: Session = Depends(get_db), user=Depends(get_current_user)):
     from ..models import BirdWatch

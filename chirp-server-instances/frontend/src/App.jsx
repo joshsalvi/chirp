@@ -67,6 +67,7 @@ const TechDocs           = lazyPage(() => import('./components/TechDocs'))
 const UserActivity       = lazyPage(() => import('./components/UserActivity'))
 const LiveDetect         = lazyPage(() => import('./components/LiveDetect'))
 const Digest             = lazyPage(() => import('./components/Digest'))
+const WatchedBirds       = lazyPage(() => import('./components/WatchedBirds'))
 
 // Page code fetched in the background once the app is up, so the first tap
 // on a tab doesn't wait for its chunk. Most-used pages first.
@@ -930,6 +931,7 @@ export default function App() {
                 <Route path="/notifications"  element={<Notifications/>}/>
                 <Route path="/journal"        element={<Journal/>}/>
                 <Route path="/digest"         element={<Digest/>}/>
+                <Route path="/watched"        element={<WatchedBirds/>}/>
                 <Route path="/live-detect"    element={<LiveDetect/>}/>
                 <Route path="/statistics"     element={<Statistics/>}/>
                 <Route path="/night-calls"    element={<NightCalls/>}/>

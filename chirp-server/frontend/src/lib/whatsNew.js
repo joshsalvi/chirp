@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.5.19.bi',
+  version: '0.5.19.bl',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.5.19.l',
@@ -37,6 +37,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.5.19.bl', summary: 'The watched-birds notification opens a summary of that day: each bird heard, when, and its best recording.' },
     { version: '0.5.19.bi', summary: 'ourchirp.com pages sent to IndexNow search engines after each release.' },
     { version: '0.5.19.bh', summary: 'Bing site verification; contributing, security and accessibility guides on GitHub.' },
     { version: '0.5.19.bg', summary: 'Website: longer TestFlight page, a site summary for AI assistants, faster cached pages.' },

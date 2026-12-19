@@ -252,6 +252,7 @@ export const api = {
     addWatch: (common_name, mode) => request('/notifications/watches', { method: 'POST', body: JSON.stringify({ common_name, mode }) }),
     updateWatch: (id, mode) => request(`/notifications/watches/${id}`, { method: 'PUT', body: JSON.stringify({ mode }) }),
     deleteWatch: (id) => request(`/notifications/watches/${id}`, { method: 'DELETE' }),
+    watchedDay: (date) => request(`/notifications/watches/day${date ? `?date=${date}` : ''}`),
   },
   push: {
     vapidPublicKey: () => request('/push/vapid-public-key'),

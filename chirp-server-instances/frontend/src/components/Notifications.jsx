@@ -30,6 +30,13 @@ function digestDate(n) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+// The local day a notification was sent (watched-birds summaries from
+// before 0.5.19.bj linked to /notifications).
+function localDay(t) {
+  const d = new Date(t)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 export default function Notifications() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -79,6 +86,7 @@ export default function Notifications() {
   }
   const open = n => {
     if (n.kind === 'daily-digest') navigate(`/digest?date=${digestDate(n)}`)
+    else if (n.kind === 'bird-watch-daily') navigate(n.url?.startsWith('/watched') ? n.url : `/watched?date=${n.data?.date || localDay(n.created_at)}`)
     else if (appPath(n.url)) navigate(appPath(n.url))
   }
 
@@ -147,9 +155,9 @@ export default function Notifications() {
             const Icon = ICON[n.kind] || Bell
             return (
               <li key={n.id} className="card cv-row flex items-stretch overflow-hidden">
-                <button onClick={() => open(n)} disabled={!n.url && n.kind !== 'daily-digest'}
+                <button onClick={() => open(n)} disabled={!n.url && n.kind !== 'daily-digest' && n.kind !== 'bird-watch-daily'}
                         className="flex-1 min-w-0 text-left p-3.5 pr-1 flex items-start gap-3 tactile-press"
-                        style={{ cursor: (n.url || n.kind === 'daily-digest') ? 'pointer' : 'default' }}>
+                        style={{ cursor: (n.url || n.kind === 'daily-digest' || n.kind === 'bird-watch-daily') ? 'pointer' : 'default' }}>
                   <span className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
                         style={{ background: 'var(--nav-active-bg)', color: 'var(--accent-400)' }}>
                     <Icon size={17}/>

@@ -1,3 +1,140 @@
+## 0.5.19.bk — 2026-12-17 — ENHANCEMENT — About page you can hear
+
+- About page opens with a sample call from a Chirp station: press Play to hear a Blue Jay while a cursor moves across its spectrogram. Nothing plays on its own.
+- New headline, "Hear every bird in your yard," and buttons: Try the demo, Set up my yard, and Join with a code for people already invited.
+- "How do you want to use Chirp?" now sits right under the top, with what each choice needs (invite code; Pi + microphone with our server; your own Docker server), plus links to Chirp Live and Chirp Nest.
+- Feature tour shows three screens (today's birds, play back a call, new-species alerts); the rest are under More features. On phones each screen is cropped to the part the text describes.
+- Removed leftover "coming soon" App Store notes from the About, Apps, Setup and Support pages.
+- Chirp Nest page: the status light stays off unless you press the button, during setup or for a fault; new pictures with an unlit window.
+- Global Admin → Traffic: "Clicks on the website" counts taps on these buttons and on Play, by name only (no cookies or addresses).
+
+## 0.5.19.bj — 2026-12-17 — ENHANCEMENT — Chirp Nest coming soon
+
+- New ourchirp.com/nest page: Chirp Nest, an all-in-one outdoor station, with a waitlist that lands in Global Admin → Messages.
+- About page: the top screenshot shows the Standard dashboard; the "New" app banner is gone.
+
+## 0.5.19.bi — 2026-12-15 — ENHANCEMENT — IndexNow
+
+- ourchirp.com submits its public pages to IndexNow (Bing, Yandex, Seznam, Naver and others) once per release, so they recrawl soon after.
+
+## 0.5.19.bh — 2026-12-15 — DEVELOPER — Bing and GitHub community files
+
+- ourchirp.com/BingSiteAuth.xml for Bing Webmaster Tools.
+- GitHub: code of conduct, contributing guide, security policy, accessibility statement, issue templates (bug, idea) and a pull request template.
+
+## 0.5.19.bg — 2026-12-14 — ENHANCEMENT — Search and AI assistants
+
+- TestFlight page: what each beta covers, what to look for, switching back to the App Store version, and a FAQ (about 300 → 700 words).
+- llms.txt and llms-full.txt: the site in brief and every public page's text, for AI assistants; built with the pages.
+- robots.txt names AI search crawlers (ChatGPT, Claude, Perplexity, Apple, Google and others) and points to llms.txt.
+- Setup guide gets step-by-step structured data; the TestFlight FAQ gets FAQ data.
+- One address per page: /about.html → /about, /apps.html → /apps, /index.html → / (301).
+- Website pages cached 10 minutes and images and styles a week, by browsers and Cloudflare.
+- Traffic → Search check also checks llms.txt.
+
+## 0.5.19.bf — 2026-12-12 — BUGFIX — Global Admin users on phones
+
+- Global Admin → Users: on phones the buttons get their own row; they covered the names.
+
+## 0.5.19.be — 2026-12-12 — BUGFIX — Password reset page
+
+- Password reset links open the reset page; signed out, they went to the sign-in screen.
+
+## 0.5.19.bd — 2026-12-12 — ENHANCEMENT — Users, monitoring, SEO, security
+
+- Global Admin → Users: Reset password emails a one-time link (24 hours); shown to copy when there's no email.
+- Global Admin → Users: Delete account, after showing its locations and any it's the only admin of.
+- New /reset-password page for those links.
+- Deleting an account also removes its watched birds.
+- Traffic: page and API answer times, slowest addresses, requests by hour, data sent.
+- Traffic: visits from search engines and AI assistants, the pages they land on, and what search crawlers fetch.
+- Traffic: SEO check of every public page (title, description, canonical, sharing tags, structured data, headings, alt text).
+- Website: longer titles for Troubleshooting, Support and Privacy; shorter About description; FAQ and organization structured data.
+- Build-tool packages updated (npm audit). React Router stays on 6: its 6.x advisory needs untrusted links, which Chirp doesn't use.
+- 0.5.19.bc wasn't deployed: React Router 7 put the first page load over its size budget.
+
+## 0.5.19.bb — 2026-12-12 — BUGFIX — Shared page photo credit
+
+- Shared pages: the photo credit moves to the top corner, clear of the photo dots.
+
+## 0.5.19.ba — 2026-12-12 — ENHANCEMENT — Photos and bird ranking
+
+- Recording page and shared pages: swipe through the top bird's photos, the same set as its profile page.
+- Shared page titles name the two most certain birds: best confidence, then number of detections (was each bird's first call).
+- Recording page lists birds in that order too (was order of first call); colours unchanged.
+
+## 0.5.19.az — 2026-12-06 — ENHANCEMENT — demo.ourchirp.com
+
+- demo.ourchirp.com serves the demo directly: visitors not signed in start it at once.
+- Exit demo on demo.ourchirp.com signs out and goes to the ourchirp.com front page.
+
+## 0.5.19.ay — 2026-12-06 — ENHANCEMENT — Exit demo
+
+- Demo banner: Exit demo signs out and returns to the ourchirp.com front page (the sign-in screen in the apps).
+- ourchirp.com/demo and demo.ourchirp.com open the demo.
+
+## 0.5.19.ax — 2026-12-06 — ENHANCEMENT — Shared page spectrogram
+
+- Shared pages: tap the labeled spectrogram to expand it full screen and scroll along it, as on the recording page.
+
+## 0.5.19.aw — 2026-12-06 — CRITICAL — Shared page playback
+
+- Shared pages' play button, scrub bar and links work again (a script error stopped them in 0.5.19.av).
+- Each bird gets one link per stretch it calls, start to stop; its overlapping detection windows join, other birds keep their own links.
+
+## 0.5.19.av — 2026-12-06 — ENHANCEMENT — Shared page player
+
+- Shared pages use the recording page's player: waveform with each detection shaded in its spectrogram colour, playhead and scrub bar.
+- Every detection is a link with its start and stop times; overlapping detections share one longer link. Tapping one plays that stretch and stops at its end.
+
+## 0.5.19.au — 2026-12-06 — ENHANCEMENT — Share links, one-command stations, clearer sound
+
+- Sharing a recording makes a public page (/s/…) with the sound, spectrogram and birds heard; no account needed, no location shown.
+- Each link's expiry is picked when it's made: 1 day to 1 year, or never; 30 days by default.
+- Settings → Shared Links: see and stop links; admins set the default expiry or turn links off for the site.
+- Old /share/… links open the new page.
+- Devices → Add a station: name it, copy one command, paste it on the Pi. It installs Chirp, connects it and starts it; the dialog shows when the Pi has the script and when the station checks in.
+- Enhanced sound tracks a changing background (passing car, wind): noise during a swell drops about 8 dB more; steady parts unchanged.
+
+## 1.4.6 (chirp-device) — 2026-12-06 — ENHANCEMENT — Connect command
+
+- tools/set_server.py writes the server and key into config.yaml, keeping comments; used by Add a station.
+
+## 0.5.19.at — 2026-12-02 — ENHANCEMENT — Photo carousels
+
+- Photo carousels (dashboard, bird profiles) load the first photo first, at high priority; the others load as you swipe toward them.
+
+## 0.5.19.as — 2026-12-02 — ENHANCEMENT — Faster app, website search
+
+- Bird photos from iNaturalist load at 1024 px instead of 2048 px, about a third of the download; the full-screen view keeps the full size.
+- The app loads only its own theme's fonts.
+- Multi-site servers: the life list, statistics and settings caches keep each site's entries, and a station upload clears only its own site's.
+- Website: titles, descriptions, canonical addresses, link previews and structured data for every page; /guide and similar short addresses redirect to the page; App Store links work without JavaScript.
+
+## 0.5.19.ar — 2026-11-30 — ENHANCEMENT — Gestures
+
+- Swipe sideways on a recording to move to the next or previous one from the list you opened it from; ‹ › buttons and the arrow keys do the same. Back returns to the list.
+- Tap the tab you're on to go back to its first page, or to scroll to the top.
+- Swipe the More menu down to close it.
+
+## 0.5.19.aq — 2026-11-30 — ENHANCEMENT — Drag to scrub
+
+- Playback bars can be dragged as well as tapped, with touch, mouse or pen: the recording page's scrub bar and waveform, the Standard dashboard player and Chirp Lite's now-playing bar.
+- The recording page's scrub bar works with the arrow keys.
+
+## 0.5.19.ap — 2026-11-25 — ENHANCEMENT — Lite recording pictures
+
+- Chirp Lite's recording pictures keep short calls visible and the background darker.
+
+## 0.5.19.ao — 2026-11-25 — CRITICAL — Lite recording pictures
+
+- Chirp Lite's Listen cards load their pictures again (blank in 0.5.19.an).
+
+## 0.5.19.an — 2026-11-25 — ENHANCEMENT — Faster dashboard, clearer Lite cards
+
+- The dashboard opens with your last view of the yard, then refreshes. The saved copy is removed when you sign out.
+- Chirp Lite's Listen cards show a clean spectrogram of the bird band, so calls stand out.
+
 ## 0.5.19.am — 2026-11-13 — DEVELOPER — Version sync
 
 - Version kept in step with the multi-site server.
@@ -246,7 +383,6 @@
 
 - Global Admin → Traffic: the reachability and security cards could fail to draw under the floating time range on iPhone; the bar now has a solid background, and the tab reloads its data when the app comes back to the front.
 
-## 0.5.18.e — 2026-10-30 — BUGFIX — iPhone app picks up server updates sooner
 ## 0.5.18.e — 2026-10-30 — BUGFIX — iPhone app picks up server updates sooner
 
 - iPhone and iPad app: checks for a newer server version on every return to the app (at most once a minute) and every 10 minutes while open, and reloads into it; it used to need 10 minutes in the background, so pages could miss what an update added until the app was force-quit. Not while typing or in Live Detect.

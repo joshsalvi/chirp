@@ -6,7 +6,7 @@ import { api } from '../lib/api'
 
 const muted = { color: 'var(--text-tertiary)' }
 
-const KIND_LABEL = { question: 'Question', problem: 'Problem', feature: 'Feature idea', testflight: 'TestFlight', other: 'Other' }
+const KIND_LABEL = { question: 'Question', problem: 'Problem', feature: 'Feature idea', testflight: 'TestFlight', nest: 'Chirp Nest', other: 'Other' }
 
 export default function SupportMessagesCard() {
   const [rows, setRows] = useState(null)
@@ -35,6 +35,7 @@ export default function SupportMessagesCard() {
                   style={m.kind === 'feature' ? { background: 'rgba(251,191,36,.14)', color: 'var(--pastel-amber)' }
                        : m.kind === 'problem' ? { background: 'rgba(248,113,113,.12)', color: '#f87171' }
                        : m.kind === 'testflight' ? { background: 'rgba(96,165,250,.14)', color: '#93c5fd' }
+                       : m.kind === 'nest' ? { background: 'rgba(74,222,128,.14)', color: 'var(--pastel-green)' }
                        : { background: 'var(--bg-raised)', color: 'var(--text-secondary)' }}>{KIND_LABEL[m.kind] || m.kind}</span>
             <span style={{ color: 'var(--text-primary)' }}>{m.name || m.username || m.email}</span>
             {m.email && <a href={`mailto:${m.email}`}>{m.email}</a>}

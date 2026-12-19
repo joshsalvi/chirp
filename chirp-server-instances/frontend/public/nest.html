@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico?v=0.5.17.e" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg?v=0.5.17.e" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=0.5.17.e">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chirp Nest: an all-in-one outdoor listening station (coming soon)</title>
+<!-- seo (scripts/seo-pages.py) -->
+<meta name="description" content="A weatherproof birdhouse with no door that listens for birds day and night, all year. Two versions: birds, or birds and bats. Join the waitlist.">
+<link rel="canonical" href="https://ourchirp.com/nest.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chirp">
+<meta property="og:url" content="https://ourchirp.com/nest.html">
+<meta property="og:title" content="Chirp Nest: an all-in-one outdoor listening station (coming soon)">
+<meta property="og:description" content="A weatherproof birdhouse with no door that listens for birds day and night, all year. Two versions: birds, or birds and bats. Join the waitlist.">
+<meta property="og:image" content="https://ourchirp.com/about-img/nest-hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chirp Nest: an all-in-one outdoor listening station (coming soon)">
+<meta name="twitter:description" content="A weatherproof birdhouse with no door that listens for birds day and night, all year. Two versions: birds, or birds and bats. Join the waitlist.">
+<meta name="twitter:image" content="https://ourchirp.com/about-img/nest-hero.jpg">
+<meta name="apple-itunes-app" content="app-id=6820995435">
+<style>:where(img[width][height]){height:auto}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much will it cost?","acceptedAnswer":{"@type":"Answer","text":"We haven't set a price yet. Waitlist members hear first."}},{"@type":"Question","name":"Will it work with my own Chirp server?","acceptedAnswer":{"@type":"Answer","text":"Yes. Chirp Nest runs the same station software as a Raspberry Pi station, so it works with ourchirp.com or a server you run."}},{"@type":"Question","name":"What do I need at home?","acceptedAnswer":{"@type":"Answer","text":"Wi-Fi that reaches the spot and a USB-C power supply, or a PoE switch or injector for the Ethernet version."}},{"@type":"Question","name":"Can it run on solar?","acceptedAnswer":{"@type":"Answer","text":"The roof and sides have mounting points for a solar kit. We'll share details once it's been tested."}},{"@type":"Question","name":"Will it hear bats?","acceptedAnswer":{"@type":"Answer","text":"Chirp Nest+ will. The standard Chirp Nest is tuned for birds."}},{"@type":"Question","name":"Do the pictures show the final design?","acceptedAnswer":{"@type":"Answer","text":"They show the design we're building and testing. Details may change before it ships."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Chirp","item":"https://ourchirp.com/about"},{"@type":"ListItem","position":2,"name":"Chirp Nest","item":"https://ourchirp.com/nest.html"}]}</script>
+<!-- /seo -->
+<style>
+  :root { color-scheme: dark; --bg: #0a160c; --panel: #13261a; --line: rgba(245,239,230,.1); --ink: #f5efe6; --ink2: #d8d1c5; --ink3: #9fb0a2;
+          --amber: #fbbf24; --orange: #fb923c; --leaf: #4ade80; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  a { color: var(--orange); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  .top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 18px 0; font-size: 14px; }
+  .top .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 18px; text-decoration: none; margin-right: auto; }
+  .top .brand img { width: 30px; height: 30px; }
+  .soon { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+          padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(251,191,36,.45); color: var(--amber); background: rgba(251,191,36,.08); }
+  header { padding: 28px 0 8px; text-align: center; }
+  h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.08; margin: 16px 0 12px; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--amber); }
+  .lede { max-width: 680px; margin: 0 auto; color: var(--ink2); font-size: 18px; }
+  .hero { margin: 28px auto 0; border-radius: 24px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+  .hero img { display: block; width: 100%; height: auto; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 26px 0 8px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn-primary { background: var(--amber); color: #1a1405; }
+  .btn-ghost { border: 1px solid var(--line); color: var(--ink); }
+  section { padding: 44px 0 8px; }
+  .eyebrow { color: var(--amber); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  h2 { font-size: clamp(24px, 3.6vw, 32px); margin: 8px 0 10px; letter-spacing: -.01em; }
+  p, li { color: var(--ink2); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+  @media (max-width: 760px) { .grid, .grid2 { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 18px; color: var(--ink); }
+  .card p { margin: 0; font-size: 15px; }
+  .card .tag { color: var(--leaf); font-size: 13px; font-weight: 600; margin-bottom: 6px; display: block; }
+  figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 12px 16px 16px; color: var(--ink2); font-size: 15px; }
+  figcaption b { color: var(--ink); }
+  ul.ticks { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
+  @media (max-width: 760px) { ul.ticks { grid-template-columns: 1fr; } }
+  ul.ticks li { padding-left: 26px; position: relative; font-size: 15px; }
+  ul.ticks li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 12px; height: 7px; border: solid var(--leaf); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+  form { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px; margin-top: 14px; }
+  label { display: block; font-size: 13px; color: var(--ink3); margin: 12px 0 4px; }
+  input, textarea { width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(245,239,230,.12);
+    background: var(--bg); color: var(--ink); font: 16px -apple-system, sans-serif; }
+  textarea { min-height: 80px; resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+  .kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+  .kinds label { margin: 0; display: flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 999px; border: 1px solid rgba(245,239,230,.12); color: var(--ink); font-size: 14px; cursor: pointer; }
+  .kinds input { width: auto; margin: 0; accent-color: #fbbf24; }
+  .kinds label:has(input:checked) { border-color: var(--amber); background: rgba(251,191,36,.08); }
+  button { margin-top: 16px; padding: 12px 22px; border: 0; border-radius: 999px; background: var(--amber); color: #1a1405; font-weight: 600; font-size: 15px; cursor: pointer; }
+  button:disabled { opacity: .6; }
+  .hp { position: absolute; left: -9999px; }
+  #n-msg { min-height: 22px; font-size: 14px; margin: 12px 0 0; }
+  #n-msg.ok { color: var(--leaf); } #n-msg.err { color: var(--orange); }
+  .hint { font-size: 13px; color: var(--ink3); margin: 8px 0 0; }
+  details.q { border-bottom: 1px solid var(--line); padding: 14px 0; }
+  details.q summary { cursor: pointer; font-weight: 600; color: var(--ink); list-style: none; }
+  details.q summary::-webkit-details-marker { display: none; }
+  details.q summary::after { content: "+"; float: right; color: var(--amber); }
+  details.q[open] summary::after { content: "–"; }
+  details.q p { margin: 8px 0 0; }
+  footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 22px 0 40px; font-size: 14px; color: var(--ink3); }
+  footer .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+</style>
+<script src="site.js?v=0.5.19.bl"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <a class="brand" href="about"><img width="100" height="100" src="logo.svg" alt="">Chirp</a>
+    <a href="about">About</a><a href="apps.html">Apps</a><a href="setup.html">Build a station</a><a href="/demo">Demo</a>
+  </nav>
+
+  <header>
+    <span class="soon">Coming soon</span>
+    <h1>Chirp Nest: a listening station<br>that <em>lives outside</em>.</h1>
+    <p class="lede">A small, weatherproof birdhouse with no door. Mount it on a post, wall or tree, plug in one cable, and it listens for birds day and night, all year. Every bird it hears shows up in the Chirp app.</p>
+    <div class="hero"><img width="1600" height="709" src="about-img/nest-hero.jpg?v=0.5.19.bl.2" alt="Chirp Nest in its two shapes: a gable-roof birdhouse and a shed-roof birdhouse, forest green with amber roofs and a frosted round window"></div>
+    <div class="cta">
+      <a class="btn btn-primary" href="#waitlist">Join the waitlist</a>
+      <a class="btn btn-ghost" href="/demo">See it in the demo</a>
+    </div>
+  </header>
+
+  <section id="what">
+    <div class="eyebrow">What it is</div>
+    <h2>Everything a Chirp station needs, in one sealed birdhouse.</h2>
+    <p>Today a Chirp station is a Raspberry Pi, a USB microphone and a case that has to stay under cover. Chirp Nest puts all of it in one sealed unit made for the yard. It names birds on the device and sends each recording to your Chirp site, on ourchirp.com or a server you run yourself, so your recordings stay yours.</p>
+    <div class="grid">
+      <div class="card"><span class="tag">Listens</span><h3>Day and night</h3><p>Two microphones under the eaves record around the clock, owls and night flight calls included.</p></div>
+      <div class="card"><span class="tag">Names</span><h3>On the device</h3><p>Birds are identified inside the Nest, then the recordings and names go to the app.</p></div>
+      <div class="card"><span class="tag">Shows</span><h3>In the Chirp app</h3><p>Today's birds, your life list, songs to play back and alerts for new species, on iPhone, iPad, Watch, TV and the web.</p></div>
+    </div>
+  </section>
+
+  <section id="versions">
+    <div class="eyebrow">Two versions</div>
+    <h2>Birds, or birds and bats.</h2>
+    <div class="grid2">
+      <div class="card"><span class="tag">Chirp Nest</span><h3>For birds</h3><p>Two low-noise microphones tuned for birdsong, from distant thrushes to owls at night.</p></div>
+      <div class="card"><span class="tag">Chirp Nest+</span><h3>For birds and bats</h3><p>Adds an ultrasonic microphone that hears the echolocation calls of bats feeding over your yard after dark.</p></div>
+    </div>
+  </section>
+
+  <section id="shapes">
+    <div class="eyebrow">Two shapes</div>
+    <h2>A classic gable or a shed roof.</h2>
+    <p>Both come in Chirp's forest green with an amber roof, with a frosted round window. The status light behind it stays off unless you need it: press the button and it lights for half a minute to show the Nest is working. It also lights during setup or if something needs attention, so nothing glows in the yard at night.</p>
+    <div class="grid2">
+      <figure><img width="900" height="843" src="about-img/nest-gable-front.jpg?v=0.5.19.bl.2" alt="Gable-roof Chirp Nest from the front" loading="lazy"><figcaption><b>Gable</b> · the classic birdhouse, with a shingled roof.</figcaption></figure>
+      <figure><img width="900" height="776" src="about-img/nest-shed-front.jpg?v=0.5.19.bl.2" alt="Shed-roof Chirp Nest from the front" loading="lazy"><figcaption><b>Shed roof</b> · one wide roof plane, ready for add-ons on top.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="outdoors">
+    <div class="eyebrow">Built for the yard</div>
+    <h2>Rain, snow and summer sun.</h2>
+    <ul class="ticks">
+      <li>Sealed against driving rain and dust; the microphones sit behind waterproof acoustic membranes.</li>
+      <li>Every opening faces down, under the roof's overhang.</li>
+      <li>Designed to run year-round, through New England winters and summers.</li>
+      <li>No entrance hole and no perch, so birds won't try to nest in it.</li>
+      <li>One cable: USB-C power and Wi-Fi, or power and network over Ethernet (PoE).</li>
+      <li>The overhanging roof shades the body and keeps rain off both microphones.</li>
+    </ul>
+  </section>
+
+  <section id="grow">
+    <div class="eyebrow">Made to grow</div>
+    <h2>Mount it anywhere, add to it later.</h2>
+    <div class="grid2">
+      <figure><img width="890" height="900" src="about-img/nest-gable-back.jpg?v=0.5.19.bl.2" alt="Back of the gable Chirp Nest with its mounting plate and threaded mounting points" loading="lazy"><figcaption>A back plate fits walls and fences, and strap slots fit posts and trees. A standard camera thread sits underneath.</figcaption></figure>
+      <figure><img width="883" height="900" src="about-img/nest-shed-back.jpg?v=0.5.19.bl.2" alt="Back of the shed-roof Chirp Nest with a panel accessory on the roof" loading="lazy"><figcaption>Threaded mounting points on the sides and roof are ready for accessories we're planning, such as a feeder arm and a solar kit.</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="waitlist">
+    <div class="eyebrow">Status</div>
+    <h2>Prototypes are being built now.</h2>
+    <p>We're building and testing the first Chirp Nests in real yards. There's no price or ship date yet. Join the waitlist and we'll email you when there's news, and when we're looking for testers.</p>
+    <form id="nest" novalidate>
+      <label>I'm interested in</label>
+      <div class="kinds">
+        <label><input type="checkbox" name="want" value="Chirp Nest (birds)" checked> Chirp Nest (birds)</label>
+        <label><input type="checkbox" name="want" value="Chirp Nest+ (birds and bats)"> Chirp Nest+ (birds and bats)</label>
+        <label><input type="checkbox" name="want" value="Testing a prototype"> Testing a prototype</label>
+      </div>
+      <div class="row">
+        <div><label for="n-name">Name</label><input id="n-name" name="name" autocomplete="name"></div>
+        <div><label for="n-email">Email</label><input id="n-email" name="email" type="email" autocomplete="email"></div>
+      </div>
+      <label for="n-note">Anything else? (optional)</label>
+      <textarea id="n-note" name="note" placeholder="Where you'd mount it, which shape you like, what you'd want it to do"></textarea>
+      <div class="hp" aria-hidden="true"><label for="n-web">Website</label><input id="n-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <button type="submit" id="n-send">Join the waitlist</button>
+      <p id="n-msg" role="status"></p>
+      <p class="hint">We'll only use your email for Chirp Nest news. See the <a href="privacy.html">privacy policy</a>.</p>
+    </form>
+  </section>
+
+  <section id="today">
+    <div class="eyebrow">Can't wait?</div>
+    <h2>Build a Chirp station today.</h2>
+    <p>The same software runs on a Raspberry Pi with a USB microphone. The <a href="setup.html">setup guide</a> walks through it, and the <a href="/demo">demo</a> shows what a real yard sounds like.</p>
+  </section>
+
+  <section id="questions">
+    <h2>Questions</h2>
+    <details class="q"><summary>How much will it cost?</summary><p>We haven't set a price yet. Waitlist members hear first.</p></details>
+    <details class="q"><summary>Will it work with my own Chirp server?</summary><p>Yes. Chirp Nest runs the same station software as a Raspberry Pi station, so it works with ourchirp.com or a server you run.</p></details>
+    <details class="q"><summary>What do I need at home?</summary><p>Wi-Fi that reaches the spot and a USB-C power supply, or a PoE switch or injector for the Ethernet version.</p></details>
+    <details class="q"><summary>Can it run on solar?</summary><p>The roof and sides have mounting points for a solar kit. We'll share details once it's been tested.</p></details>
+    <details class="q"><summary>Will it hear bats?</summary><p>Chirp Nest+ will. The standard Chirp Nest is tuned for birds.</p></details>
+    <details class="q"><summary>Do the pictures show the final design?</summary><p>They show the design we're building and testing. Details may change before it ships.</p></details>
+  </section>
+
+  <footer>
+    <span>© 2026 Joshua Salvi · Chirp</span>
+    <div class="links"><a href="about">About</a><a href="apps.html">Apps</a><a href="setup.html">Setup guide</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></div>
+  </footer>
+</div>
+<script>
+// Waitlist sign-ups go to the support inbox as kind "nest".
+(function () {
+  var f = document.getElementById('nest'), msg = document.getElementById('n-msg')
+  f.addEventListener('submit', function (e) {
+    e.preventDefault()
+    var want = Array.prototype.map.call(f.querySelectorAll('input[name=want]:checked'), function (c) { return c.value })
+    var email = f.email.value.trim(), note = f.note.value.trim()
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.className = 'err'; msg.textContent = 'Add your email so we can reach you.'; return }
+    var body = { kind: 'nest', page: 'nest', name: f.name.value.trim(), email: email, website: f.website.value,
+                 message: 'Chirp Nest waitlist: ' + (want.length ? want.join(', ') : 'no choice') + (note ? '\n\n' + note : '') }
+    var btn = document.getElementById('n-send'); btn.disabled = true; msg.className = ''; msg.textContent = 'Sending…'
+    fetch('/api/v1/support', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {} }).then(function (j) { return [r, j] }) })
+      .then(function (rj) {
+        if (rj[0].ok) { f.reset(); msg.className = 'ok'; msg.textContent = 'You\u2019re on the list. Thank you!' }
+        else { var d = rj[1].detail; msg.className = 'err'; msg.textContent = (typeof d === 'string' && d) || 'Something went wrong. Please try again.' }
+      })
+      .catch(function () { msg.className = 'err'; msg.textContent = 'Couldn\u2019t reach the server. Check your connection.' })
+      .then(function () { btn.disabled = false })
+  })
+})()
+</script>
+</body>
+</html>

@@ -57,6 +57,12 @@ PAGES = {
         title="Chirp support: questions, problems and ideas",
         desc="Get help with Chirp: ask a question, report a problem or suggest an idea for the Chirp apps and stations.",
         image=SHARE_IMG, crumb="Support"),
+    "nest.html": dict(
+        url=f"{SITE}/nest.html",
+        title="Chirp Nest: an all-in-one outdoor listening station (coming soon)",
+        desc="A weatherproof birdhouse with no door that listens for birds day and night, all year. "
+             "Two versions: birds, or birds and bats. Join the waitlist.",
+        image=f"{SITE}/about-img/nest-hero.jpg", crumb="Chirp Nest"),
     "testflight.html": dict(
         url=f"{SITE}/testflight.html",
         title="Test Chirp apps early with TestFlight",
@@ -150,7 +156,7 @@ def write_llms(folder):
     """llms.txt (the site in brief, for AI assistants) and llms-full.txt
     (every public page's text), from the same pages as the sitemap."""
     order = ["about.html", "apps.html", "setup.html", "guide.html", "troubleshooting.html",
-             "testflight.html", "support.html", "privacy.html"]
+             "testflight.html", "nest.html", "support.html", "privacy.html"]
     short = [LLMS_INTRO.format(**STORE), "## Pages", ""]
     full = [LLMS_INTRO.format(**STORE)]
     for name in order:

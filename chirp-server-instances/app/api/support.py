@@ -25,7 +25,7 @@ logger = logging.getLogger("chirp.support")
 router = APIRouter(tags=["support"])
 
 KINDS = {"question": "Question", "problem": "Problem", "feature": "Feature idea",
-         "testflight": "TestFlight request", "other": "Other"}
+         "testflight": "TestFlight request", "nest": "Chirp Nest waitlist", "other": "Other"}
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _RATE_MAX, _RATE_WINDOW_S = 5, 3600
 _recent = defaultdict(deque)
@@ -123,6 +123,8 @@ def submit(body: SupportIn, request: Request):
     username, site = _sender(request)
     if kind == "testflight" and not email:
         raise HTTPException(400, "Add the email of your Apple Account so we can send the TestFlight invite.")
+    if kind == "nest" and not email:
+        raise HTTPException(400, "Add your email so we can reach you.")
     if not email and not username:
         raise HTTPException(400, "Add your email so we can reply.")
 

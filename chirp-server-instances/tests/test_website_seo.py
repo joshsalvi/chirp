@@ -63,7 +63,9 @@ def test_llms_files_generated():
     short = open(os.path.join(pub, "llms.txt")).read()
     full = open(os.path.join(pub, "llms-full.txt")).read()
     assert short.startswith("# Chirp\n\n> ") and "https://ourchirp.com/testflight.html" in short
-    assert full.count("Source: https://ourchirp.com/") == 8 and "Coming soon" not in full
+    assert full.count("Source: https://ourchirp.com/") == 9
+    # The apps are out: no leftover App Store "coming soon" notes (Chirp Nest's page is allowed its own).
+    assert not any(t in full for t in ("coming to the App Store", "app · coming soon", "app is coming soon"))
 
 
 def test_indexnow_key_file_and_submit_once(tmp_path, monkeypatch):

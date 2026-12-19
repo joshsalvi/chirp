@@ -139,6 +139,6 @@ def tick(db, now_utc: datetime = None) -> list:
         from .bird_watch import send_daily_watch_summaries
         start_local = local.replace(hour=0, minute=0, second=0, microsecond=0)
         start = start_local.astimezone(timezone.utc).replace(tzinfo=None)
-        if send_daily_watch_summaries(db, start, now_utc.replace(tzinfo=None)):
+        if send_daily_watch_summaries(db, start, now_utc.replace(tzinfo=None), day=local.date()):
             done.append("watch-summary")
     return done

@@ -18,25 +18,28 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.5.19.bi',
+  version: '0.5.19.bl',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
-  popup: '0.5.19.l',
+  popup: '0.5.19.bj',
   title: "What's new in Chirp",
   latest: {
-    intro: 'A new, simpler dashboard.',
+    intro: 'Chirp Nest is coming.',
     sections: [
       {
-        heading: '🐦 Standard dashboard',
-        body: "The latest bird and its song, today's birds as photos, three facts and a line from the journal. It's the new default.",
+        heading: '🏡 Chirp Nest, coming soon',
+        body: 'An all-in-one outdoor listening station shaped like a birdhouse, for birds, or birds and bats. See it and join the waitlist at ourchirp.com/nest.',
       },
       {
-        heading: '📊 Advanced is one tap away',
-        body: 'The full dashboard is now called Advanced. Switch with the button at the top of the Dashboard or in Settings → Appearance.',
+        heading: '🐦 Standard dashboard',
+        body: "The latest bird and its song, today's birds as photos, three facts and a line from the journal. Switch to Advanced at the top of the Dashboard or in Settings → Appearance.",
       },
     ],
   },
   recent: [
+    { version: '0.5.19.bl', summary: 'The watched-birds notification opens a summary of that day: each bird heard, when, and its best recording.' },
+    { version: '0.5.19.bk', summary: "Website: hear a sample Blue Jay call at the top of the About page; setup choices moved up; shorter feature tour." },
+    { version: '0.5.19.bj', summary: 'Website: Chirp Nest coming-soon page with a waitlist; About page opens on the Standard dashboard.' },
     { version: '0.5.19.bi', summary: 'ourchirp.com pages sent to IndexNow search engines after each release.' },
     { version: '0.5.19.bh', summary: 'Bing site verification; contributing, security and accessibility guides on GitHub.' },
     { version: '0.5.19.bg', summary: 'Website: longer TestFlight page, a site summary for AI assistants, faster cached pages.' },

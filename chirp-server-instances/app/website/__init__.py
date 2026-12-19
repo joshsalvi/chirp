@@ -21,9 +21,9 @@ HOSTS_WEBSITE = os.environ.get("CHIRP_WEBSITE", "0") == "1"
 WEBSITE_URL = "https://ourchirp.com"
 # Public pages, in sitemap order (sitemap.xml, robots.txt, IndexNow).
 SITEMAP_PAGES = ["about", "apps", "setup.html", "guide.html", "troubleshooting.html", "support.html",
-                 "testflight.html", "privacy.html"]
+                 "testflight.html", "nest.html", "privacy.html"]
 WEBSITE_PAGES = {"about", "about.html", "apps", "apps.html", "setup.html", "guide.html", "troubleshooting.html", "support.html", "testflight.html",
-                 "privacy.html", "docs.css", "site.js"}
+                 "privacy.html", "nest.html", "docs.css", "site.js"}
 
 
 def website_page(path: str) -> bool:
@@ -32,7 +32,7 @@ def website_page(path: str) -> bool:
 
 
 # Short addresses people type or link to: one permanent address per page.
-PRETTY = {"setup", "guide", "troubleshooting", "support", "testflight", "privacy"}
+PRETTY = {"setup", "guide", "troubleshooting", "support", "testflight", "privacy", "nest"}
 
 
 def pretty_redirect(path: str):
@@ -120,6 +120,7 @@ def mount(app):
     app.include_router(push_relay.router, prefix="/api/v1/push-relay", tags=["push-relay"])
     app.include_router(push_relay.admin_router, prefix="/api/v1/admin/relay-servers", tags=["admin"])
     app.include_router(traffic.admin_router, prefix="/api/v1/admin/traffic", tags=["admin"])
+    app.include_router(traffic.events_router, prefix="/api/v1/site-events", tags=["site-events"])
     app.include_router(live_pack.router, prefix="/api/v1/live-pack", tags=["live-pack"])
     import threading
     t = threading.Timer(120, live_pack.start_background_fill)   # after startup settles
