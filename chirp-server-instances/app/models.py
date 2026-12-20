@@ -486,8 +486,8 @@ class InboxNotification(Base):
 class BirdWatch(Base):
     """A species someone asked to be told about. mode "every": a push for each
     recording it's detected in (at most one per 10 minutes per species);
-    "daily": one evening summary of the day's detections. See
-    services/bird_watch.py."""
+    "daily": one evening summary of the day's detections; "both"; "off": kept
+    on the list but silent. See services/bird_watch.py."""
     __tablename__ = "bird_watches"
     id = Column(String, primary_key=True, default=new_uuid)
     user_id = Column(String, ForeignKey("users.id"), nullable=True, index=True)

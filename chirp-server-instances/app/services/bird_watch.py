@@ -7,7 +7,16 @@ People tag species in Settings → My Notifications (or on a species page):
          (at most one per species per person every 10 minutes)
   daily  one summary at 7 pm local time with today's counts, opening
          the Watched birds page (/watched)
+  both   both of the above
+  off    stays on the list, no pushes (removing it is separate)
 """
+
+# Watch modes. "both": a push each time plus the 7 pm summary. "off": kept
+# on the person's list but silent (removing it is a separate action).
+WATCH_MODES = ("every", "daily", "both", "off")
+EVERY_MODES = ("every", "both")
+DAILY_MODES = ("daily", "both")
+
 import logging
 from datetime import datetime, timedelta
 
@@ -39,7 +48,7 @@ def notify_watchers(db, rec_id: str) -> int:
         return 0
     now = datetime.utcnow()
     sent = 0
-    for w in db.query(BirdWatch).filter(BirdWatch.mode == "every").all():
+    for w in db.query(BirdWatch).filter(BirdWatch.mode.in_(EVERY_MODES)).all():
         hit = best.get((w.common_name or "").lower())
         if not hit or (w.last_notified_at and now - w.last_notified_at < COOLDOWN):
             continue
@@ -116,7 +125,7 @@ def send_daily_watch_summaries(db, day_start_utc: datetime, day_end_utc: datetim
     from ..models import BirdWatch
     from .push_notifications import send_push_to_all
     by_user = {}
-    for w in db.query(BirdWatch).filter(BirdWatch.mode == "daily").all():
+    for w in db.query(BirdWatch).filter(BirdWatch.mode.in_(DAILY_MODES)).all():
         by_user.setdefault(w.user_id, []).append(w.common_name)
     url = f"/watched?date={day.isoformat()}" if day else "/watched"
     sent = 0

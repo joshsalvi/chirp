@@ -72,3 +72,45 @@ def test_watched_day_push_and_page(client, monkeypatch):
         db.query(Detection).filter(Detection.recording_id.in_(rids)).delete(synchronize_session=False)
         db.query(Recording).filter(Recording.id.in_(rids)).delete(synchronize_session=False)
         db.commit(); db.close()
+
+
+def test_watch_modes_both_and_off(client, monkeypatch):
+    from app.models import BirdWatch, Detection, Recording, User
+    from app.services import bird_watch, push_notifications
+    _admin(client)
+    sent = []
+    monkeypatch.setattr(push_notifications, "send_push_to_all", lambda db, t, b, **k: sent.append((t, b)) or 1)
+    db = _db()
+    rid = str(uuid.uuid4())
+    names = ["Zq Both", "Zq Off", "Zq Every"]
+    try:
+        ids = {}
+        for n, m in zip(names, ["both", "off", "every"]):
+            r = client.post("/api/v1/notifications/watches", json={"common_name": n, "mode": m})
+            assert r.status_code == 200 and r.json()["mode"] == m
+            ids[n] = r.json()["id"]
+        assert client.post("/api/v1/notifications/watches", json={"common_name": "Zq X", "mode": "weekly"}).status_code == 400
+        assert client.put(f"/api/v1/notifications/watches/{ids['Zq Off']}", json={"mode": "nope"}).status_code == 400
+        # "off" stays on the list
+        listed = {w["common_name"]: w["mode"] for w in client.get("/api/v1/notifications/prefs").json()["watches"]}
+        assert listed["Zq Off"] == "off"
+        # live pushes: both and every, not off
+        now = datetime.utcnow()
+        db.add(Recording(id=rid, filename="q.wav", wav_path="/tmp/q.wav", duration_seconds=3.0, trigger_timestamp=now, processing_status="done"))
+        for n in names:
+            db.add(Detection(id=str(uuid.uuid4()), recording_id=rid, label=n, common_name=n, confidence=0.95))
+        db.commit()
+        assert sorted(w.common_name for w in db.query(BirdWatch).filter(BirdWatch.mode.in_(bird_watch.EVERY_MODES), BirdWatch.common_name.in_(names))) == ["Zq Both", "Zq Every"]
+        # daily summary: both only (every and off excluded)
+        start = datetime.combine(now.date(), datetime.min.time())
+        bird_watch.send_daily_watch_summaries(db, start, start + timedelta(days=1), day=now.date())
+        assert any("Zq Both" in b and "Zq Off" not in b and "Zq Every" not in b for _, b in sent)
+        # the page leaves disabled birds out and counts them
+        page = client.get(f"/api/v1/notifications/watches/day?date={now.date().isoformat()}").json()
+        shown = [s["name"] for s in page["species"]]
+        assert "Zq Off" not in shown and "Zq Both" in shown and page["disabled"] >= 1
+    finally:
+        db.query(BirdWatch).filter(BirdWatch.common_name.in_(names)).delete(synchronize_session=False)
+        db.query(Detection).filter(Detection.recording_id == rid).delete(synchronize_session=False)
+        db.query(Recording).filter(Recording.id == rid).delete(synchronize_session=False)
+        db.commit(); db.close()

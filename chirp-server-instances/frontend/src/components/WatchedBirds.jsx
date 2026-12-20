@@ -120,8 +120,8 @@ export default function WatchedBirds() {
       {data && data.watched === 0 && (
         <div className="card p-8 text-center">
           <Eye size={26} style={{ color: 'var(--text-tertiary)', margin: '0 auto 10px' }}/>
-          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>You aren't watching any birds yet.</p>
-          <button className="btn-primary text-sm mt-4" onClick={() => navigate('/settings?tab=mine')}>Choose birds to watch</button>
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{data.disabled ? 'All your watched birds are disabled.' : "You aren't watching any birds yet."}</p>
+          <button className="btn-primary text-sm mt-4" onClick={() => navigate('/settings?tab=mine')}>{data.disabled ? 'Turn some back on' : 'Choose birds to watch'}</button>
         </div>
       )}
 

@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.5.19.bl',
+  version: '0.5.19.bm',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.5.19.bj',
@@ -37,6 +37,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.5.19.bm', summary: 'Watched birds can be set to Both (every time plus the 7 pm summary) or Disabled, which keeps them on your list.' },
     { version: '0.5.19.bl', summary: 'The watched-birds notification opens a summary of that day: each bird heard, when, and its best recording.' },
     { version: '0.5.19.bk', summary: "Website: hear a sample Blue Jay call at the top of the About page; setup choices moved up; shorter feature tour." },
     { version: '0.5.19.bj', summary: 'Website: Chirp Nest coming-soon page with a waitlist; About page opens on the Standard dashboard.' },

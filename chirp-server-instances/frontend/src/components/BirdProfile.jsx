@@ -1751,22 +1751,25 @@ function WatchBirdButton({ name }) {
   if (watch === undefined) return null
   const set = async (mode) => {
     setOpen(false)
-    if (mode === 'off') { if (watch) await api.notifications.deleteWatch(watch.id).catch(() => {}); setWatch(null); return }
+    if (mode === 'remove') { if (watch) await api.notifications.deleteWatch(watch.id).catch(() => {}); setWatch(null); return }
+    if (mode === 'off' && !watch) return
     try { setWatch(await api.notifications.addWatch(name, mode)) } catch {}
   }
-  const label = watch ? (watch.mode === 'daily' ? 'Daily summary' : 'Notifying') : 'Notify me'
+  const on = watch && watch.mode !== 'off'
+  const label = !watch ? 'Notify me' : ({ daily: 'Daily summary', both: 'Every time + daily', off: 'Disabled' }[watch.mode] || 'Notifying')
   return (
     <div className="relative ml-auto">
       <button className="btn-secondary inline-flex items-center gap-1.5" onClick={() => setOpen(o => !o)}
               aria-label={`Notifications for ${name}`}
-              style={watch ? { color: 'var(--accent-400)', borderColor: 'var(--accent-400)' } : undefined}>
-        {watch ? <BellRing size={14}/> : <Bell size={14}/>} {label}
+              style={on ? { color: 'var(--accent-400)', borderColor: 'var(--accent-400)' } : undefined}>
+        {on ? <BellRing size={14}/> : <Bell size={14}/>} {label}
       </button>
       {open && (
         <div className="absolute right-0 mt-1 z-30 rounded-xl overflow-hidden shadow-modal" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-default)', minWidth: 200 }}>
-          {[['every', 'Every time it\'s heard'], ['daily', 'Once a day (7 pm)'], ['off', 'Off']].map(([m, t]) => (
+          {[['every', 'Every time it\'s heard'], ['daily', 'Once a day (7 pm)'], ['both', 'Both'],
+            ...(watch ? [['off', 'Disabled (keep on my list)'], ['remove', 'Remove from my list']] : [])].map(([m, t]) => (
             <button key={m} onClick={() => set(m)} className="w-full text-left px-4 py-2.5 text-sm hover:bg-raised"
-                    style={{ color: (watch?.mode || 'off') === m ? 'var(--accent-400)' : 'var(--text-primary)' }}>{t}</button>
+                    style={{ color: watch?.mode === m ? 'var(--accent-400)' : 'var(--text-primary)' }}>{t}</button>
           ))}
         </div>
       )}

@@ -112,17 +112,20 @@ function Watches({ watches, onChange }) {
     <Card icon={Bird} title="Watched birds">
       <p className="text-xs mb-3" style={{ color: 'var(--text-secondary)', lineHeight: 1.5 }}>
         Get a push when a species you care about is heard: <b>every time</b> (opens the recording; at most one per bird every 10 minutes)
-        or <b>once a day</b> in a 7 pm summary. You can also tap the bell on any species page.
+        or <b>once a day</b> in a 7 pm summary, or <b>both</b>. <b>Disabled</b> keeps a bird on the list without notifying; the bin removes it.
+        You can also tap the bell on any species page.
       </p>
       {watches.length > 0 && (
         <ul className="mb-3 divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
           {watches.map(w => (
             <li key={w.id} className="flex items-center gap-2 py-2">
-              <span className="text-sm flex-1 min-w-0 truncate" style={{ color: 'var(--text-primary)' }}>{w.common_name}</span>
+              <span className="text-sm flex-1 min-w-0 truncate" style={{ color: w.mode === 'off' ? 'var(--text-tertiary)' : 'var(--text-primary)' }}>{w.common_name}</span>
               <select className="input text-xs" style={{ width: 'auto', padding: '4px 8px' }} value={w.mode}
                       onChange={e => setWatchMode(w, e.target.value)} aria-label={`When to notify for ${w.common_name}`}>
                 <option value="every">Every time</option>
                 <option value="daily">Daily summary</option>
+                <option value="both">Both</option>
+                <option value="off">Disabled</option>
               </select>
               <button className="p-1.5" aria-label={`Stop watching ${w.common_name}`} onClick={() => remove(w)}
                       style={{ color: 'var(--text-tertiary)' }}><Trash2 size={14}/></button>
@@ -136,6 +139,7 @@ function Watches({ watches, onChange }) {
         <select className="input text-xs" style={{ width: 'auto' }} value={mode} onChange={e => setMode(e.target.value)} aria-label="When to notify">
           <option value="every">Every time</option>
           <option value="daily">Daily</option>
+          <option value="both">Both</option>
         </select>
       </div>
       {matches.length > 0 && (

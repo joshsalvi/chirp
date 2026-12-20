@@ -1,3 +1,10 @@
+## 0.5.19.bm — 2026-12-19 — ENHANCEMENT — Watched birds: Both and Disabled
+
+- Watched birds have two new settings: Both (a push every time plus the 7 pm summary) and Disabled.
+- Disabled keeps a bird on your list without notifying; the bin still removes it.
+- The bell on a species page offers the same choices, plus Remove from my list.
+- Disabled birds are left off the Watched birds page.
+
 ## 0.5.19.bl — 2026-12-19 — ENHANCEMENT — Watched birds summary
 
 - The 7 pm "Your watched birds today" notification opens a new Watched birds page for that day.

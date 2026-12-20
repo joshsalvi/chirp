@@ -152,8 +152,9 @@ def add_watch(body: dict, db: Session = Depends(get_db), user=Depends(get_curren
     mode = body.get("mode") or "every"
     if not name:
         raise HTTPException(400, "common_name is required")
-    if mode not in ("every", "daily"):
-        raise HTTPException(400, "mode must be 'every' or 'daily'")
+    from ..services.bird_watch import WATCH_MODES
+    if mode not in WATCH_MODES:
+        raise HTTPException(400, f"mode must be one of {', '.join(WATCH_MODES)}")
     w = db.query(BirdWatch).filter(BirdWatch.user_id == u.id, func.lower(BirdWatch.common_name) == name.lower()).first()
     if w:
         w.mode = mode
@@ -186,7 +187,8 @@ def watched_birds_day(date: str = None, db: Session = Depends(get_db), user=Depe
 
     def utc(d):
         return _dt.combine(d, _dt.min.time(), tzinfo=tz).astimezone(_tzu.utc).replace(tzinfo=None)
-    watches = db.query(BirdWatch).filter(BirdWatch.user_id == u.id).order_by(BirdWatch.common_name).all()
+    watches = (db.query(BirdWatch).filter(BirdWatch.user_id == u.id, BirdWatch.mode != "off")
+               .order_by(BirdWatch.common_name).all())
     heard = watched_day(db, [w.common_name for w in watches], utc(day), utc(day + _td(days=1)), tz)
     heard_keys = {h["name"].lower() for h in heard}
     mode = {(w.common_name or "").lower(): w.mode for w in watches}
@@ -206,6 +208,7 @@ def watched_birds_day(date: str = None, db: Session = Depends(get_db), user=Depe
         "date": day.isoformat(), "day": day.strftime("%A, %B %-d, %Y"),
         "partial": day >= site_today(db),
         "watched": len(watches), "heard": len(heard),
+        "disabled": db.query(BirdWatch).filter(BirdWatch.user_id == u.id, BirdWatch.mode == "off").count(),
         "recordings": sum(h["recordings"] for h in heard),
         "species": species,
     }
@@ -218,8 +221,9 @@ def update_watch(watch_id: str, body: dict, db: Session = Depends(get_db), user=
     w = db.query(BirdWatch).filter(BirdWatch.id == watch_id, BirdWatch.user_id == u.id).first()
     if not w:
         raise HTTPException(404, "Not found")
-    if body.get("mode") not in ("every", "daily"):
-        raise HTTPException(400, "mode must be 'every' or 'daily'")
+    from ..services.bird_watch import WATCH_MODES
+    if body.get("mode") not in WATCH_MODES:
+        raise HTTPException(400, f"mode must be one of {', '.join(WATCH_MODES)}")
     w.mode = body["mode"]
     db.commit()
     return _watch_out(w)
