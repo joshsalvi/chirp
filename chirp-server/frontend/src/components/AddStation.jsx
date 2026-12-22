@@ -1,11 +1,117 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { X, Copy, Check, Radio, Terminal, Loader2, CheckCircle2, ExternalLink } from 'lucide-react'
+import { X, Copy, Check, Radio, Terminal, Loader2, CheckCircle2, ExternalLink, Camera } from 'lucide-react'
 import { api } from '../lib/api'
 import { hapticEvent } from '../lib/haptics'
 
 // Add a station: one name, one command to paste on the Pi. The dialog then
 // follows along: script downloaded → installing → station checked in.
+// "A camera" instead makes a key for the Chirp Network Bridge and shows the
+// container settings; the camera's address stays in this browser.
+
+const CAMERA_PATHS = [
+  ['Reolink', 'rtsp://USER:PASSWORD@CAMERA-IP:554/h264Preview_01_main'],
+  ['TP-Link Tapo', 'rtsp://USER:PASSWORD@CAMERA-IP:554/stream1 (camera account from the Tapo app)'],
+  ['Hikvision', 'rtsp://USER:PASSWORD@CAMERA-IP:554/Streaming/Channels/101'],
+  ['Amcrest / Dahua', 'rtsp://USER:PASSWORD@CAMERA-IP:554/cam/realmonitor?channel=1&subtype=0'],
+  ['UniFi Protect', 'turn on RTSP for the camera in Protect and copy its rtsps:// address'],
+  ['Frigate / go2rtc', 'rtsp://SERVER-IP:8554/CAMERA-NAME'],
+]
+
+function shq(v) { return "'" + String(v).replace(/'/g, "'\\''") + "'" }
+
+function CameraSetup({ onAdded }) {
+  const [name, setName] = useState('')
+  const [streamUrl, setStreamUrl] = useState('')
+  const [made, setMade] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [copied, setCopied] = useState(false)
+  const [device, setDevice] = useState(null)
+  const known = useRef(null)
+
+  const make = async () => {
+    setBusy(true); setError(null)
+    try {
+      const origin = /^https?:$/.test(window.location.protocol) ? window.location.origin : undefined
+      known.current = new Set((await api.devices.list().catch(() => [])).map(d => d.id))
+      setMade(await api.devices.cameraKey(name.trim() || 'Camera', origin))
+      hapticEvent('success')
+    } catch (e) { setError(e.message) } finally { setBusy(false) }
+  }
+  useEffect(() => {
+    if (!made || device) return
+    let stop = false
+    const tick = async () => {
+      const fresh = (await api.devices.list().catch(() => [])).find(d => !known.current?.has(d.id))
+      if (stop) return
+      if (fresh) { setDevice(fresh); hapticEvent('success'); onAdded?.(); return }
+      setTimeout(tick, 8000)
+    }
+    const t = setTimeout(tick, 6000)
+    return () => { stop = true; clearTimeout(t) }
+  }, [made, device])
+
+  const url = streamUrl.trim() || 'rtsp://USER:PASSWORD@CAMERA-IP:554/stream1'
+  const command = made ? [
+    'docker run -d --name chirp-bridge --restart unless-stopped',
+    `  -e CHIRP_SERVER_URL=${shq(made.server)}`,
+    `  -e CAMERA_NAME=${shq(made.name)}`,
+    `  -e CAMERA_URL=${shq(url)}`,
+    `  -e STATION_KEY=${shq(made.key)}`,
+    '  joshsalvi/chirp-bridge',
+  ].join(' \\\n') : ''
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(command); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* no clipboard */ }
+  }
+  return (
+    <ol className="p-5 space-y-5">
+      <Step n={1} title="Check the camera">
+        <p>Any camera or NVR with an RTSP stream that includes audio works. Turn on the microphone or audio recording in the camera's app,
+          and RTSP if it's a setting. If the audio setting offers AAC, choose it: 8 kHz voice audio cuts off high-pitched birds.</p>
+        <details className="text-xs">
+          <summary className="cursor-pointer text-gray-300">Stream addresses by brand</summary>
+          <ul className="mt-2 space-y-1">{CAMERA_PATHS.map(([b, u]) => <li key={b}><b className="text-gray-300">{b}:</b> <code className="text-chirp-300 break-all">{u}</code></li>)}</ul>
+        </details>
+      </Step>
+      <Step n={2} title="Name it and make a key" done={!!made}>
+        {!made ? (
+          <div className="space-y-2">
+            <label className="block text-xs text-gray-500" htmlFor="camera-name">Camera name</label>
+            <div className="flex gap-2">
+              <input id="camera-name" className="input flex-1" placeholder="Backyard camera" maxLength={60}
+                     value={name} onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && make()}/>
+              <button className="btn-primary flex items-center gap-1.5" onClick={make} disabled={busy}>
+                {busy ? <Loader2 size={14} className="animate-spin"/> : <Camera size={14}/>} Make key
+              </button>
+            </div>
+          </div>
+        ) : <p>Key made for <b className="text-gray-300">{made.name}</b>. It's shown only here; keep it private.</p>}
+      </Step>
+      <Step n={3} title="Run the Chirp Network Bridge at home" done={!!device}>
+        {!made ? <p>The bridge is a small container that runs on any computer at home that's always on (Unraid, a NAS, a Pi, a Mac or PC with Docker). It sends only the moments with sound; no port forwarding.</p> : (
+          <div className="space-y-2">
+            <label className="block text-xs text-gray-500" htmlFor="camera-url">Camera stream address (stays in this browser)</label>
+            <input id="camera-url" className="input w-full text-xs" placeholder="rtsp://user:password@192.168.1.50:554/stream1"
+                   value={streamUrl} onChange={e => setStreamUrl(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false}/>
+            <p className="text-xs"><b className="text-gray-300">Unraid:</b> Apps → search <b className="text-gray-300">Chirp-Bridge</b>, then fill in the four fields with the values below.</p>
+            <p className="text-xs"><b className="text-gray-300">Any Docker computer:</b></p>
+            <div className="flex gap-2 items-stretch">
+              <code className="flex-1 min-w-0 rounded-lg bg-surface-900 border border-surface-600 px-3 py-2 text-[11px] text-chirp-300 whitespace-pre-wrap break-all select-all">{command}</code>
+              <button className="btn-secondary flex items-center gap-1.5 flex-shrink-0 self-start" onClick={copy}>
+                {copied ? <><Check size={13}/> Copied</> : <><Copy size={13}/> Copy</>}
+              </button>
+            </div>
+            <p className="text-xs text-gray-500">To check a camera first: <code className="text-chirp-300 break-all">docker run --rm joshsalvi/chirp-bridge --probe {shq(url)}</code></p>
+            {device ? <p className="flex items-center gap-2 text-chirp-300"><CheckCircle2 size={15}/> {device.name} is connected.</p>
+              : <p className="flex items-center gap-2"><Loader2 size={14} className="animate-spin"/> Waiting for the bridge to connect…</p>}
+          </div>
+        )}
+      </Step>
+      {error && <p className="text-sm text-red-400">{error}</p>}
+    </ol>
+  )
+}
 
 const PARTS = [
   'Raspberry Pi 5 (4 GB or more) with its power supply',
@@ -29,6 +135,7 @@ function Step({ n, title, children, done }) {
 }
 
 export default function AddStation({ onClose, onAdded }) {
+  const [kind, setKind] = useState('pi')
   const [name, setName] = useState('')
   const [made, setMade] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -82,7 +189,15 @@ export default function AddStation({ onClose, onAdded }) {
           <h2 className="font-semibold text-white flex items-center gap-2"><Radio size={16} className="text-chirp-500"/> Add a station</h2>
           <button onClick={onClose} aria-label="Close" className="text-gray-500 hover:text-gray-200"><X size={18}/></button>
         </div>
-        <ol className="p-5 space-y-5">
+        <div className="px-5 pt-4 flex gap-1.5" role="tablist">
+          {[['pi', 'Raspberry Pi station', Radio], ['camera', 'Camera or network mic', Camera]].map(([k, label, Icon]) => (
+            <button key={k} role="tab" aria-selected={kind === k} onClick={() => setKind(k)}
+                    className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium ${kind === k ? 'bg-chirp-700/40 text-chirp-200' : 'text-gray-400 hover:text-gray-200'}`}>
+              <Icon size={13}/> {label}
+            </button>
+          ))}
+        </div>
+        {kind === 'camera' ? <CameraSetup onAdded={onAdded}/> : <ol className="p-5 space-y-5">
           <Step n={1} title="Get the parts">
             <ul className="list-disc pl-4 space-y-0.5">{PARTS.map(p => <li key={p}>{p}</li>)}</ul>
           </Step>
@@ -130,10 +245,10 @@ export default function AddStation({ onClose, onAdded }) {
                 <p className="flex items-center gap-2"><Loader2 size={14} className="animate-spin"/> Waiting for the Pi to run the command…</p>
               )}
           </Step>
-        </ol>
+        </ol>}
         {error && <p className="px-5 pb-3 text-sm text-red-400">{error}</p>}
         <div className="px-5 pb-5 flex items-center justify-between gap-3">
-          <a href="/setup.html" target="_blank" rel="noopener" className="text-xs text-gray-400 hover:text-gray-200 flex items-center gap-1">
+          <a href={kind === 'camera' ? '/setup.html#cameras' : '/setup.html'} target="_blank" rel="noopener" className="text-xs text-gray-400 hover:text-gray-200 flex items-center gap-1">
             Full guide, microphones and troubleshooting <ExternalLink size={11}/>
           </a>
           <button className={progress.device ? 'btn-primary' : 'btn-secondary'} onClick={onClose}>{progress.device ? 'Done' : 'Close'}</button>

@@ -1,3 +1,11 @@
+## 0.6.1.a — 2026-12-22 — FEATURE — Add a camera; speech privacy
+
+- Devices → Add a station → Camera or network mic: name the camera, make its key, and copy the bridge command (or the Unraid settings). Stream addresses for common brands are listed; the camera's address stays in your browser.
+- Setup guide: new "A camera or network mic you already own" section, with supported cameras, stream addresses, a camera check and the bridge steps.
+- Cameras get their own group in Devices and stay online between clips (the bridge checks in every minute). They're left out of Live Detect, which needs a Pi.
+- Speech privacy: the bridge checks each clip for people talking (Silero voice model, on the bridge). Flagged clips keep their bird detections; the server replaces their audio with silence and notes it on the recording.
+- chirp-bridge 0.2.0 (speech check, check-ins). Its image now includes the voice model.
+
 ## 0.6.0.c — 2026-12-22 — BUGFIX — Changelog in the app
 
 - The in-app changelog shows 0.5.19.bl through 0.6.0 and station software 1.4.7 (the server's copy hadn't been updated since 0.5.19.bk).

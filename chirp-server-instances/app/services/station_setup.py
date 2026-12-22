@@ -30,8 +30,9 @@ def clean_name(name: Optional[str]) -> str:
     return re.sub(r"[^\w .,()#&+-]", "", name or "").strip()[:60] or "Station"
 
 
-def create(db, name: str) -> dict:
-    """A new device key with a setup code. Returns the key's entry."""
+def create(db, name: str, kind: str = "pi") -> dict:
+    """A new device key with a setup code (kind "camera": no setup code; the
+    key goes into the Chirp Network Bridge). Returns the key's entry."""
     import secrets
     from ..models import AppSettings
     s = db.query(AppSettings).first()
@@ -47,6 +48,8 @@ def create(db, name: str) -> dict:
         "setup_code": new_token(9),
         "setup_expires": (now + timedelta(hours=CODE_HOURS)).isoformat(),
     }
+    if kind == "camera":
+        entry.update(kind="camera", setup_code=None, setup_expires=now.isoformat())
     s.device_api_keys = list(s.device_api_keys or []) + [entry]
     db.commit()
     return entry

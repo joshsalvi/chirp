@@ -485,7 +485,7 @@ export default function LiveDetect() {
       // them, reused here rather than checking `platform` string
       // values, which would need updating every time a new third-party
       // integration gets its own virtual device type.
-      const pairedDevices = (list || []).filter(d => d.api_key_id != null)
+      const pairedDevices = (list || []).filter(d => d.api_key_id != null && d.birdnet_backend !== 'bridge')   // bridge cameras have no Listen endpoint
       setDevices(pairedDevices)
       if (pairedDevices.length > 0 && !pairedDevices.some(d => d.id === selectedDeviceId)) {
         setSelectedDeviceId(pairedDevices[0].id)

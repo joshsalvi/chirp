@@ -1031,6 +1031,30 @@ def _run_server_birdnet(rec_id: str, db, replace_device_detections: bool = True,
                 pass
 
 
+def _silence_if_speech(rec, db) -> bool:
+    try:
+        with open(rec.json_path or "") as f:
+            meta = json.load(f)
+    except Exception:
+        return False
+    if not ((meta.get("privacy") or {}).get("speech")):
+        return False
+    try:
+        import numpy as _np
+        import soundfile as _sf
+        info = _sf.info(rec.wav_path)
+        _sf.write(rec.wav_path, _np.zeros((info.frames, info.channels), dtype="int16") if info.channels > 1
+                  else _np.zeros(info.frames, dtype="int16"), info.samplerate, subtype="PCM_16")
+        note = "Audio removed: people were talking."
+        rec.notes = note if not rec.notes else f"{rec.notes}\n{note}"
+        db.commit()
+        logger.info("Recording %s: speech flagged by the bridge, audio removed", rec.id)
+        return True
+    except Exception as e:
+        logger.warning("Could not remove audio from %s: %s", rec.id, e)
+        return False
+
+
 def process_recording_bg(rec_id: str):
     """Background task: generate spectrogram, extract clips, enrich species."""
     from ..database import SessionLocal
@@ -1090,6 +1114,11 @@ def process_recording_bg(rec_id: str):
                 rec = db.query(Recording).filter(Recording.id == rec_id).first()
         except Exception as _re:
             logger.warning("Server re-analysis failed for %s: %s — using device detections", rec_id, _re)
+
+        # Privacy: a Chirp Network Bridge clip with people talking in it keeps
+        # its bird detections and loses its audio (silenced, so spectrogram,
+        # clips and playback all still work, just without the voices).
+        _silence_if_speech(rec, db)
 
         # Broadcast to WebSocket clients ONLY when server BirdNET confirms a real bird.
         # process_recording_bg runs in a thread pool (sync), so we must schedule

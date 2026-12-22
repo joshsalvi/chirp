@@ -85,3 +85,36 @@ def test_gate_cuts_events_with_pre_roll():
     for _ in range(40):              # steady hum at the same level: floor adapts, no new event
         st.on_frames(quiet())
     assert st.events == 1
+
+
+def test_speech_flag_in_metadata():
+    import numpy as np
+    from chirp_bridge.bridge import CameraStation, GateSettings, RATE
+    from chirp_bridge.voice import VoiceCheck
+
+    class FakeVoice:
+        def speech_seconds(self, samples, rate):
+            return 1.4
+    sent = []
+    st = CameraStation({"name": "Cam", "url": "rtsp://x/y", "api_key": "k"}, "https://example.org", GateSettings(),
+                       uploader=lambda n, w, m: sent.append(m), voice=FakeVoice())
+    st._send(np.zeros(RATE * 4, dtype=np.float32), time.time())
+    assert sent[0]["privacy"] == {"speech": True, "speech_seconds": 1.4} and st.voiced == 1
+    off = VoiceCheck("/nonexistent/model.onnx")
+    assert not off.available and off.speech_seconds(np.zeros(RATE, dtype=np.float32), RATE) is None
+
+
+def test_silero_ignores_birdlike_sounds():
+    import os
+    import numpy as np
+    from chirp_bridge.voice import VoiceCheck
+    path = os.environ.get("CHIRP_VAD_MODEL", "/app/models/silero_vad.onnx")
+    v = VoiceCheck(path)
+    if not v.available:
+        pytest.skip("Silero model not installed")
+    r = 48000
+    t = np.arange(r * 6) / r
+    for x in (0.3 * np.sin(2 * np.pi * 4000 * t) * (np.sin(2 * np.pi * 2 * t) > 0.3),
+              0.4 * np.sin(2 * np.pi * 400 * t) * ((t % 1.5) < 0.5),
+              np.random.default_rng(1).standard_normal(len(t)) * 0.01):
+        assert not v.has_speech(x.astype(np.float32), r)

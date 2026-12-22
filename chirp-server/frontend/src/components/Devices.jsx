@@ -5,7 +5,8 @@ import {
   Cpu, Wifi, WifiOff, MapPin, RefreshCw, Trash2, Edit2,
   Check, X, ChevronDown, ChevronUp, Radio, Mic, Zap,
   Activity, Copy, Plus, AudioLines,
-  AlertCircle, Settings2, Info, ExternalLink, FileText, Server, Cloud, Key, Terminal
+  AlertCircle, Settings2, Info, ExternalLink, FileText, Server, Cloud, Key, Terminal,
+  Camera,
 } from 'lucide-react'
 import { BirdBuddyIcon } from './BirdBatIcons'
 import MicFrequencyResponse from './MicFrequencyResponse'
@@ -1442,7 +1443,7 @@ function DevicesInner() {
           Recording.device_id, is_online(), and the dedicated panel's own
           status queries; this only changes what renders in this one list. */}
       <div className="space-y-4">
-        {devices.filter(d => d.platform !== 'Haikubox' && d.birdnet_backend !== 'haikubox' && d.birdnet_backend !== 'bird_buddy' && d.birdnet_backend !== 'birdweather').map(d => (
+        {devices.filter(d => d.platform !== 'Haikubox' && d.birdnet_backend !== 'haikubox' && d.birdnet_backend !== 'bird_buddy' && d.birdnet_backend !== 'birdweather' && d.birdnet_backend !== 'bridge').map(d => (
           <DeviceCard
             key={d.id}
             device={d}
@@ -1455,6 +1456,13 @@ function DevicesInner() {
         ))}
       </div>
 
+      <ThirdPartyDeviceGroup
+        label="Cameras"
+        icon={Camera}
+        devices={devices.filter(d => d.birdnet_backend === 'bridge')}
+        defaultOpen={true}
+        onUpdated={handleUpdated}
+      />
       <ThirdPartyDeviceGroup
         label="Bird Buddy"
         icon={BirdBuddyIcon}

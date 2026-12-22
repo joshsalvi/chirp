@@ -604,6 +604,7 @@ export const api = {
   devices: {
     list: () => request('/devices'),
     // Add a station: a new key and the one-line command for the Pi (services/station_setup.py).
+    cameraKey: (name, serverUrl) => request('/devices/camera-key', { method: 'POST', body: JSON.stringify({ name, server_url: serverUrl }) }),
     setupCode: (name, serverUrl) => request('/devices/setup-code', { method: 'POST',
       body: JSON.stringify({ name, server_url: serverUrl }) }),
     get: (id) => request(`/devices/${id}`),

@@ -51,6 +51,18 @@ def test_bridge_camera_pairs_and_uploads(client, monkeypatch):
         assert dev and dev.name == "Backyard camera" and dev.platform.startswith("Chirp Bridge")
         rec = db.query(Recording).filter(Recording.device_id == dev.id).order_by(Recording.trigger_timestamp.desc()).first()
         assert rec and rec.channels == 1 and abs(rec.duration_seconds - 6.0) < 0.05
+        import soundfile as sf
+        assert np.abs(sf.read(rec.wav_path)[0]).max() > 0.1          # no speech: audio kept
+
+        class Voice:
+            def speech_seconds(self, samples, rate):
+                return 2.0
+        st.voice = Voice()
+        st._send(audio, 1_766_400_100.0)
+        db.expire_all()
+        talk = db.query(Recording).filter(Recording.device_id == dev.id).order_by(Recording.trigger_timestamp.desc()).first()
+        assert talk.id != rec.id and np.abs(sf.read(talk.wav_path)[0]).max() == 0     # speech: audio silenced
+        assert "people were talking" in (talk.notes or "")
     finally:
         db.expire_all()
         for rec in db.query(Recording).filter(Recording.device_id.in_([d.id for d in db.query(Device).filter(Device.api_key_id == "kb1")])):

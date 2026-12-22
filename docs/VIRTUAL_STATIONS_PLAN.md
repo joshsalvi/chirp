@@ -16,6 +16,7 @@ A bridge camera is a normal station: it pairs with its own station key and uploa
 ## Milestones
 
 1. **Done (0.1.0):** one RTSP camera to detections in the timeline. FFmpeg reader with TCP → full-stream → UDP fallbacks, probe with no-audio and 8 kHz advice, energy gate (1.2–10 kHz, adaptive floor), 3 s pre-roll, upload.
-2. Speech filter (on-bridge voice-activity model; drop audio, keep detection, needs a server flag), live VU meter and test clip in an Add a camera flow, encrypted credentials, station `source_type` column and camera badge in the apps.
+2. **Done (0.6.1, bridge 0.2.0):** speech check on the bridge (Silero VAD, MIT) with audio silenced on the server and detections kept; Add a camera in Devices and the setup guide; Cameras group in Devices; bridge check-ins. Camera credentials never reach the server: they stay in the bridge's settings at home.
+2b. Next: live level meter and test clip in Add a camera (bridge reports levels with its check-in), camera badge in the iPhone app.
 3. ONVIF and mDNS discovery, brand URL templates (Reolink, Tapo, UniFi Protect, Amcrest, Hikvision), scheduled and duty-cycle modes, Home Assistant add-on, FLAC vs Opus benchmark.
 4. Perch v2 worker and a calibrated BirdNET + Perch consensus.

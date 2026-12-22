@@ -35,8 +35,9 @@ from typing import List, Optional
 import numpy as np
 
 from .network_source import BLOCK_SECONDS, NetworkAudioSource, redact
+from .voice import MIN_SPEECH_S, VoiceCheck
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 logger = logging.getLogger("chirp_bridge")
 RATE = 48000
 
@@ -97,7 +98,8 @@ def wav_bytes(samples: np.ndarray, rate: int) -> bytes:
 class CameraStation:
     """One camera: reader, gate, event cutter, uploader."""
 
-    def __init__(self, cfg: dict, server_url: str, gate: GateSettings, uploader=None, verify_tls: bool = True):
+    def __init__(self, cfg: dict, server_url: str, gate: GateSettings, uploader=None, verify_tls: bool = True,
+                 voice: Optional[VoiceCheck] = None):
         self.name = cfg["name"]
         self.url = cfg["url"]
         self.api_key = cfg["api_key"]
@@ -110,7 +112,8 @@ class CameraStation:
         self.event: Optional[List[np.ndarray]] = None
         self.event_start: Optional[float] = None
         self.quiet_blocks = 0
-        self.events = self.uploaded = self.failed = 0
+        self.events = self.uploaded = self.failed = self.voiced = 0
+        self.voice = voice
         self.upload = uploader or self._upload
         self.source = NetworkAudioSource(self.name, self.url, RATE, self.on_frames, self._on_state)
 
@@ -152,6 +155,12 @@ class CameraStation:
             "source_name": self.name,
             "bridge_version": __version__,
         }
+        if self.voice is not None:
+            secs = self.voice.speech_seconds(samples, RATE)
+            if secs is not None:
+                speech = secs >= MIN_SPEECH_S
+                meta["privacy"] = {"speech": speech, "speech_seconds": secs}
+                self.voiced += int(speech)
         name = f"{self.name.replace(' ', '_')}_{ts.strftime('%Y%m%d_%H%M%S')}.wav"
         try:
             self.upload(name, wav_bytes(samples, RATE), meta)
@@ -175,9 +184,23 @@ class CameraStation:
         r = requests.post(f"{self.server_url}/api/v1/devices/pair", timeout=20, verify=self.verify_tls, json={
             "api_key": self.api_key, "name": self.name, "hostname": socket.gethostname(),
             "platform": "Chirp Bridge (network camera)", "mic_count": 1, "mic_names": [self.name],
-            "device_version": f"bridge {__version__}"})
+            "birdnet_backend": "bridge", "device_version": f"bridge {__version__}"})
         if r.status_code >= 300:
             raise RuntimeError(f"pairing failed: HTTP {r.status_code}: {r.text[:200]}")
+        self.device_id = r.json().get("device_id")
+
+    def heartbeat(self) -> None:
+        """Keeps the station online in Chirp between clips (every minute)."""
+        if not getattr(self, "device_id", None):
+            return
+        import requests
+        try:
+            requests.post(f"{self.server_url}/api/v1/devices/{self.device_id}/heartbeat", timeout=15,
+                          verify=self.verify_tls, headers={"X-API-Key": self.api_key},
+                          json={"status": "online" if self.source.state == "connected" else "degraded",
+                                "birdnet_backend": "bridge"})
+        except Exception as e:  # noqa: BLE001
+            logger.debug("%s: heartbeat failed: %s", self.name, e)
 
     def _on_state(self, state: str, error: Optional[str]) -> None:
         logger.info("%s: %s%s", self.name, state, f" ({error})" if error else "")
@@ -191,7 +214,7 @@ class CameraStation:
     def status(self) -> dict:
         return {"name": self.name, "url": redact(self.url), "state": self.source.state,
                 "error": self.source.error, "noise_floor_db": None if self.gate.floor_db is None else round(float(self.gate.floor_db), 1),
-                "events": self.events, "uploaded": self.uploaded, "failed": self.failed}
+                "events": self.events, "uploaded": self.uploaded, "failed": self.failed, "with_speech": self.voiced}
 
 
 def load_config(path: str) -> dict:
@@ -232,7 +255,9 @@ def main(argv=None) -> None:
         return
     cfg = load_config(a.config)
     gate = GateSettings(**(cfg.get("gate") or {}))
-    stations = [CameraStation(c, cfg["server_url"], gate, verify_tls=cfg.get("verify_tls", True)) for c in cfg["cameras"]]
+    voice = VoiceCheck() if cfg.get("speech_filter", True) else None
+    stations = [CameraStation(c, cfg["server_url"], gate, verify_tls=cfg.get("verify_tls", True), voice=voice)
+                for c in cfg["cameras"]]
     for st in stations:
         try:
             st.pair()
@@ -240,9 +265,14 @@ def main(argv=None) -> None:
             logger.warning("%s: %s (will still try to upload)", st.name, e)
         st.start()
     try:
+        n = 0
         while True:
-            time.sleep(300)
-            logger.info("status %s", json.dumps([s.status() for s in stations]))
+            time.sleep(60)
+            for st in stations:
+                st.heartbeat()
+            n += 1
+            if n % 5 == 0:
+                logger.info("status %s", json.dumps([s.status() for s in stations]))
     except KeyboardInterrupt:
         for st in stations:
             st.stop()
