@@ -36,7 +36,7 @@ import numpy as np
 
 from .network_source import BLOCK_SECONDS, NetworkAudioSource, redact
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 logger = logging.getLogger("chirp_bridge")
 RATE = 48000
 
@@ -190,7 +190,7 @@ class CameraStation:
 
     def status(self) -> dict:
         return {"name": self.name, "url": redact(self.url), "state": self.source.state,
-                "error": self.source.error, "noise_floor_db": None if self.gate.floor_db is None else round(self.gate.floor_db, 1),
+                "error": self.source.error, "noise_floor_db": None if self.gate.floor_db is None else round(float(self.gate.floor_db), 1),
                 "events": self.events, "uploaded": self.uploaded, "failed": self.failed}
 
 

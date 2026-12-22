@@ -1,3 +1,8 @@
+## 0.6.0.b — 2026-12-22 — BUGFIX — Bridge 0.1.1
+
+- Bridge reads non-RTSP sources (files, recorded HLS) at playback speed, so they no longer replay on every reconnect.
+- Bridge status log shows the noise floor as a plain number.
+
 ## 0.6.0.a — 2026-12-22 — MAJOR — Virtual Stations
 
 - Chirp Network Bridge on Docker Hub (joshsalvi/chirp-bridge) and in Unraid Community Apps (Chirp-Bridge).

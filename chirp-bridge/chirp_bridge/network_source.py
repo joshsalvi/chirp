@@ -78,7 +78,9 @@ def _attempts(url: str) -> List[dict]:
             {"label": "RTSP over TCP, full stream", "in": ["-rtsp_transport", "tcp", "-fflags", "nobuffer"], "audio_only": False},
             {"label": "RTSP over UDP, audio only", "in": ["-rtsp_transport", "udp", "-fflags", "nobuffer", "-allowed_media_types", "audio"], "audio_only": True},
         ]
-    return [{"label": "stream", "in": [], "audio_only": True}]
+    # -re reads at playback speed: a live stream is unaffected, and a file
+    # or recorded HLS doesn't race through and replay on every reconnect.
+    return [{"label": "stream", "in": [], "audio_only": True, "realtime": True}]
 
 
 def _common_in(timeout_s: float) -> List[str]:
@@ -90,7 +92,8 @@ def _common_in(timeout_s: float) -> List[str]:
 
 def _decode_cmd(url: str, attempt: dict, rate: int, timeout_s: float, seconds: Optional[float] = None) -> List[str]:
     ff = shutil.which("ffmpeg") or "ffmpeg"
-    cmd = [ff] + _common_in(timeout_s) + attempt["in"] + ["-i", url]
+    pace = ["-re"] if attempt.get("realtime") and not seconds else []   # the reader only, not the setup check
+    cmd = [ff] + _common_in(timeout_s) + pace + attempt["in"] + ["-i", url]
     if seconds:
         cmd += ["-t", str(seconds)]
     # -map 0:a:0 takes the first audio track; -vn/-sn/-dn drop the rest
