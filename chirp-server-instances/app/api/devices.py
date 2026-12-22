@@ -249,6 +249,7 @@ class HeartbeatRequest(BaseModel):
     local_ip: Optional[str] = None   # LAN IP self-reported by the device
     tailscale_ip: Optional[str] = None   # Tailscale/Headscale IP self-reported by the device (see chirp-device's tailscale_manager.py)
     bat_status: Optional[Dict[str, Any]] = None  # from BatDetector.get_status(), see chirp-device
+    source_status: Optional[Dict[str, Any]] = None  # Chirp Network Bridge camera status
 
 
 class ManagedConfigUpdate(BaseModel):
@@ -287,6 +288,7 @@ class DeviceOut(BaseModel):
     ssh_username: Optional[str] = None
     ssh_password_set: bool = False   # never the raw password — just whether one is saved
     last_recording_at: Optional[datetime] = None  # computed per-request, not a stored column
+    source_status: Optional[Dict[str, Any]] = None  # bridge cameras: state, level, advice
 
     class Config:
         from_attributes = True
@@ -463,6 +465,8 @@ def device_heartbeat(
         device.birdnet_backend = body.birdnet_backend
     if body.bat_status is not None:
         device.bat_status = body.bat_status
+    if body.source_status is not None:
+        device.source_status = body.source_status
 
     # Determine the best IP to store for this device.
     #

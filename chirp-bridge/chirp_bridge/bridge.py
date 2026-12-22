@@ -37,7 +37,7 @@ import numpy as np
 from .network_source import BLOCK_SECONDS, NetworkAudioSource, redact
 from .voice import MIN_SPEECH_S, VoiceCheck
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 logger = logging.getLogger("chirp_bridge")
 RATE = 48000
 
@@ -114,12 +114,16 @@ class CameraStation:
         self.quiet_blocks = 0
         self.events = self.uploaded = self.failed = self.voiced = 0
         self.voice = voice
+        self.level_dbfs: Optional[float] = None
+        self.probe_info: Optional[dict] = None
         self.upload = uploader or self._upload
         self.source = NetworkAudioSource(self.name, self.url, RATE, self.on_frames, self._on_state)
 
     # ── audio path ──────────────────────────────────────────────────────
     def on_frames(self, block: np.ndarray) -> None:
         now = time.time()
+        rms = float(np.sqrt(np.mean(np.square(block, dtype=np.float64)))) if len(block) else 0.0
+        self.level_dbfs = round(20 * np.log10(rms), 1) if rms > 0 else -120.0
         loud = self.gate.is_loud(self.gate.level_db(block))
         if self.event is None:
             self.ring.append(block)
@@ -189,6 +193,16 @@ class CameraStation:
             raise RuntimeError(f"pairing failed: HTTP {r.status_code}: {r.text[:200]}")
         self.device_id = r.json().get("device_id")
 
+    def check_stream(self) -> None:
+        """One setup check at start (codec, rate, advice) for the Devices page."""
+        from .network_source import probe
+        try:
+            r = probe(self.url, listen_seconds=1.5)
+            self.probe_info = {"ok": r.ok, "codec": r.codec, "source_rate": r.source_rate,
+                               "transport": r.transport, "error": r.error, "advice": r.advice}
+        except Exception as e:  # noqa: BLE001
+            self.probe_info = {"ok": False, "error": str(e)[:200], "advice": []}
+
     def heartbeat(self) -> None:
         """Keeps the station online in Chirp between clips (every minute)."""
         if not getattr(self, "device_id", None):
@@ -198,7 +212,7 @@ class CameraStation:
             requests.post(f"{self.server_url}/api/v1/devices/{self.device_id}/heartbeat", timeout=15,
                           verify=self.verify_tls, headers={"X-API-Key": self.api_key},
                           json={"status": "online" if self.source.state == "connected" else "degraded",
-                                "birdnet_backend": "bridge"})
+                                "birdnet_backend": "bridge", "source_status": self.status(public=True)})
         except Exception as e:  # noqa: BLE001
             logger.debug("%s: heartbeat failed: %s", self.name, e)
 
@@ -211,9 +225,14 @@ class CameraStation:
     def stop(self) -> None:
         self.source.stop()
 
-    def status(self) -> dict:
-        return {"name": self.name, "url": redact(self.url), "state": self.source.state,
-                "error": self.source.error, "noise_floor_db": None if self.gate.floor_db is None else round(float(self.gate.floor_db), 1),
+    def status(self, public: bool = False) -> dict:
+        """public=True leaves out the stream address (it stays at home)."""
+        base = {} if public else {"name": self.name, "url": redact(self.url)}
+        p = self.probe_info or {}
+        return {**base, "state": self.source.state, "level_dbfs": self.level_dbfs,
+                "codec": p.get("codec"), "source_rate": p.get("source_rate"), "advice": p.get("advice") or [],
+                "bridge_version": __version__,
+                "error": self.source.error or p.get("error"), "noise_floor_db": None if self.gate.floor_db is None else round(float(self.gate.floor_db), 1),
                 "events": self.events, "uploaded": self.uploaded, "failed": self.failed, "with_speech": self.voiced}
 
 
@@ -263,11 +282,15 @@ def main(argv=None) -> None:
             st.pair()
         except Exception as e:  # noqa: BLE001
             logger.warning("%s: %s (will still try to upload)", st.name, e)
+        st.check_stream()
         st.start()
+    started = time.time()
     try:
         n = 0
         while True:
-            time.sleep(60)
+            # Every 10 s for the first 5 minutes, so Add a camera shows a live
+            # level while you set it up; then every minute.
+            time.sleep(10 if time.time() - started < 300 else 60)
             for st in stations:
                 st.heartbeat()
             n += 1

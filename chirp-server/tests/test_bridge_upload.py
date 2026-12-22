@@ -34,7 +34,7 @@ def test_bridge_camera_pairs_and_uploads(client, monkeypatch):
         if files:
             r = client.post(path, files={"file": files["file"]}, data=data, headers=headers)
         else:
-            r = client.post(path, json=json)
+            r = client.post(path, json=json, headers=headers)
         calls[path] = r
         return r
 
@@ -49,6 +49,14 @@ def test_bridge_camera_pairs_and_uploads(client, monkeypatch):
         assert r.status_code < 300, r.text
         dev = db.query(Device).filter(Device.api_key_id == "kb1").first()
         assert dev and dev.name == "Backyard camera" and dev.platform.startswith("Chirp Bridge")
+        assert dev.birdnet_backend == "bridge" and st.device_id == dev.id
+        st.level_dbfs = -42.5
+        st.probe_info = {"codec": "pcm_mulaw", "source_rate": 8000, "advice": ["8 kHz voice audio"]}
+        st.heartbeat()
+        db.expire_all()
+        dev = db.query(Device).filter(Device.api_key_id == "kb1").first()
+        ss = dev.source_status
+        assert ss["level_dbfs"] == -42.5 and ss["codec"] == "pcm_mulaw" and "url" not in ss    # stream address stays home
         rec = db.query(Recording).filter(Recording.device_id == dev.id).order_by(Recording.trigger_timestamp.desc()).first()
         assert rec and rec.channels == 1 and abs(rec.duration_seconds - 6.0) < 0.05
         import soundfile as sf

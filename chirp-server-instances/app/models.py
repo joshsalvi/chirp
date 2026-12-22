@@ -1162,6 +1162,7 @@ class Device(Base):
     connect_via    = Column(String, nullable=True)      # "auto" | "lan" | "tailscale" — how the server reaches the device (services/device_net.py)
     device_version = Column(String, nullable=True)    # chirp-device software version
     bat_status     = Column(JSON, nullable=True)       # last-reported BatDetector.get_status() — level_db, active_hours, pulses_seen, events_fired, last_heartbeat_age_s
+    source_status  = Column(JSON, nullable=True)       # Chirp Network Bridge camera: state, level_dbfs, noise_floor_db, codec, advice (from its check-in)
 
     # SSH username for the Devices page's "push credentials" / SSH terminal
     # features — remembered per device so it doesn't need re-entering every

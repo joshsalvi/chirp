@@ -12,6 +12,7 @@ import { BirdBuddyIcon } from './BirdBatIcons'
 import MicFrequencyResponse from './MicFrequencyResponse'
 import BleDeviceSetup from './BleDeviceSetup'
 import AddStation from './AddStation'
+import LevelMeter from './LevelMeter'
 // Lazy-loaded: SSHTerminal pulls in xterm (a full terminal emulator),
 // which is only needed when someone explicitly opens the SSH panel for a
 // device — bundling it into the main chunk meant every page load paid for
@@ -909,7 +910,52 @@ function ThirdPartyDeviceRow({ d, onUpdated }) {
   )
 }
 
-function ThirdPartyDeviceGroup({ label, icon: Icon, devices, defaultOpen = false, onUpdated }) {
+// A Chirp Network Bridge camera: its state, sound level and the bridge's
+// advice, from the bridge's check-ins (every 10 s while it's new, then
+// every minute). The stream address never reaches the server.
+
+const CAMERA_STATE = { connected: 'Listening', probing: 'Connecting', reconnecting: 'Reconnecting', faulted: 'Not connected', registered: 'Starting' }
+
+function CameraDeviceRow({ d, onUpdated, onDeleted }) {
+  const [confirm, setConfirm] = useState(false)
+  const st = d.source_status || {}
+  const remove = async () => {
+    try { await api.devices.unpair(d.id); onDeleted?.(d.id) } catch (e) { alert(e.message || 'Remove failed') }
+  }
+  return (
+    <div className="px-4 py-3 text-sm space-y-1.5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: d.status === 'online' && st.state === 'connected' ? '#4ade80' : d.status === 'online' ? '#fbbf24' : '#f87171' }}/>
+          <span className="text-gray-200 truncate">{d.name}</span>
+          <span className="text-xs text-gray-500 flex-shrink-0">{d.status === 'online' ? (CAMERA_STATE[st.state] || 'Online') : 'Bridge offline'}</span>
+        </div>
+        <div className="flex items-center gap-3 text-xs text-gray-500 flex-shrink-0">
+          {d.status === 'online' && st.state === 'connected' && <LevelMeter db={st.level_dbfs}/>}
+          {confirm ? (
+            <span className="flex items-center gap-2">
+              <button className="text-red-400" onClick={remove}>Remove</button>
+              <button onClick={() => setConfirm(false)}>Keep</button>
+            </span>
+          ) : (
+            <button onClick={() => setConfirm(true)} aria-label={`Remove ${d.name}`} className="text-gray-600 hover:text-red-400"><Trash2 size={13}/></button>
+          )}
+        </div>
+      </div>
+      <p className="text-xs text-gray-500">
+        {[st.codec && `${st.codec}${st.source_rate ? ` · ${Math.round(st.source_rate / 100) / 10} kHz` : ''}`,
+          d.last_recording_at ? `last clip ${timeAgo(d.last_recording_at)}` : 'no clips yet',
+          st.with_speech ? `${st.with_speech} with voices silenced` : null,
+          st.bridge_version && `bridge ${st.bridge_version}`].filter(Boolean).join(' · ')}
+      </p>
+      {st.error && st.state !== 'connected' && <p className="text-xs text-red-400">{st.error}</p>}
+      {(st.advice || []).map(a => <p key={a} className="text-xs text-amber-300/90">{a}</p>)}
+      {confirm && <p className="text-xs text-gray-500">Removes the station and its key; its recordings stay. Stop the bridge container too.</p>}
+    </div>
+  )
+}
+
+function ThirdPartyDeviceGroup({ label, icon: Icon, devices, defaultOpen = false, onUpdated, onDeleted, Row = ThirdPartyDeviceRow }) {
   const [open, setOpen] = useState(defaultOpen)
   if (!devices.length) return null
   return (
@@ -924,7 +970,7 @@ function ThirdPartyDeviceGroup({ label, icon: Icon, devices, defaultOpen = false
       </button>
       {open && (
         <div className="divide-y divide-surface-700">
-          {devices.map(d => <ThirdPartyDeviceRow key={d.id} d={d} onUpdated={onUpdated}/>)}
+          {devices.map(d => <Row key={d.id} d={d} onUpdated={onUpdated} onDeleted={onDeleted}/>)}
         </div>
       )}
     </div>
@@ -1462,6 +1508,8 @@ function DevicesInner() {
         devices={devices.filter(d => d.birdnet_backend === 'bridge')}
         defaultOpen={true}
         onUpdated={handleUpdated}
+        onDeleted={handleDeleted}
+        Row={CameraDeviceRow}
       />
       <ThirdPartyDeviceGroup
         label="Bird Buddy"

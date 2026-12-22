@@ -71,7 +71,7 @@ VERSION="$(cat ../VERSION)"
 # App Store versions are three numbers and every release needs its own.
 # Since the first App Store approval the iPhone app is 1.x:
 #   0.X.Y.letter → (X-4).Y.n, where a=1 … z=26, aa=27 …
-#   (0.5.18.a → 1.18.1, 0.5.18.c → 1.18.3, 0.6.1.a → 2.0.1).
+#   (0.5.18.a → 1.18.1, 0.5.18.c → 1.18.3, 0.6.2.a → 2.0.1).
 # IOS_LEGACY_VERSION=1 keeps the pre-approval 0.X.(Y*100 + n) scheme
 # (0.5.16.b → 0.5.1602), only for rebuilding the version that was in review.
 MARKETING_VERSION="$(echo "$VERSION" | awk -F. -v legacy="${IOS_LEGACY_VERSION:-0}" '{

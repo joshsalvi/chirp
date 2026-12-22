@@ -1,3 +1,10 @@
+## 0.6.2.a — 2026-12-22 — FEATURE — Camera status and live level
+
+- Devices → Cameras shows each camera's state (listening, connecting, not connected), a live sound level, its audio format, the last clip and how many clips had voices silenced, plus the bridge's advice and errors in plain words.
+- Add a camera shows the sound level as soon as the bridge connects (clap near the camera to test it).
+- Cameras can be removed from Devices; their recordings stay.
+- chirp-bridge 0.3.0 checks the stream at start and reports its status every 10 s for the first 5 minutes, then every minute. The stream address is never sent.
+
 ## 0.6.1.a — 2026-12-22 — FEATURE — Add a camera; speech privacy
 
 - Devices → Add a station → Camera or network mic: name the camera, make its key, and copy the bridge command (or the Unraid settings). Stream addresses for common brands are listed; the camera's address stays in your browser.

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { X, Copy, Check, Radio, Terminal, Loader2, CheckCircle2, ExternalLink, Camera } from 'lucide-react'
 import { api } from '../lib/api'
 import { hapticEvent } from '../lib/haptics'
+import LevelMeter from './LevelMeter'
 
 // Add a station: one name, one command to paste on the Pi. The dialog then
 // follows along: script downloaded → installing → station checked in.
@@ -39,6 +40,20 @@ function CameraSetup({ onAdded }) {
       hapticEvent('success')
     } catch (e) { setError(e.message) } finally { setBusy(false) }
   }
+  // Once connected, follow the camera's level from the bridge's check-ins.
+  useEffect(() => {
+    if (!device) return
+    let stop = false
+    const tick = async () => {
+      const d = (await api.devices.list().catch(() => [])).find(x => x.id === device.id)
+      if (stop) return
+      if (d) setDevice(d)
+      setTimeout(tick, 10000)
+    }
+    const t = setTimeout(tick, 10000)
+    return () => { stop = true; clearTimeout(t) }
+  }, [device?.id])   // eslint-disable-line react-hooks/exhaustive-deps
+
   useEffect(() => {
     if (!made || device) return
     let stop = false
@@ -103,7 +118,15 @@ function CameraSetup({ onAdded }) {
               </button>
             </div>
             <p className="text-xs text-gray-500">To check a camera first: <code className="text-chirp-300 break-all">docker run --rm joshsalvi/chirp-bridge --probe {shq(url)}</code></p>
-            {device ? <p className="flex items-center gap-2 text-chirp-300"><CheckCircle2 size={15}/> {device.name} is connected.</p>
+            {device ? (
+              <div className="space-y-1">
+                <p className="flex items-center gap-2 text-chirp-300"><CheckCircle2 size={15}/> {device.name} is connected.</p>
+                {device.source_status?.state === 'connected'
+                  ? <p className="flex items-center gap-2 text-xs">Sound level <LevelMeter db={device.source_status.level_dbfs}/> <span className="text-gray-500">(clap near the camera; it updates every 10 s)</span></p>
+                  : device.source_status?.error && <p className="text-xs text-red-400">{device.source_status.error}</p>}
+                {(device.source_status?.advice || []).map(a => <p key={a} className="text-xs text-amber-300/90">{a}</p>)}
+              </div>
+            )
               : <p className="flex items-center gap-2"><Loader2 size={14} className="animate-spin"/> Waiting for the bridge to connect…</p>}
           </div>
         )}

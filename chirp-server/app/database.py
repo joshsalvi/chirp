@@ -659,6 +659,7 @@ def _migrate_columns():
             ("birdnet_backend",        "VARCHAR"),
             ("device_version",         "VARCHAR"),
             ("bat_status",             "JSON"),
+            ("source_status",          "JSON"),
             ("last_seen",              "DATETIME"),
             ("status",                 "VARCHAR"),
             ("managed_config",         "JSON"),
