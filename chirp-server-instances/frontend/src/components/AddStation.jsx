@@ -118,6 +118,7 @@ function CameraSetup({ onAdded }) {
               </button>
             </div>
             <p className="text-xs text-gray-500">To check a camera first: <code className="text-chirp-300 break-all">docker run --rm joshsalvi/chirp-bridge --probe {shq(url)}</code></p>
+            <p className="text-xs text-gray-500">Don't know the address? <code className="text-chirp-300 break-all">docker run --rm joshsalvi/chirp-bridge --find CAMERA-IP USER PASSWORD</code> tries the usual ones and prints the one with audio.</p>
             {device ? (
               <div className="space-y-1">
                 <p className="flex items-center gap-2 text-chirp-300"><CheckCircle2 size={15}/> {device.name} is connected.</p>

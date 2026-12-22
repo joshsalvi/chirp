@@ -1,3 +1,10 @@
+## 0.6.3.a — 2026-12-22 — FEATURE — Find cameras, listening hours
+
+- chirp-bridge 0.4.0: `--find CAMERA-IP USER PASSWORD` tries the usual stream addresses for Reolink, Tapo, Hikvision, Dahua/Amcrest/Lorex, Axis and Wyze/Thingino and prints the one with audio.
+- `--discover` lists cameras on the network that answer ONVIF, with maker and model.
+- Cameras can listen only part of the day (`hours: 05:00-21:30` in bridge.yaml, overnight spans work); the stream closes outside those hours and Devices shows "Outside listening hours".
+- Add a camera and the setup guide explain both.
+
 ## 0.6.2.a — 2026-12-22 — FEATURE — Camera status and live level
 
 - Devices → Cameras shows each camera's state (listening, connecting, not connected), a live sound level, its audio format, the last clip and how many clips had voices silenced, plus the bridge's advice and errors in plain words.

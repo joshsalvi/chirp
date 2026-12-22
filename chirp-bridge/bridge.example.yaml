@@ -6,8 +6,10 @@ cameras:
   - name: Backyard camera
     url: rtsp://user:password@192.168.1.50:554/stream1
     api_key: paste-the-station-key-here
+    # hours: 05:00-21:30     # optional: listen only these hours (bridge's local time; overnight spans work)
 # Optional: energy gate tuning (defaults shown).
 # gate:
 #   trigger_db: 8.0      # how far above the background a sound must rise
 #   pre_roll: 3.0        # seconds kept before the sound starts
 #   max_event: 15.0
+# speech_filter: true     # clips with people talking keep the bird, lose the audio

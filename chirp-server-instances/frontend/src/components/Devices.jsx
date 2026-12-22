@@ -914,7 +914,7 @@ function ThirdPartyDeviceRow({ d, onUpdated }) {
 // advice, from the bridge's check-ins (every 10 s while it's new, then
 // every minute). The stream address never reaches the server.
 
-const CAMERA_STATE = { connected: 'Listening', probing: 'Connecting', reconnecting: 'Reconnecting', faulted: 'Not connected', registered: 'Starting' }
+const CAMERA_STATE = { sleeping: 'Outside listening hours', connected: 'Listening', probing: 'Connecting', reconnecting: 'Reconnecting', faulted: 'Not connected', registered: 'Starting' }
 
 function CameraDeviceRow({ d, onUpdated, onDeleted }) {
   const [confirm, setConfirm] = useState(false)

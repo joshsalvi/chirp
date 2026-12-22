@@ -5,6 +5,11 @@ It runs on your home network, listens to each camera's audio, and sends only
 the moments with sound in them to your Chirp server over HTTPS. No port
 forwarding, no GPU; the server identifies the birds.
 
+## Find a camera's address
+
+    docker run --rm --network host joshsalvi/chirp-bridge --discover          # ONVIF cameras on your network
+    docker run --rm joshsalvi/chirp-bridge --find 192.168.1.50 USER PASSWORD  # tries the usual paths, prints the one with audio
+
 ## Check a camera
 
     docker run --rm chirp-bridge --probe "rtsp://user:pass@192.168.1.50:554/stream1"

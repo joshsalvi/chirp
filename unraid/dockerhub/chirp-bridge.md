@@ -17,6 +17,11 @@ Make the station key in Chirp: Settings → Devices → Add a station.
 
 Mount a `bridge.yaml` at `/config/bridge.yaml` (example in the [source repo](https://github.com/joshsalvi/chirp/tree/main/chirp-bridge)).
 
+## Find a camera's address
+
+    docker run --rm --network host joshsalvi/chirp-bridge --discover          # ONVIF cameras on your network
+    docker run --rm joshsalvi/chirp-bridge --find 192.168.1.50 USER PASSWORD  # tries the usual paths, prints the one with audio
+
 ## Check a camera first
 
     docker run --rm joshsalvi/chirp-bridge --probe "rtsp://user:pass@192.168.1.50:554/stream1"

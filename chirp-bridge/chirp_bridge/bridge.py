@@ -37,7 +37,7 @@ import numpy as np
 from .network_source import BLOCK_SECONDS, NetworkAudioSource, redact
 from .voice import MIN_SPEECH_S, VoiceCheck
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 logger = logging.getLogger("chirp_bridge")
 RATE = 48000
 
@@ -84,6 +84,26 @@ class EnergyGate:
         return loud
 
 
+def parse_hours(spec) -> Optional[tuple]:
+    """"05:00-21:30" -> (300, 1290) minutes; overnight spans like
+    "20:00-06:00" work too. None means always."""
+    if not spec:
+        return None
+    try:
+        a, b = [x.strip() for x in str(spec).split("-")]
+        to_min = lambda t: int(t.split(":")[0]) * 60 + int(t.split(":")[1] if ":" in t else 0)
+        return (to_min(a) % 1440, to_min(b) % 1440)
+    except (ValueError, IndexError):
+        raise SystemExit(f"hours must look like 05:00-21:30, got {spec!r}")
+
+
+def in_hours(hours: Optional[tuple], minute_of_day: int) -> bool:
+    if hours is None:
+        return True
+    a, b = hours
+    return a <= minute_of_day < b if a < b else (minute_of_day >= a or minute_of_day < b)
+
+
 def wav_bytes(samples: np.ndarray, rate: int) -> bytes:
     pcm = (np.clip(samples, -1, 1) * 32767).astype("<i2")
     buf = io.BytesIO()
@@ -104,6 +124,7 @@ class CameraStation:
         self.url = cfg["url"]
         self.api_key = cfg["api_key"]
         self.server_url = server_url.rstrip("/")
+        self.hours = parse_hours(cfg.get("hours"))
         self.verify_tls = verify_tls
         self.s = gate
         self.gate = EnergyGate(RATE, gate)
@@ -220,10 +241,23 @@ class CameraStation:
         logger.info("%s: %s%s", self.name, state, f" ({error})" if error else "")
 
     def start(self) -> None:
+        self.running = True
         self.source.start()
 
     def stop(self) -> None:
+        self.running = False
         self.source.stop()
+
+    def apply_schedule(self, now: Optional[time.struct_time] = None) -> None:
+        """Listen only inside the camera's hours (bridge's local time). The
+        stream is closed outside them, freeing the camera's stream slot."""
+        t = now or time.localtime()
+        want = in_hours(self.hours, t.tm_hour * 60 + t.tm_min)
+        if want and not getattr(self, "running", False):
+            self.start()
+        elif not want and getattr(self, "running", False):
+            self.stop()
+            self.source._set("sleeping")
 
     def status(self, public: bool = False) -> dict:
         """public=True leaves out the stream address (it stays at home)."""
@@ -263,8 +297,19 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="Chirp Network Bridge")
     ap.add_argument("--config", default=os.environ.get("CHIRP_BRIDGE_CONFIG", "/config/bridge.yaml"))
     ap.add_argument("--probe", metavar="URL", help="check one stream and exit")
+    ap.add_argument("--discover", action="store_true", help="list ONVIF cameras on this network and exit")
+    ap.add_argument("--find", nargs=3, metavar=("IP", "USER", "PASSWORD"), help="try the usual stream addresses on one camera")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    if a.discover:
+        from .discover import discover
+        cams = discover()
+        print(json.dumps(cams, indent=2) if cams else "No ONVIF cameras answered. Run the bridge with --network host, and check ONVIF is on in the camera's app.")
+        return
+    if a.find:
+        from .discover import try_brands
+        print(json.dumps(try_brands(*a.find), indent=2))
+        return
     if a.probe:
         from .network_source import probe
         try:
@@ -283,7 +328,7 @@ def main(argv=None) -> None:
         except Exception as e:  # noqa: BLE001
             logger.warning("%s: %s (will still try to upload)", st.name, e)
         st.check_stream()
-        st.start()
+        st.apply_schedule()
     started = time.time()
     try:
         n = 0
@@ -292,6 +337,7 @@ def main(argv=None) -> None:
             # level while you set it up; then every minute.
             time.sleep(10 if time.time() - started < 300 else 60)
             for st in stations:
+                st.apply_schedule()
                 st.heartbeat()
             n += 1
             if n % 5 == 0:
