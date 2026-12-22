@@ -1,0 +1,243 @@
+"""
+Chirp Network Bridge (Virtual Stations, milestone 1).
+
+Runs on the home network (Docker, or any machine with FFmpeg), reads the
+audio of each configured camera or stream, and sends only the moments with
+sound in them to a Chirp server, outbound over HTTPS. Each camera is its own
+station: it pairs with its own station key, so its recordings land in the
+timeline, life list and alerts like any Chirp station's. The server runs
+BirdNET on every clip (the bridge needs no AI and no GPU).
+
+Per camera:
+  NetworkAudioSource (network_source.py) -> 0.25 s blocks at 48 kHz
+  -> ring buffer (pre_roll + 60 s)
+  -> energy gate: 1.2-10 kHz band energy against an adaptive noise floor
+  -> event: pre-roll + sound + 2 s tail (max 15 s) -> WAV -> upload
+
+Quiet, steady rain or wind hum, and night silence never leave the house.
+Written for Chirp from scratch; no code from other projects.
+"""
+from __future__ import annotations
+
+import io
+import json
+import logging
+import os
+import socket
+import threading
+import time
+import wave
+from collections import deque
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from typing import List, Optional
+
+import numpy as np
+
+from .network_source import BLOCK_SECONDS, NetworkAudioSource, redact
+
+__version__ = "0.1.0"
+logger = logging.getLogger("chirp_bridge")
+RATE = 48000
+
+
+@dataclass
+class GateSettings:
+    band_lo: float = 1200.0
+    band_hi: float = 10000.0
+    trigger_db: float = 8.0          # above the noise floor
+    pre_roll: float = 3.0
+    tail: float = 2.0                # quiet time that ends an event
+    max_event: float = 15.0
+    min_event: float = 3.0           # clips shorter than this are padded with post-roll
+    floor_adapt: float = 0.02        # EMA step for the noise floor on quiet blocks
+
+
+class EnergyGate:
+    """Band energy per block against an adaptive floor. Decides when an
+    event starts and ends; knows nothing about networks or files."""
+
+    def __init__(self, rate: int, s: GateSettings):
+        self.s = s
+        n = int(rate * BLOCK_SECONDS)
+        freqs = np.fft.rfftfreq(n, 1 / rate)
+        self._band = (freqs >= s.band_lo) & (freqs <= s.band_hi)
+        self._win = np.hanning(n).astype(np.float32)
+        self._n = n
+        self.floor_db: Optional[float] = None
+
+    def level_db(self, block: np.ndarray) -> float:
+        if len(block) != self._n:
+            block = np.resize(block, self._n)
+        spec = np.abs(np.fft.rfft(block * self._win)) ** 2
+        e = float(spec[self._band].mean()) + 1e-20
+        return 10 * np.log10(e)
+
+    def is_loud(self, db: float) -> bool:
+        if self.floor_db is None:
+            self.floor_db = db
+            return False
+        loud = db > self.floor_db + self.s.trigger_db
+        if not loud:                        # learn the floor from quiet blocks only
+            self.floor_db += self.s.floor_adapt * (db - self.floor_db)
+        return loud
+
+
+def wav_bytes(samples: np.ndarray, rate: int) -> bytes:
+    pcm = (np.clip(samples, -1, 1) * 32767).astype("<i2")
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(pcm.tobytes())
+    return buf.getvalue()
+
+
+class CameraStation:
+    """One camera: reader, gate, event cutter, uploader."""
+
+    def __init__(self, cfg: dict, server_url: str, gate: GateSettings, uploader=None, verify_tls: bool = True):
+        self.name = cfg["name"]
+        self.url = cfg["url"]
+        self.api_key = cfg["api_key"]
+        self.server_url = server_url.rstrip("/")
+        self.verify_tls = verify_tls
+        self.s = gate
+        self.gate = EnergyGate(RATE, gate)
+        keep = int((gate.pre_roll + 60) / BLOCK_SECONDS)
+        self.ring: deque = deque(maxlen=keep)
+        self.event: Optional[List[np.ndarray]] = None
+        self.event_start: Optional[float] = None
+        self.quiet_blocks = 0
+        self.events = self.uploaded = self.failed = 0
+        self.upload = uploader or self._upload
+        self.source = NetworkAudioSource(self.name, self.url, RATE, self.on_frames, self._on_state)
+
+    # ── audio path ──────────────────────────────────────────────────────
+    def on_frames(self, block: np.ndarray) -> None:
+        now = time.time()
+        loud = self.gate.is_loud(self.gate.level_db(block))
+        if self.event is None:
+            self.ring.append(block)
+            if loud:
+                n_pre = int(self.s.pre_roll / BLOCK_SECONDS)
+                self.event = list(self.ring)[-(n_pre + 1):]
+                self.event_start = now - len(self.event) * BLOCK_SECONDS
+                self.quiet_blocks = 0
+            return
+        self.event.append(block)
+        self.quiet_blocks = 0 if loud else self.quiet_blocks + 1
+        length = len(self.event) * BLOCK_SECONDS
+        tail_done = self.quiet_blocks * BLOCK_SECONDS >= self.s.tail and length >= self.s.min_event
+        if tail_done or length >= self.s.max_event:
+            self._finish()
+
+    def _finish(self) -> None:
+        samples, started = np.concatenate(self.event), self.event_start
+        self.event, self.event_start = None, None
+        self.ring.clear()
+        self.events += 1
+        threading.Thread(target=self._send, args=(samples, started), daemon=True).start()
+
+    def _send(self, samples: np.ndarray, started: float) -> None:
+        ts = datetime.fromtimestamp(started, tz=timezone.utc)
+        meta = {
+            "trigger_timestamp_utc": ts.isoformat(),
+            "duration_seconds": round(len(samples) / RATE, 3),
+            "sample_rate": RATE, "channels": 1, "device_count": 1,
+            "pre_roll_seconds": self.s.pre_roll,
+            "detections": [],                       # the server runs BirdNET
+            "source_type": "virtual_network_station",
+            "source_name": self.name,
+            "bridge_version": __version__,
+        }
+        name = f"{self.name.replace(' ', '_')}_{ts.strftime('%Y%m%d_%H%M%S')}.wav"
+        try:
+            self.upload(name, wav_bytes(samples, RATE), meta)
+            self.uploaded += 1
+        except Exception as e:  # noqa: BLE001
+            self.failed += 1
+            logger.warning("%s: upload failed: %s", self.name, e)
+
+    # ── server ──────────────────────────────────────────────────────────
+    def _upload(self, filename: str, wav: bytes, meta: dict) -> None:
+        import requests
+        r = requests.post(f"{self.server_url}/api/v1/recordings/upload",
+                          headers={"X-API-Key": self.api_key},
+                          files={"file": (filename, wav, "audio/wav")},
+                          data={"metadata": json.dumps(meta)}, timeout=60, verify=self.verify_tls)
+        if r.status_code >= 300:
+            raise RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
+
+    def pair(self) -> None:
+        import requests
+        r = requests.post(f"{self.server_url}/api/v1/devices/pair", timeout=20, verify=self.verify_tls, json={
+            "api_key": self.api_key, "name": self.name, "hostname": socket.gethostname(),
+            "platform": "Chirp Bridge (network camera)", "mic_count": 1, "mic_names": [self.name],
+            "device_version": f"bridge {__version__}"})
+        if r.status_code >= 300:
+            raise RuntimeError(f"pairing failed: HTTP {r.status_code}: {r.text[:200]}")
+
+    def _on_state(self, state: str, error: Optional[str]) -> None:
+        logger.info("%s: %s%s", self.name, state, f" ({error})" if error else "")
+
+    def start(self) -> None:
+        self.source.start()
+
+    def stop(self) -> None:
+        self.source.stop()
+
+    def status(self) -> dict:
+        return {"name": self.name, "url": redact(self.url), "state": self.source.state,
+                "error": self.source.error, "noise_floor_db": None if self.gate.floor_db is None else round(self.gate.floor_db, 1),
+                "events": self.events, "uploaded": self.uploaded, "failed": self.failed}
+
+
+def load_config(path: str) -> dict:
+    import yaml
+    with open(path) as f:
+        cfg = yaml.safe_load(f) or {}
+    if not cfg.get("server_url") or not cfg.get("cameras"):
+        raise SystemExit("config needs server_url and at least one camera")
+    for c in cfg["cameras"]:
+        for k in ("name", "url", "api_key"):
+            if not c.get(k):
+                raise SystemExit(f"camera {c.get('name') or '?'} is missing {k}")
+    return cfg
+
+
+def main(argv=None) -> None:
+    import argparse
+    ap = argparse.ArgumentParser(description="Chirp Network Bridge")
+    ap.add_argument("--config", default=os.environ.get("CHIRP_BRIDGE_CONFIG", "/config/bridge.yaml"))
+    ap.add_argument("--probe", metavar="URL", help="check one stream and exit")
+    a = ap.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    if a.probe:
+        from .network_source import probe
+        try:
+            print(json.dumps(probe(a.probe).to_dict(), indent=2))
+        except ValueError as e:
+            raise SystemExit(str(e))
+        return
+    cfg = load_config(a.config)
+    gate = GateSettings(**(cfg.get("gate") or {}))
+    stations = [CameraStation(c, cfg["server_url"], gate, verify_tls=cfg.get("verify_tls", True)) for c in cfg["cameras"]]
+    for st in stations:
+        try:
+            st.pair()
+        except Exception as e:  # noqa: BLE001
+            logger.warning("%s: %s (will still try to upload)", st.name, e)
+        st.start()
+    try:
+        while True:
+            time.sleep(300)
+            logger.info("status %s", json.dumps([s.status() for s in stations]))
+    except KeyboardInterrupt:
+        for st in stations:
+            st.stop()
+
+
+if __name__ == "__main__":
+    main()

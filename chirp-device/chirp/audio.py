@@ -29,6 +29,21 @@ _CANDIDATE_RATES = [48000, 44100, 32000, 22050, 16000]
 
 # ── AGC Disable ──────────────────────────────────────────────────────────────
 
+def tail_samples(chunks, n_samples: int):
+    """The last n_samples of a list of audio chunks (oldest first), as one
+    new array, joining only the chunks needed."""
+    need, picked = n_samples, []
+    for c in reversed(chunks):
+        picked.append(c)
+        need -= len(c)
+        if n_samples > 0 and need <= 0:
+            break
+    audio = np.concatenate(picked[::-1]) if picked else np.zeros(0, dtype=np.float32)
+    if n_samples > 0 and len(audio) > n_samples:
+        audio = audio[-n_samples:]
+    return np.array(audio, dtype=np.float32, copy=True)
+
+
 def _alsa_card_for_device_name(device_name: str) -> Optional[int]:
     """
     Best-effort lookup of the ALSA card number for a device, by matching the
@@ -1098,7 +1113,7 @@ class AudioCapture:
             for i, s in enumerate(self._streams):
                 dev_key = s.device.index if isinstance(s.device.index, int) else 0
                 alsa_card = self._alsa_card_cache.get(s.device.name)
-                raw = list(self._raw_buffers.get(dev_key, []))
+                raw = list(self._raw_buffers.get(dev_key, []))   # chunk refs only; the copy happens after the lock
                 if not raw:
                     out.append({
                         "name": s.device.name, "role": "bird",
@@ -1106,15 +1121,17 @@ class AudioCapture:
                         "audio": None, "error": "no buffered audio yet",
                     })
                     continue
-                audio = np.concatenate(raw)
-                n_samples = int(seconds * s.pipeline_rate)
-                if n_samples > 0 and len(audio) > n_samples:
-                    audio = audio[-n_samples:]
                 out.append({
                     "name": s.device.name, "role": "bird",
                     "sd_index": s.device.index, "alsa_card": alsa_card, "sr": s.pipeline_rate,
-                    "audio": audio.copy(), "error": None,  # .copy() — leave with our own array, not a view into a buffer that keeps mutating after the lock releases
+                    "audio": raw, "error": None,
                 })
+        # Join only the last `seconds` of chunks, outside the capture lock:
+        # joining the whole buffer under the lock made each Listen request
+        # hold up the capture callback.
+        for e in out:
+            if e["audio"] is not None:
+                e["audio"] = tail_samples(e["audio"], int(seconds * e["sr"]))
         return out
 
     def get_live_level_snapshot(self, window_seconds: float = 0.3, n_bins: int = 32) -> List[dict]:

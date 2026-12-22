@@ -736,7 +736,7 @@ export default function LiveDetect() {
   // purposes (detection vs. what you see/hear) and /listen is already a
   // lightweight read from a rolling in-memory buffer, not something
   // expensive to call twice in parallel.
-  const startDeviceVisualizer = useCallback((deviceId, micName) => {
+  const startDeviceVisualizer = useCallback((deviceId, micName, onClip) => {
     sessionStartRef.current = new Date()
     sessionBuffersRef.current = []
     const AudioCtx = window.AudioContext || window.webkitAudioContext
@@ -768,6 +768,7 @@ export default function LiveDetect() {
       let audioBuffer = null
       try {
         const blob = await api.diagnostics.listen(deviceId, micName)
+        onClip?.(blob)   // the same clip is what gets analyzed: one station fetch, not two
         audioBuffer = await audioCtx.decodeAudioData(await blob.arrayBuffer())
       } catch {
         audioBuffer = null // one bad clip shouldn't stop the stream; try again shortly
@@ -788,7 +789,7 @@ export default function LiveDetect() {
           bufferSourceRef.current = source
         }
       }
-      setTimeout(step, audioBuffer ? Math.max(0, askedAt + FETCH_EVERY_MS - performance.now()) : 1000)
+      setTimeout(step, audioBuffer ? Math.max(0, askedAt + FETCH_EVERY_MS - performance.now()) : 500)
     }
     step()
   }, [connectProcessingChain])
@@ -802,25 +803,30 @@ export default function LiveDetect() {
       setError(`${selectedDevice.name} has no recognized bird mic to listen through.`)
       return false
     }
-    startDeviceVisualizer(selectedDevice.id, birdMicName)
-    const loop = async () => {
+    // One fetch per clip: the visualizer plays it and passes it here for
+    // BirdNET. A clip that arrives while the previous one is still being
+    // analyzed waits as the next in line (only the newest is kept), so
+    // analysis never queues up behind the station.
+    let busy = false, pending = null
+    setStatusTextHeld(`Connecting to ${selectedDevice.name}\u2026`, false)
+    const analyze = async (blob) => {
       if (stoppedRef.current) return
-      const startedAt = performance.now()
-      setStatusTextHeld(`Listening through ${selectedDevice.name}\u2026`, false)
+      if (busy) { pending = blob; return }
+      busy = true
       try {
-        const resp = await api.liveDetect.analyze('device', { deviceId: selectedDevice.id, micName: birdMicName, minConfidence: sensitivityRef.current })
-        if (stoppedRef.current) return
-        recordDetections(resp)
-        if (resp.detected) setStatusTextHeld(`Heard ${resp.detections[0].common_name}!`, true, resp.detections[0].photo_url)
-        else setStatusTextHeld(`Listening through ${selectedDevice.name}\u2026`, false)
+        const resp = await api.liveDetect.analyze('device', { deviceId: selectedDevice.id, blob, minConfidence: sensitivityRef.current })
+        if (!stoppedRef.current) {
+          recordDetections(resp)
+          if (resp.detected) setStatusTextHeld(`Heard ${resp.detections[0].common_name}!`, true, resp.detections[0].photo_url)
+          else setStatusTextHeld(`Listening through ${selectedDevice.name}\u2026`, false)
+        }
       } catch (e) {
         if (!stoppedRef.current) setError(e.message || 'Analysis failed')
       }
-      // A check every 1.5 s, like the phone mic: each one hears the last few
-      // seconds, so checking more often counted the same calls again.
-      if (!stoppedRef.current) pollTimerRef.current = setTimeout(loop, Math.max(300, startedAt + 1500 - performance.now()))
+      busy = false
+      if (pending && !stoppedRef.current) { const next = pending; pending = null; analyze(next) }
     }
-    loop()
+    startDeviceVisualizer(selectedDevice.id, birdMicName, analyze)
     return true
   }, [selectedDevice, birdMicName, recordDetections, startDeviceVisualizer])
 

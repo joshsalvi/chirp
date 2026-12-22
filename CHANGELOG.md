@@ -1,3 +1,25 @@
+## 0.5.19.bn — 2026-12-22 — ENHANCEMENT — Faster Live Detect and website
+
+- Live Detect through a station fetches each clip once and analyzes that same clip (it used to fetch twice).
+- The server remembers which address reached a station and gives up on a dead one after 2 s, not 8.
+- Stations on a home network are reached over LAN first, then Tailscale (the Tailscale route to ChirpPi was timing out on every clip).
+- Station connections stay open between clips instead of reconnecting each time.
+- Website images are WebP, about 55% smaller; the About page loads its first screenshot first.
+
+## 1.4.7 (chirp-device) — 2026-12-22 — ENHANCEMENT — Faster Listen, network audio sources
+
+- The status server keeps connections open between requests.
+- Listen clips copy only the last few seconds of audio, outside the capture lock.
+
+## chirp-bridge 0.1.0 — 2026-12-22 — NEW — Chirp Network Bridge (Virtual Stations, milestone 1)
+
+- New chirp-bridge/: a Docker container that turns RTSP cameras and network streams into Chirp stations.
+- Each camera pairs with its own station key; only moments with sound are sent, with 3 s of pre-roll.
+- `--probe URL` checks a camera: audio present, level, and advice for muted or 8 kHz voice audio.
+- Tries RTSP over TCP audio-only, then full stream, then UDP; reconnects with backoff.
+- The server runs BirdNET on each clip; no AI runs on the bridge.
+- LICENSES-INVENTORY.md lists model and library licenses.
+
 ## 0.5.19.bm — 2026-12-19 — ENHANCEMENT — Watched birds: Both and Disabled
 
 - Watched birds have two new settings: Both (a push every time plus the 7 pm summary) and Disabled.

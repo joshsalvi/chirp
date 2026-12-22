@@ -1292,6 +1292,27 @@ def _build_report_text(r: dict) -> str:
     return "\n".join(lines)
 
 
+# Live Detect asks a station for a clip every 2 s: keep one client per
+# address so each ask reuses the open connection (no new TCP or Tailscale
+# handshake), and remember which address answered.
+_LISTEN_CLIENTS: dict = {}
+_LISTEN_GOOD: dict = {}
+
+
+def _listen_client(ip: str):
+    import httpx
+    from ..services.device_net import httpx_kwargs
+    import asyncio
+    key = (ip, id(asyncio.get_running_loop()))     # a client belongs to one event loop
+    c = _LISTEN_CLIENTS.get(key)
+    if c is None or c.is_closed:
+        c = httpx.AsyncClient(timeout=httpx.Timeout(8.0, connect=2.0),
+                              limits=httpx.Limits(max_keepalive_connections=2, keepalive_expiry=30),
+                              **httpx_kwargs(ip))
+        _LISTEN_CLIENTS[key] = c
+    return c
+
+
 async def _fetch_device_listen_clip(device_id: str, name: str, db: Session, status_port: int = None) -> bytes:
     """
     The actual proxy-to-chirp-device logic behind device_listen() below,
@@ -1317,20 +1338,29 @@ async def _fetch_device_listen_clip(device_id: str, name: str, db: Session, stat
     import httpx
     from urllib.parse import quote
     headers = {"X-Chirp-Key": shared_key} if shared_key else {}
+    # The address that answered last time goes first, and a dead address
+    # gives up after 2 s instead of 8 (Live Detect asks every 2 s, so a
+    # stale LAN or Tailscale address used to stall every clip).
+    good = _LISTEN_GOOD.get(device_id)
+    if good in targets:
+        targets = [good] + [t for t in targets if t != good]
     resp, errors = None, []
     for ip in targets:            # preferred address, then the other (auto)
         url = f"http://{ip}:{status_port}/listen?name={quote(name)}"
         try:
-            async with httpx.AsyncClient(timeout=8.0, **httpx_kwargs(ip)) as client:
+            client = _listen_client(ip)
+            resp = await client.get(url, headers=headers)
+            # The bat stream drops out for a few seconds while the bat
+            # detector (re)starts; retry once before reporting it missing.
+            if resp.status_code == 404 and "no stream named" in resp.text:
+                await _asyncio.sleep(3.0)
                 resp = await client.get(url, headers=headers)
-                # The bat stream drops out for a few seconds while the bat
-                # detector (re)starts; retry once before reporting it missing.
-                if resp.status_code == 404 and "no stream named" in resp.text:
-                    await _asyncio.sleep(3.0)
-                    resp = await client.get(url, headers=headers)
+            _LISTEN_GOOD[device_id] = ip
             break
         except Exception as e:
             errors.append(f"{ip}: {e}")
+            if _LISTEN_GOOD.get(device_id) == ip:
+                _LISTEN_GOOD.pop(device_id, None)
     if resp is None:
         raise HTTPException(502, f"Could not reach device's status server on port {status_port} ({'; '.join(errors)})")
 

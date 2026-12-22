@@ -3,8 +3,9 @@ Which address the server uses to reach a device (SSH, logs, Listen, mic
 levels), and how to get there over Tailscale.
 
 Per-device `connect_via`:
-  auto       Tailscale when the server is on the tailnet and the device has
-             reported a Tailscale IP, otherwise the LAN IP. The other address
+  auto       LAN IP first when it's a home-network address, else Tailscale
+             when the server is on the tailnet and the device has a
+             Tailscale IP. The other address
              is the fallback where a caller can retry (SSH terminal).
   lan        LAN IP only.
   tailscale  Tailscale IP only.
@@ -98,6 +99,14 @@ def _clean_lan(dev) -> Optional[str]:
     return raw
 
 
+def _private(host: Optional[str]) -> bool:
+    try:
+        ip = ipaddress.ip_address((host or "").strip("[]"))
+    except ValueError:
+        return False
+    return ip.is_private and not is_tailnet(host)
+
+
 def candidates(dev, via: Optional[str] = None) -> List[str]:
     """Addresses to try, best first. `via` overrides the device setting
     ("local" is accepted as an alias for "lan")."""
@@ -110,8 +119,14 @@ def candidates(dev, via: Optional[str] = None) -> List[str]:
         order = [lan]
     elif pref == "tailscale":
         order = [ts]
-    elif ts and server_on_tailnet():
+    elif ts and server_on_tailnet() and not _private(lan):
         order = [ts, lan]
+    elif ts and server_on_tailnet():
+        # A station with a home-network address is usually next to the
+        # server: try that first (a dead LAN address fails in 2 s), then
+        # Tailscale. Tailscale-first stalled every Live Detect clip for 8 s
+        # whenever the tailnet route was down.
+        order = [lan, ts]
     else:
         order = [lan, ts if server_on_tailnet() else None]
     out: List[str] = []

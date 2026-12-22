@@ -960,14 +960,11 @@ class BatDetector:
                 "sd_index": self._device_index, "alsa_card": alsa_card, "sr": sr,
                 "audio": None, "error": "no buffered audio yet",
             }
-        audio = np.concatenate(chunks)
-        n_samples = int(seconds * sr)
-        if n_samples > 0 and len(audio) > n_samples:
-            audio = audio[-n_samples:]
+        from .audio import tail_samples
         return {
             "name": name, "role": "bat",
             "sd_index": self._device_index, "alsa_card": alsa_card, "sr": sr,
-            "audio": audio.copy(), "error": None,
+            "audio": tail_samples(chunks, int(seconds * sr)), "error": None,
         }
 
     # ── Capture callback ─────────────────────────────────────────────────────────

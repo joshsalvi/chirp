@@ -633,7 +633,8 @@ export const api = {
       if (source === 'phone' && blob) fd.append('file', blob, 'clip.webm')
       if (source === 'device') {
         if (deviceId) fd.append('device_id', deviceId)
-        if (micName) fd.append('mic_name', micName)
+        if (blob) fd.append('file', blob, 'clip.wav')   // station audio already fetched for playback
+        else if (micName) fd.append('mic_name', micName)
       }
       if (latitude != null) fd.append('latitude', latitude)
       if (longitude != null) fd.append('longitude', longitude)

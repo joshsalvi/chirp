@@ -116,6 +116,11 @@ def _samples_to_wav_bytes(samples, sample_rate: int, expansion_factor: int = 1) 
 
 class _StatusHandler(BaseHTTPRequestHandler):
     server_version = "ChirpStatus/1.0"
+    # Keep the connection open between requests (every response sends
+    # Content-Length): Live Detect asks for a clip every 2 s, and a new TCP
+    # (or Tailscale) handshake per clip was a large share of each wait.
+    protocol_version = "HTTP/1.1"
+    timeout = 60
 
     def log_message(self, fmt, *args):
         # Route through our own logger at debug level instead of stderr.

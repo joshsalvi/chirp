@@ -1,0 +1,13 @@
+# Chirp Network Bridge. Copy to bridge.yaml (mounted at /config/bridge.yaml).
+server_url: https://ourchirp.com
+cameras:
+  # One station per camera. Make a station key for each in Chirp:
+  # Settings → Devices → Add a station.
+  - name: Backyard camera
+    url: rtsp://user:password@192.168.1.50:554/stream1
+    api_key: paste-the-station-key-here
+# Optional: energy gate tuning (defaults shown).
+# gate:
+#   trigger_db: 8.0      # how far above the background a sound must rise
+#   pre_roll: 3.0        # seconds kept before the sound starts
+#   max_event: 15.0

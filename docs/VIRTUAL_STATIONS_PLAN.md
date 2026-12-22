@@ -1,0 +1,21 @@
+# Virtual Stations plan
+
+Cameras, NVR restreams and network mics as Chirp stations.
+
+## Decisions (Dec 22, 2026)
+
+- **Topology:** standalone Chirp Network Bridge container on the home network, pushing outbound to ourchirp.com. No port forwarding.
+- **Perch v2:** separate inference worker, off by default; only after its license is confirmed (LICENSES-INVENTORY.md).
+- **Speech in a clip:** keep the bird detection, drop the audio and spectrogram.
+- **Clean room:** nothing from birdnet-go is copied, ported or adapted.
+
+## How it fits
+
+A bridge camera is a normal station: it pairs with its own station key and uploads through the same `/recordings/upload` path as a Pi, with `detections: []`, so the server's BirdNET pass, spectrograms, clips, timeline, life list and alerts all work unchanged. Metadata carries `source_type: virtual_network_station`.
+
+## Milestones
+
+1. **Done (0.1.0):** one RTSP camera to detections in the timeline. FFmpeg reader with TCP → full-stream → UDP fallbacks, probe with no-audio and 8 kHz advice, energy gate (1.2–10 kHz, adaptive floor), 3 s pre-roll, upload.
+2. Speech filter (on-bridge voice-activity model; drop audio, keep detection, needs a server flag), live VU meter and test clip in an Add a camera flow, encrypted credentials, station `source_type` column and camera badge in the apps.
+3. ONVIF and mDNS discovery, brand URL templates (Reolink, Tapo, UniFi Protect, Amcrest, Hikvision), scheduled and duty-cycle modes, Home Assistant add-on, FLAC vs Opus benchmark.
+4. Perch v2 worker and a calibrated BirdNET + Perch consensus.
