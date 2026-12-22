@@ -1,3 +1,9 @@
+## 0.6.0.a — 2026-12-22 — MAJOR — Virtual Stations
+
+- Chirp Network Bridge on Docker Hub (joshsalvi/chirp-bridge) and in Unraid Community Apps (Chirp-Bridge).
+- One camera can be set up with four settings (server, camera name, stream address, station key); several cameras with bridge.yaml.
+- Bridge cameras pair and upload as regular stations, so the server needs no changes to run them.
+
 ## 0.5.19.bn — 2026-12-22 — ENHANCEMENT — Faster Live Detect and website
 
 - Live Detect through a station fetches each clip once and analyzes that same clip (it used to fetch twice).

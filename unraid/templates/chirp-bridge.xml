@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Chirp-Bridge</Name>
+  <Repository>joshsalvi/chirp-bridge:latest</Repository>
+  <Registry>https://hub.docker.com/r/joshsalvi/chirp-bridge</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://forums.unraid.net/topic/201069-support-joshsalvi-chirp-bird-and-bat-call-detection/</Support>
+  <Project>https://github.com/joshsalvi/chirp</Project>
+  <Overview>Turns a camera or network microphone you already own into a Chirp station. Listens to the camera's audio on your network and sends only the moments with sound to your Chirp server; the server identifies the birds. No port forwarding.</Overview>
+  <Description>Make a station key in Chirp (Settings → Devices → Add a station), then fill in the camera's RTSP address. For several cameras, put a bridge.yaml in the Config folder instead (example at github.com/joshsalvi/chirp, chirp-bridge/bridge.example.yaml).</Description>
+  <Category>HomeAutomation:Other</Category>
+  <TemplateURL>https://raw.githubusercontent.com/joshsalvi/unraid-templates/main/templates/chirp-bridge.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/joshsalvi/unraid-templates/main/icon.png</Icon>
+  <Config Name="Chirp server" Target="CHIRP_SERVER_URL" Default="https://ourchirp.com" Mode="" Description="Your Chirp server's address." Type="Variable" Display="always" Required="true" Mask="false">https://ourchirp.com</Config>
+  <Config Name="Camera name" Target="CAMERA_NAME" Default="Backyard camera" Mode="" Description="Shown as the station's name in Chirp." Type="Variable" Display="always" Required="true" Mask="false">Backyard camera</Config>
+  <Config Name="Camera stream" Target="CAMERA_URL" Default="" Mode="" Description="RTSP address with user name and password, e.g. rtsp://user:pass@192.168.1.50:554/stream1" Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Station key" Target="STATION_KEY" Default="" Mode="" Description="From Chirp: Settings → Devices → Add a station." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Config" Target="/config" Default="/mnt/user/appdata/chirp-bridge" Mode="ro" Description="Optional bridge.yaml for several cameras." Type="Path" Display="advanced" Required="false" Mask="false">/mnt/user/appdata/chirp-bridge</Config>
+</Container>

@@ -195,9 +195,18 @@ class CameraStation:
 
 
 def load_config(path: str) -> dict:
+    """bridge.yaml if it exists; otherwise one camera from environment
+    variables (CHIRP_SERVER_URL, CAMERA_NAME, CAMERA_URL, STATION_KEY), the
+    easy path for Unraid and other container UIs."""
     import yaml
-    with open(path) as f:
-        cfg = yaml.safe_load(f) or {}
+    if os.path.exists(path):
+        with open(path) as f:
+            cfg = yaml.safe_load(f) or {}
+    else:
+        e = os.environ
+        cfg = {"server_url": e.get("CHIRP_SERVER_URL", "https://ourchirp.com"),
+               "cameras": [{"name": e.get("CAMERA_NAME", "Camera"), "url": e.get("CAMERA_URL"),
+                            "api_key": e.get("STATION_KEY")}] if e.get("CAMERA_URL") else []}
     if not cfg.get("server_url") or not cfg.get("cameras"):
         raise SystemExit("config needs server_url and at least one camera")
     for c in cfg["cameras"]:

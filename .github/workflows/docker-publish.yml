@@ -4,7 +4,7 @@ name: Publish Docker images
 # tag (v0.5.14.a, …) is pushed, or by hand from the Actions tab.
 # Needs two repository secrets: DOCKERHUB_USERNAME and DOCKERHUB_TOKEN
 # (a Docker Hub access token with Read & Write). Images go to
-# <DOCKERHUB_USERNAME>/chirp, /chirp-headscale and /chirp-caddy.
+# <DOCKERHUB_USERNAME>/chirp, /chirp-headscale, /chirp-caddy and /chirp-bridge.
 on:
   push:
     tags: ["v*"]
@@ -35,6 +35,10 @@ jobs:
             context: chirp-server-instances/caddy
             platforms: linux/amd64,linux/arm64
             short: "Caddy with Cloudflare DNS, giving Chirp Headscale a public HTTPS address."
+          - image: chirp-bridge
+            context: chirp-bridge
+            platforms: linux/amd64,linux/arm64
+            short: "Chirp Network Bridge: turns home cameras and network mics into Chirp stations."
     steps:
       - uses: actions/checkout@v4
       - name: Version

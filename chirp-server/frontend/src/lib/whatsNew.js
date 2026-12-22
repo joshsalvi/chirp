@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.5.19.bn',
+  version: '0.6.0.a',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.5.19.l',
@@ -37,6 +37,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.6.0.a', summary: 'Virtual Stations: the new Chirp Network Bridge turns a home camera or network microphone into a Chirp station.' },
     { version: '0.5.19.bn', summary: 'Live Detect through a station starts faster and no longer stalls between clips. Website images load about half the size.' },
     { version: '0.5.19.bm', summary: 'Watched birds can be set to Both (every time plus the 7 pm summary) or Disabled, which keeps them on your list.' },
     { version: '0.5.19.bl', summary: 'The watched-birds notification opens a summary of that day: each bird heard, when, and its best recording.' },
