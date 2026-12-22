@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.6.0.b',
+  version: '0.6.0.c',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.5.19.bj',
@@ -37,6 +37,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.6.0.c', summary: 'The in-app changelog shows every update through 0.6.' },
     { version: '0.6.0.a', summary: 'Virtual Stations: the new Chirp Network Bridge turns a home camera or network microphone into a Chirp station.' },
     { version: '0.5.19.bn', summary: 'Live Detect through a station starts faster and no longer stalls between clips. Website images load about half the size.' },
     { version: '0.5.19.bm', summary: 'Watched birds can be set to Both (every time plus the 7 pm summary) or Disabled, which keeps them on your list.' },
@@ -107,6 +108,7 @@ export const WHATS_NEW = {
 }
 
 export const ERA_SUMMARIES = {
+  '0.6': 'Virtual Stations: home cameras and network microphones as Chirp stations.',
   '0.5': 'Hosted sites at ourchirp.com, the iPhone app, Live Detect, AI second opinions and a tuned night pipeline.',
   '0.4': 'Bluetooth device setup, bat echolocation and native iPhone push.',
   '0.3': 'AI arrives: Daily Journal, profile summaries and call re-analysis.',
@@ -116,6 +118,7 @@ export const ERA_SUMMARIES = {
 }
 
 export const GROUP_SUMMARIES = {
+  '0.6.0': 'Chirp Network Bridge: a camera or network mic becomes its own station.',
   '0.5.19': 'Chirp Lite, a simple picture-first view, and Chirp for iPhone and iPad on the App Store.',
   '0.5.18': 'Security headers and sign-in limits, Apple TV listen-back, backups fixed, faster pages and Chirp Live on the App Store.',
   '0.5.17': 'BirdWeather stations, app diagnostics, Chirp Live picture packs, smoother ChirpPi Live Detect and an optional Ollama key.',

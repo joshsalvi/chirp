@@ -1,6 +1,6 @@
 {
   "name": "chirp-frontend",
-  "version": "0.6.0.b",
+  "version": "0.6.0.c",
   "private": true,
   "type": "module",
   "scripts": {

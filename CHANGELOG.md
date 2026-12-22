@@ -1,3 +1,8 @@
+## 0.6.0.c — 2026-12-22 — BUGFIX — Changelog in the app
+
+- The in-app changelog shows 0.5.19.bl through 0.6.0 and station software 1.4.7 (the server's copy hadn't been updated since 0.5.19.bk).
+- Version 0.6 has its own summary in the changelog.
+
 ## 0.6.0.b — 2026-12-22 — BUGFIX — Bridge 0.1.1
 
 - Bridge reads non-RTSP sources (files, recorded HLS) at playback speed, so they no longer replay on every reconnect.
@@ -8,6 +13,12 @@
 - Chirp Network Bridge on Docker Hub (joshsalvi/chirp-bridge) and in Unraid Community Apps (Chirp-Bridge).
 - One camera can be set up with four settings (server, camera name, stream address, station key); several cameras with bridge.yaml.
 - Bridge cameras pair and upload as regular stations, so the server needs no changes to run them.
+- chirp-bridge 0.1.0: a Docker container that turns RTSP cameras and network streams into Chirp stations.
+- Each camera pairs with its own station key; only moments with sound are sent, with 3 s of pre-roll.
+- `--probe URL` checks a camera: audio present, level, and advice for muted or 8 kHz voice audio.
+- Tries RTSP over TCP audio-only, then full stream, then UDP; reconnects with backoff.
+- The server runs BirdNET on each clip; no AI runs on the bridge.
+- LICENSES-INVENTORY.md lists model and library licenses; docs/VIRTUAL_STATIONS_PLAN.md has the milestones.
 
 ## 0.5.19.bn — 2026-12-22 — ENHANCEMENT — Faster Live Detect and website
 
@@ -17,19 +28,10 @@
 - Station connections stay open between clips instead of reconnecting each time.
 - Website images are WebP, about 55% smaller; the About page loads its first screenshot first.
 
-## 1.4.7 (chirp-device) — 2026-12-22 — ENHANCEMENT — Faster Listen, network audio sources
+## 1.4.7 (chirp-device) — 2026-12-22 — ENHANCEMENT — Faster Listen
 
 - The status server keeps connections open between requests.
 - Listen clips copy only the last few seconds of audio, outside the capture lock.
-
-## chirp-bridge 0.1.0 — 2026-12-22 — NEW — Chirp Network Bridge (Virtual Stations, milestone 1)
-
-- New chirp-bridge/: a Docker container that turns RTSP cameras and network streams into Chirp stations.
-- Each camera pairs with its own station key; only moments with sound are sent, with 3 s of pre-roll.
-- `--probe URL` checks a camera: audio present, level, and advice for muted or 8 kHz voice audio.
-- Tries RTSP over TCP audio-only, then full stream, then UDP; reconnects with backoff.
-- The server runs BirdNET on each clip; no AI runs on the bridge.
-- LICENSES-INVENTORY.md lists model and library licenses.
 
 ## 0.5.19.bm — 2026-12-19 — ENHANCEMENT — Watched birds: Both and Disabled
 
