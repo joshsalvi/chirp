@@ -170,7 +170,7 @@ def config_problems(cfg: dict) -> list[str]:
 
 
 def server_takes_flac(version: str) -> bool:
-    """Chirp servers accept FLAC uploads from 0.6.5.b."""
+    """Chirp servers accept FLAC uploads from 0.6.5.c."""
     try:
         parts = [int(x) for x in version.split(".")[:3]]
     except (ValueError, AttributeError):

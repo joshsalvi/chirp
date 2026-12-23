@@ -956,23 +956,26 @@ def _run_server_birdnet(rec_id: str, db, replace_device_detections: bool = True,
             "min_conf=%.2f for %s", min_conf, rec_id,
         )
 
-    # Normalise audio to 48kHz mono PCM (birdnetlib requirement)
-    analysis_wav = wav_path
+    # BirdNET 2.4 wants 48 kHz mono PCM. Made only when 2.4 runs: BirdNET v3
+    # (the default) reads the original, so converting first was wasted work.
     tmp_wav = None
-    try:
-        fd, tmp_wav = tempfile.mkstemp(suffix="_48k.wav", prefix="chirp_analysis_")
-        os.close(fd)
-        r = subprocess.run(
-            ["ffmpeg", "-y", "-i", wav_path,
-             "-ac", "1", "-ar", "48000", "-sample_fmt", "s16", tmp_wav],
-            capture_output=True, timeout=60,
-        )
-        if r.returncode == 0 and os.path.exists(tmp_wav) and os.path.getsize(tmp_wav) > 0:
-            analysis_wav = tmp_wav
-        else:
+
+    def _normalised() -> str:
+        nonlocal tmp_wav
+        try:
+            fd, tmp_wav = tempfile.mkstemp(suffix="_48k.wav", prefix="chirp_analysis_")
+            os.close(fd)
+            r = subprocess.run(
+                ["ffmpeg", "-y", "-i", wav_path,
+                 "-ac", "1", "-ar", "48000", "-sample_fmt", "s16", tmp_wav],
+                capture_output=True, timeout=60,
+            )
+            if r.returncode == 0 and os.path.exists(tmp_wav) and os.path.getsize(tmp_wav) > 0:
+                return tmp_wav
             logger.warning("ffmpeg normalisation failed for %s — using original", rec_id)
-    except Exception as e:
-        logger.warning("ffmpeg error for %s: %s — using original", rec_id, e)
+        except Exception as e:
+            logger.warning("ffmpeg error for %s: %s — using original", rec_id, e)
+        return wav_path
 
     try:
         raw = None
@@ -996,7 +999,7 @@ def _run_server_birdnet(rec_id: str, db, replace_device_detections: bool = True,
             prior = (_prior_server_detections(db, rec_id)
                      if wav_path.lower().endswith(_LOSSY_EXTS) else None)
             _diag: dict = {}
-            raw = _run_birdnet_pass(analysis_wav, lat=lat, lon=lon, when=rec_date,
+            raw = _run_birdnet_pass(_normalised(), lat=lat, lon=lon, when=rec_date,
                                     min_conf=min_conf, sensitivity=sensitivity, overlap=overlap,
                                     prior=prior, diag=_diag, **_bn_rules(app_s))
             logger.info("Server BirdNET: %d detection(s) for %s", len(raw), rec_id)

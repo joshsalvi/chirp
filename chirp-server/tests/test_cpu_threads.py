@@ -8,6 +8,7 @@ def test_thread_pools_capped_before_imports():
     for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "TF_NUM_INTRAOP_THREADS"):
         assert int(os.environ[k]) <= app.CPU_THREADS
     assert os.environ["OMP_WAIT_POLICY"] == "PASSIVE"
+    assert os.environ["TF_ENABLE_ONEDNN_OPTS"] == "0"       # 366x slower Nighthawk with it on
 
 
 def test_onnxruntime_sessions_do_not_spin():

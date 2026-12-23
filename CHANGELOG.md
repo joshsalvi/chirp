@@ -1,3 +1,8 @@
+## 0.6.5.c — 2026-12-23 — CRITICAL — Night calls 366× faster
+
+- Nighthawk (night flight calls): TensorFlow's oneDNN path is off; it made each 1-second window take 5.86 s instead of 0.016 s on the server's CPU, so 7.5 hours of night audio a day took days and kept every core busy.
+- Server BirdNET: the 48 kHz copy of each upload is made only when BirdNET 2.4 runs; BirdNET v3 reads the original.
+
 ## 0.6.5.b — 2026-12-23 — BUGFIX — Idle CPU, camera setup guards, pause feeders
 
 - Server CPU: math and model thread pools capped at 4 (CHIRP_CPU_THREADS) and set to sleep, not spin, between jobs; a 32-thread host had ~33 workers busy at idle (~2400%).
