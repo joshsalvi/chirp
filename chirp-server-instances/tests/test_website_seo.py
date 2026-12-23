@@ -51,7 +51,7 @@ def test_robots_names_ai_crawlers(monkeypatch):
     group = body.split("\n\n")[0]
     for bot in ("User-agent: *", "User-agent: OAI-SearchBot", "User-agent: Claude-SearchBot", "User-agent: PerplexityBot"):
         assert bot in group
-    assert "Allow: /llms.txt" in group and "Allow: /testflight.html" in group and group.rstrip().endswith("Disallow: /")
+    assert "Allow: /llms.txt" in group and "Allow: /sitemap.xml" in group and "Allow: /testflight.html" in group and group.rstrip().endswith("Disallow: /")
     assert "llms.txt" in body.split("\n\n", 1)[1]
     monkeypatch.setattr(website, "HOSTS_WEBSITE", False)
     assert main._crawler_file("robots.txt").body.decode() == "User-agent: *\nDisallow: /\n"

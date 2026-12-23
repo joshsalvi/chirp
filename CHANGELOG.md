@@ -1,3 +1,7 @@
+## 0.6.4.b — 2026-12-23 — BUGFIX — Sitemap open to crawlers
+
+- robots.txt now allows /sitemap.xml (it was covered by the catch-all Disallow, so search engines could be refused the sitemap).
+
 ## 0.6.4.a — 2026-12-23 — FEATURE — Network mics, camera guide, your data
 
 - Setup guide: recommended cameras table (Reolink RLC-810A, RLC-811A, Tapo C120), camera settings that help, network microphones (any RTSP, HTTP, HLS or Icecast audio stream; Pi Zero 2 W streaming recipe), and what the bridge does and doesn't do to a camera's security features.
