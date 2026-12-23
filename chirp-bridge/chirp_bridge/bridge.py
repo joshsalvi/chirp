@@ -37,7 +37,7 @@ import numpy as np
 from .network_source import BLOCK_SECONDS, NetworkAudioSource, redact
 from .voice import MIN_SPEECH_S, VoiceCheck
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 logger = logging.getLogger("chirp_bridge")
 RATE = 48000
 
@@ -97,6 +97,20 @@ def parse_hours(spec) -> Optional[tuple]:
         raise SystemExit(f"hours must look like 05:00-21:30, got {spec!r}")
 
 
+def parse_duty(spec) -> Optional[tuple]:
+    """"30/300": listen 30 s out of every 300 s (for battery or metered
+    cameras); the stream is closed in between. None means always."""
+    if not spec:
+        return None
+    try:
+        on, every = [int(x) for x in str(spec).split("/")]
+        if not 10 <= on < every:
+            raise ValueError
+        return (on, every)
+    except ValueError:
+        raise SystemExit(f"duty must look like 30/300 (seconds on / every, at least 10 s on), got {spec!r}")
+
+
 def in_hours(hours: Optional[tuple], minute_of_day: int) -> bool:
     if hours is None:
         return True
@@ -125,6 +139,7 @@ class CameraStation:
         self.api_key = cfg["api_key"]
         self.server_url = server_url.rstrip("/")
         self.hours = parse_hours(cfg.get("hours"))
+        self.duty = parse_duty(cfg.get("duty"))
         self.verify_tls = verify_tls
         self.s = gate
         self.gate = EnergyGate(RATE, gate)
@@ -249,10 +264,14 @@ class CameraStation:
         self.source.stop()
 
     def apply_schedule(self, now: Optional[time.struct_time] = None) -> None:
-        """Listen only inside the camera's hours (bridge's local time). The
-        stream is closed outside them, freeing the camera's stream slot."""
+        """Listen only inside the camera's hours (bridge's local time), and
+        with a duty cycle only for its "on" seconds. The stream is closed the
+        rest of the time, freeing the camera's stream slot."""
         t = now or time.localtime()
         want = in_hours(self.hours, t.tm_hour * 60 + t.tm_min)
+        if want and self.duty:
+            on, every = self.duty
+            want = (int(time.mktime(t)) % every) < on
         if want and not getattr(self, "running", False):
             self.start()
         elif not want and getattr(self, "running", False):
@@ -333,14 +352,17 @@ def main(argv=None) -> None:
     try:
         n = 0
         while True:
-            # Every 10 s for the first 5 minutes, so Add a camera shows a live
-            # level while you set it up; then every minute.
-            time.sleep(10 if time.time() - started < 300 else 60)
+            # Schedules are checked every 5 s. Check-ins go every 10 s for the
+            # first 5 minutes, so Add a camera shows a live level while you
+            # set it up, then every minute.
+            time.sleep(5)
+            n += 1
             for st in stations:
                 st.apply_schedule()
-                st.heartbeat()
-            n += 1
-            if n % 5 == 0:
+            if n % (2 if time.time() - started < 300 else 12) == 0:
+                for st in stations:
+                    st.heartbeat()
+            if n % 60 == 0:
                 logger.info("status %s", json.dumps([s.status() for s in stations]))
     except KeyboardInterrupt:
         for st in stations:

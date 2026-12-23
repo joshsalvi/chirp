@@ -38,3 +38,22 @@ def test_schedule_starts_and_stops_stream():
     night = time.struct_time((2026, 12, 22, 23, 0, 0, 1, 356, 0))
     st.apply_schedule(noon); st.apply_schedule(noon); st.apply_schedule(night); st.apply_schedule(night)
     assert calls == ["start", "stop"] and st.source.state == "sleeping"
+
+
+def test_duty_cycle():
+    from chirp_bridge.bridge import CameraStation, GateSettings, parse_duty
+    import pytest
+    assert parse_duty("30/300") == (30, 300) and parse_duty(None) is None
+    for bad in ("5/300", "300/30", "x"):
+        with pytest.raises(SystemExit):
+            parse_duty(bad)
+    st = CameraStation({"name": "Cam", "url": "rtsp://x/y", "api_key": "k", "duty": "30/300"},
+                       "https://example.org", GateSettings(), uploader=lambda *a: None)
+    calls = []
+    st.source.start = lambda: calls.append("start")
+    st.source.stop = lambda: calls.append("stop")
+    base = 1_766_400_000 - (1_766_400_000 % 300)        # a cycle start
+    st.apply_schedule(time.localtime(base + 5))         # inside the 30 s
+    st.apply_schedule(time.localtime(base + 40))        # after it
+    st.apply_schedule(time.localtime(base + 305))       # next cycle
+    assert calls == ["start", "stop", "start"]

@@ -19,5 +19,6 @@ A bridge camera is a normal station: it pairs with its own station key and uploa
 2. **Done (0.6.1, bridge 0.2.0):** speech check on the bridge (Silero VAD, MIT) with audio silenced on the server and detections kept; Add a camera in Devices and the setup guide; Cameras group in Devices; bridge check-ins. Camera credentials never reach the server: they stay in the bridge's settings at home.
 2b. **Done (0.6.2, bridge 0.3.0):** camera state, live level, format and advice in Devices and Add a camera. The iPhone and iPad apps show the same Devices page, so cameras appear there too.
 3. **Done (0.6.3, bridge 0.4.0):** ONVIF discovery, brand stream addresses with `--find`, listening hours.
-   Still open: mDNS discovery, duty-cycle mode for battery cameras, a Home Assistant add-on, and a FLAC vs Opus upload test against BirdNET accuracy (uploads are WAV today).
+   **Done (0.6.4, bridge 0.5.0):** duty cycle, network microphones documented (any FFmpeg audio stream).
+   Still open: mDNS discovery, a Home Assistant add-on, and a FLAC vs Opus upload test against BirdNET accuracy (uploads are WAV today). All need hardware or a Home Assistant install to test.
 4. Perch v2 worker and a calibrated BirdNET + Perch consensus.

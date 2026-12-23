@@ -7,6 +7,7 @@ cameras:
     url: rtsp://user:password@192.168.1.50:554/stream1
     api_key: paste-the-station-key-here
     # hours: 05:00-21:30     # optional: listen only these hours (bridge's local time; overnight spans work)
+    # duty: 30/300           # optional: listen 30 s of every 300 s, closing the stream in between (battery or metered cameras)
 # Optional: energy gate tuning (defaults shown).
 # gate:
 #   trigger_db: 8.0      # how far above the background a sound must rise

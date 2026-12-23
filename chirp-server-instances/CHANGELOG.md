@@ -1,3 +1,10 @@
+## 0.6.4.a — 2026-12-23 — FEATURE — Network mics, camera guide, your data
+
+- Setup guide: recommended cameras table (Reolink RLC-810A, RLC-811A, Tapo C120), camera settings that help, network microphones (any RTSP, HTTP, HLS or Icecast audio stream; Pi Zero 2 W streaming recipe), and what the bridge does and doesn't do to a camera's security features.
+- About page: "Your yard's recordings belong to you" (run it yourself, hosted without the catch, open formats) and "Start with what you already have" (Pi stations, cameras, network mics, NVR restreams, BirdWeather/BirdNET-Pi/BirdNET-Go, Bird Buddy, Haikubox, Chirp Live).
+- Global Admin → Traffic → Speed: share of API calls over 1 s by day.
+- chirp-bridge 0.5.0: duty cycle (`duty: 30/300` listens 30 s of every 5 minutes, closing the stream in between) for battery or metered cameras; schedules are checked every 5 s.
+
 ## 0.6.3.b — 2026-12-23 — BUGFIX — Faster under load
 
 - Recording, bat, night-call and bird-photo uploads no longer hold up the rest of the server while they save (they ran on the server's main request loop). Station check-ins and settings fetches were waiting behind them, some for over a second.
