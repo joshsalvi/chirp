@@ -21,9 +21,19 @@ const CAMERA_PATHS = [
 
 function shq(v) { return "'" + String(v).replace(/'/g, "'\\''") + "'" }
 
+// A stream address pasted into the name field would be stored on the server as
+// the station's name (with the camera password in it), so it's moved to step 3.
+const looksLikeAddress = (s) => /:\/\/|^\s*rtsps?:|^\s*\S+:\S+@/i.test(s || '')
+const isExampleAddress = (s) => /CAMERA-IP|USER:PASSWORD/i.test(s || '')
+
 function CameraSetup({ onAdded }) {
   const [name, setName] = useState('')
   const [streamUrl, setStreamUrl] = useState('')
+  const [moved, setMoved] = useState(false)
+  const onName = (v) => {
+    if (looksLikeAddress(v)) { setStreamUrl(v.trim()); setName(''); setMoved(true); return }
+    setName(v)
+  }
   const [made, setMade] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -32,6 +42,7 @@ function CameraSetup({ onAdded }) {
   const known = useRef(null)
 
   const make = async () => {
+    if (looksLikeAddress(name)) { onName(name); return }
     setBusy(true); setError(null)
     try {
       const origin = /^https?:$/.test(window.location.protocol) ? window.location.origin : undefined
@@ -67,8 +78,9 @@ function CameraSetup({ onAdded }) {
     return () => { stop = true; clearTimeout(t) }
   }, [made, device])
 
-  const url = streamUrl.trim() || 'rtsp://USER:PASSWORD@CAMERA-IP:554/stream1'
-  const command = made ? [
+  const url = streamUrl.trim()
+  const urlOk = !!url && !isExampleAddress(url)
+  const command = made && urlOk ? [
     'docker run -d --name chirp-bridge --restart unless-stopped',
     `  -e CHIRP_SERVER_URL=${shq(made.server)}`,
     `  -e CAMERA_NAME=${shq(made.name)}`,
@@ -95,13 +107,14 @@ function CameraSetup({ onAdded }) {
             <label className="block text-xs text-gray-500" htmlFor="camera-name">Camera name</label>
             <div className="flex gap-2">
               <input id="camera-name" className="input flex-1" placeholder="Backyard camera" maxLength={60}
-                     value={name} onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && make()}/>
+                     value={name} onChange={e => onName(e.target.value)} onKeyDown={e => e.key === 'Enter' && make()}/>
               <button className="btn-primary flex items-center gap-1.5" onClick={make} disabled={busy}>
                 {busy ? <Loader2 size={14} className="animate-spin"/> : <Camera size={14}/>} Make key
               </button>
             </div>
           </div>
         ) : <p>Key made for <b className="text-gray-300">{made.name}</b>. It's shown only here; keep it private.</p>}
+        {moved && !made && <p className="text-xs text-amber-300">That was the stream address, so it's moved to step 3 and stays in this browser. Give the camera a plain name here.</p>}
       </Step>
       <Step n={3} title="Run the Chirp Network Bridge at home" done={!!device}>
         {!made ? <p>The bridge is a small container that runs on any computer at home that's always on (Unraid, a NAS, a Pi, a Mac or PC with Docker). It sends only the moments with sound; no port forwarding.</p> : (
@@ -109,15 +122,17 @@ function CameraSetup({ onAdded }) {
             <label className="block text-xs text-gray-500" htmlFor="camera-url">Camera stream address (stays in this browser)</label>
             <input id="camera-url" className="input w-full text-xs" placeholder="rtsp://user:password@192.168.1.50:554/stream1"
                    value={streamUrl} onChange={e => setStreamUrl(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false}/>
+            {!url && <p className="text-xs text-amber-300">Paste the camera's stream address here to finish the command.</p>}
+            {url && !urlOk && <p className="text-xs text-amber-300">That's the example address. Replace it with your camera's.</p>}
             <p className="text-xs"><b className="text-gray-300">Unraid:</b> Apps → search <b className="text-gray-300">Chirp-Bridge</b>, then fill in the four fields with the values below.</p>
             <p className="text-xs"><b className="text-gray-300">Any Docker computer:</b></p>
             <div className="flex gap-2 items-stretch">
-              <code className="flex-1 min-w-0 rounded-lg bg-surface-900 border border-surface-600 px-3 py-2 text-[11px] text-chirp-300 whitespace-pre-wrap break-all select-all">{command}</code>
-              <button className="btn-secondary flex items-center gap-1.5 flex-shrink-0 self-start" onClick={copy}>
+              <code className="flex-1 min-w-0 rounded-lg bg-surface-900 border border-surface-600 px-3 py-2 text-[11px] text-chirp-300 whitespace-pre-wrap break-all select-all">{command || 'The command appears once the stream address is in.'}</code>
+              <button className="btn-secondary flex items-center gap-1.5 flex-shrink-0 self-start" onClick={copy} disabled={!command}>
                 {copied ? <><Check size={13}/> Copied</> : <><Copy size={13}/> Copy</>}
               </button>
             </div>
-            <p className="text-xs text-gray-500">To check a camera first: <code className="text-chirp-300 break-all">docker run --rm joshsalvi/chirp-bridge --probe {shq(url)}</code></p>
+            {urlOk && <p className="text-xs text-gray-500">To check a camera first: <code className="text-chirp-300 break-all">docker run --rm joshsalvi/chirp-bridge --probe {shq(url)}</code></p>}
             <p className="text-xs text-gray-500">Don't know the address? <code className="text-chirp-300 break-all">docker run --rm joshsalvi/chirp-bridge --find CAMERA-IP USER PASSWORD</code> tries the usual ones and prints the one with audio.</p>
             {device ? (
               <div className="space-y-1">

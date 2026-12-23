@@ -6,6 +6,7 @@
  * and renders it with basic markdown parsing.
  */
 import { useState, useEffect } from 'react'
+import { BRIDGE_LATEST, compareVersions } from '../lib/bridgeVersion'
 import { api } from '../lib/api'
 import { APP_RELEASES, LATEST_APP, atLeast, useAppInfo } from '../lib/appVersion'
 
@@ -233,15 +234,18 @@ function StationVersions({ latest }) {
       <div className="space-y-2">
         {devs.map(d => {
           const v = d.device_version
-          const current = v && latest && v === latest
+          // Camera bridges run chirp-bridge, versioned on its own.
+          const bridgeV = /^bridge\s+/i.test(v || '') ? v.replace(/^bridge\s+/i, '') : null
+          const newest = bridgeV ? BRIDGE_LATEST : latest
+          const current = v && newest && compareVersions(bridgeV || v, newest) >= 0
           return (
             <div key={d.id} className="flex items-baseline justify-between gap-3">
               <span className="text-sm truncate" style={{ color: 'var(--text-primary)' }}>{d.name || d.device_id || 'Station'}</span>
               <span className="flex items-baseline gap-2 flex-shrink-0">
                 <span className="font-mono text-lg font-bold" style={{ color: v ? 'var(--accent-400)' : 'var(--text-tertiary)' }}>{v || 'unknown'}</span>
-                {v && latest && (
+                {v && newest && (
                   <span className="text-xs" style={{ color: current ? 'var(--text-tertiary)' : '#fbbf24' }}>
-                    {current ? 'latest' : `${latest} available`}
+                    {current ? 'latest' : `${newest} available`}
                   </span>
                 )}
               </span>

@@ -164,6 +164,9 @@ class BirdBuddySyncService:
                 device = self._ensure_virtual_device(db, feeder_id, feeder.get("name") or "Bird Buddy")
                 db.commit()
                 device_id = device.id
+                paused = bool(getattr(device, "sync_paused", False))
+            if paused:
+                continue  # paused on the Devices page: skip new visits, keep history
 
             for media in video_medias:
                 if await self._import_media(media, device_id, feeder_id):

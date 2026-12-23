@@ -51,6 +51,12 @@ def make_setup_code(body: SetupIn, request: Request, db: Session = Depends(get_d
     }
 
 
+def _looks_like_address(name) -> bool:
+    """A camera address (with its password) pasted as the name would be stored here."""
+    import re
+    return bool(name) and bool(re.search(r"://|^\s*rtsps?:|^\s*\S+:\S+@", name, re.I))
+
+
 @router.post("/devices/camera-key", status_code=201)
 def make_camera_key(body: SetupIn, request: Request, db: Session = Depends(get_db), user=Depends(get_current_user)):
     """A station key for one camera on the Chirp Network Bridge. The key goes
@@ -58,6 +64,8 @@ def make_camera_key(body: SetupIn, request: Request, db: Session = Depends(get_d
     once here; the camera's own address never reaches the server."""
     if not who_is(request, user)[1]:
         raise HTTPException(403, "Only an admin can add a station.")
+    if _looks_like_address(body.name):
+        raise HTTPException(400, "That looks like a stream address. Use a plain name; the address stays on your network.")
     server = _origin(request, body.server_url)
     entry = station_setup.create(db, body.name or "Camera", kind="camera")
     return {"key_id": entry["id"], "name": entry["name"], "server": server, "key": entry["key"]}

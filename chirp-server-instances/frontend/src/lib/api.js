@@ -609,6 +609,7 @@ export const api = {
       body: JSON.stringify({ name, server_url: serverUrl }) }),
     get: (id) => request(`/devices/${id}`),
     rename: (id, name) => request(`/devices/${id}`, { method: 'PATCH', body: JSON.stringify({ name }) }),
+    setSync: (id, enabled) => request(`/devices/${id}/sync`, { method: 'POST', body: JSON.stringify({ enabled }) }),
     pushConfig: (id, config) => request(`/devices/${id}/managed-config`, { method: 'PUT', body: JSON.stringify({ config }) }),
     syncLocation: (id) => request(`/devices/${id}/sync-location`, { method: 'POST' }),
     dismissPendingConfig: (id) => request(`/devices/${id}/dismiss-pending-config`, { method: 'POST' }),

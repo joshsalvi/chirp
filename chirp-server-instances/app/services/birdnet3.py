@@ -151,7 +151,13 @@ def _load():
             return
         import onnxruntime as ort
         so = ort.SessionOptions()
-        so.intra_op_num_threads = min(8, os.cpu_count() or 2)
+        from .. import CPU_THREADS
+        so.intra_op_num_threads = min(CPU_THREADS, os.cpu_count() or 2)
+        so.inter_op_num_threads = 1
+        # onnxruntime's workers spin between runs by default; with an upload
+        # every ~30 s that kept them busy. Sleep instead.
+        so.add_session_config_entry("session.intra_op.allow_spinning", "0")
+        so.add_session_config_entry("session.inter_op.allow_spinning", "0")
         sess = ort.InferenceSession(str(_path("model")), so, providers=["CPUExecutionProvider"])
         labels3 = [l.strip() for l in _path("labels").read_text(encoding="utf-8").splitlines() if l.strip()]
         mapping = {}

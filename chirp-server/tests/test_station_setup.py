@@ -47,3 +47,11 @@ def test_key_list_shows_script_fetched(client):
     assert k()["setup_fetched_at"] is None
     client.get(f"/install/{d['code']}")
     assert k()["setup_fetched_at"]
+
+
+def test_camera_key_refuses_a_stream_address_as_name(client):
+    for name in ("rtsp://abode:secret@192.168.1.224:8554/abode_x", "abode:secret@192.168.1.224"):
+        r = client.post("/api/v1/devices/camera-key", json={"name": name})
+        assert r.status_code == 400 and "stream address" in r.json()["detail"]
+    r = client.post("/api/v1/devices/camera-key", json={"name": "Iota camera"})
+    assert r.status_code == 201 and r.json()["name"] == "Iota camera"

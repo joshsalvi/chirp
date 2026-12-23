@@ -69,6 +69,21 @@ def check_url(url: str) -> str:
     return url
 
 
+# Cloud relays (go2rtc in front of Abode, Ring, Wyze…) can take 10-20 s to
+# answer the first request while they fetch the stream, so allow 30 s.
+OPEN_TIMEOUT = 30.0
+
+
+def _better_error(first: Optional[str], new: Optional[str]) -> Optional[str]:
+    """Keep the most telling error across fallbacks. A server that only does
+    RTSP over TCP answers the UDP try with 461, which hides the TCP reason."""
+    if not first:
+        return new
+    if new and "461" not in new and "Unsupported transport" not in new and "Protocol not supported" not in new:
+        return new if "461" in first or "Unsupported transport" in first else first
+    return first
+
+
 def _attempts(url: str) -> List[dict]:
     """FFmpeg input options to try, in order (see module docstring)."""
     scheme = urlsplit(url).scheme.lower()
@@ -83,17 +98,23 @@ def _attempts(url: str) -> List[dict]:
     return [{"label": "stream", "in": [], "audio_only": True, "realtime": True}]
 
 
-def _common_in(timeout_s: float) -> List[str]:
-    # rw_timeout is in microseconds; it bounds a stalled read so a dead
-    # camera surfaces as an error instead of a hang.
-    return ["-hide_banner", "-loglevel", "error", "-nostdin",
-            "-rw_timeout", str(int(timeout_s * 1e6))]
+def _timeout_opt(url: str, timeout_s: float) -> List[str]:
+    """Bound a stalled open or read (microseconds) so a dead camera surfaces as
+    an error, not a hang. RTSP takes -timeout; newer FFmpeg rejects rw_timeout there."""
+    us = str(int(timeout_s * 1e6))
+    if urlsplit(url).scheme.lower() in ("rtsp", "rtsps"):
+        return ["-timeout", us]
+    return ["-rw_timeout", us]
+
+
+def _common_in(timeout_s: float, url: str = "") -> List[str]:
+    return ["-hide_banner", "-loglevel", "error", "-nostdin"] + _timeout_opt(url, timeout_s)
 
 
 def _decode_cmd(url: str, attempt: dict, rate: int, timeout_s: float, seconds: Optional[float] = None) -> List[str]:
     ff = shutil.which("ffmpeg") or "ffmpeg"
     pace = ["-re"] if attempt.get("realtime") and not seconds else []   # the reader only, not the setup check
-    cmd = [ff] + _common_in(timeout_s) + pace + attempt["in"] + ["-i", url]
+    cmd = [ff] + _common_in(timeout_s, url) + pace + attempt["in"] + ["-i", url]
     if seconds:
         cmd += ["-t", str(seconds)]
     # -map 0:a:0 takes the first audio track; -vn/-sn/-dn drop the rest
@@ -122,7 +143,7 @@ class ProbeResult:
 
 def _ffprobe(url: str, attempt: dict, timeout_s: float) -> dict:
     fp = shutil.which("ffprobe") or "ffprobe"
-    cmd = [fp, "-hide_banner", "-loglevel", "error", "-rw_timeout", str(int(timeout_s * 1e6))] + attempt["in"] + \
+    cmd = [fp, "-hide_banner", "-loglevel", "error"] + _timeout_opt(url, timeout_s) + attempt["in"] + \
           ["-show_entries", "stream=codec_type,codec_name,sample_rate,channels", "-of", "json", url]
     r = subprocess.run(cmd, capture_output=True, timeout=timeout_s + 5)
     if r.returncode != 0:
@@ -143,7 +164,7 @@ def _friendly(err: str) -> str:
     return err
 
 
-def probe(url: str, rate: int = 48000, listen_seconds: float = 3.0, timeout_s: float = 8.0) -> ProbeResult:
+def probe(url: str, rate: int = 48000, listen_seconds: float = 3.0, timeout_s: float = OPEN_TIMEOUT) -> ProbeResult:
     """Connect, find the audio track, and decode a few seconds to prove
     sound is arriving. Tries the fallbacks in order; reports the first
     that decodes audio."""
@@ -154,7 +175,7 @@ def probe(url: str, rate: int = 48000, listen_seconds: float = 3.0, timeout_s: f
         try:
             info = _ffprobe(url, attempt, timeout_s)
         except Exception as e:  # noqa: BLE001 — reported to the user, not raised
-            last_err = str(e)
+            last_err = _better_error(last_err, str(e))
             continue
         streams = info.get("streams") or []
         audio = [s for s in streams if s.get("codec_type") == "audio"]
@@ -164,7 +185,7 @@ def probe(url: str, rate: int = 48000, listen_seconds: float = 3.0, timeout_s: f
                 return ProbeResult(False, safe, attempt["label"], has_video=True,
                                    error="Connected to the camera, but it isn't sending audio.",
                                    advice=["Turn on the microphone or audio recording in your camera's app, then try again."])
-            last_err = "no audio or video track"
+            last_err = _better_error(last_err, "no audio or video track")
             continue
         a = audio[0]
         res = ProbeResult(True, safe, attempt["label"], codec=a.get("codec_name"),
@@ -174,12 +195,12 @@ def probe(url: str, rate: int = 48000, listen_seconds: float = 3.0, timeout_s: f
             r = subprocess.run(_decode_cmd(url, attempt, rate, timeout_s, listen_seconds),
                                capture_output=True, timeout=timeout_s + listen_seconds + 5)
         except subprocess.TimeoutExpired:
-            last_err = "timed out while reading audio"
+            last_err = _better_error(last_err, "timed out while reading audio")
             continue
         samples = np.frombuffer(r.stdout, dtype="<f4")
         res.seconds = round(len(samples) / rate, 2)
         if len(samples) < rate * 0.5:
-            last_err = (r.stderr.decode(errors="replace").strip() or "no audio decoded").replace(url, safe)
+            last_err = _better_error(last_err, (r.stderr.decode(errors="replace").strip() or "no audio decoded").replace(url, safe))
             continue
         rms = float(np.sqrt(np.mean(np.square(samples, dtype=np.float64))))
         res.level_dbfs = round(20 * math.log10(rms), 1) if rms > 0 else -120.0
@@ -200,12 +221,13 @@ class NetworkAudioSource:
     remembers which fallback worked so reconnects go straight to it."""
 
     def __init__(self, name: str, url: str, rate: int, on_frames: Callable[[np.ndarray], None],
-                 on_state: Optional[Callable[[str, Optional[str]], None]] = None, timeout_s: float = 10.0):
+                 on_state: Optional[Callable[[str, Optional[str]], None]] = None, timeout_s: float = OPEN_TIMEOUT):
         self.name, self.url, self.rate = name, check_url(url), rate
         self.on_frames, self.on_state = on_frames, on_state
         self.timeout_s = timeout_s
         self.state, self.error = "registered", None
         self._attempt: Optional[dict] = None
+        self._round_err: Optional[str] = None
         self._proc: Optional[subprocess.Popen] = None
         self._stop = threading.Event()
         self._thread: Optional[threading.Thread] = None
@@ -262,7 +284,8 @@ class NetworkAudioSource:
                 self._proc.terminate()
             err = (self._proc.stderr.read() or b"").decode(errors="replace").strip() if self._proc.stderr else ""
             if err and not self._stop.is_set():
-                self.error = _friendly(err.replace(self.url, redact(self.url)))[:300]
+                self._round_err = _better_error(self._round_err, err.replace(self.url, redact(self.url)))
+                self.error = _friendly(self._round_err)[:300]
         return got
 
     def _run(self) -> None:
@@ -270,6 +293,7 @@ class NetworkAudioSource:
         while not self._stop.is_set():
             self._set("probing" if self._attempt is None else "reconnecting", self.error)
             order = [self._attempt] if self._attempt else _attempts(self.url)
+            self._round_err = None
             got = False
             for attempt in order:
                 if self._stop.is_set():

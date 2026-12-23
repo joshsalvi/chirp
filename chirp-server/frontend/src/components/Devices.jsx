@@ -1,13 +1,7 @@
 import * as React from 'react'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  Cpu, Wifi, WifiOff, MapPin, RefreshCw, Trash2, Edit2,
-  Check, X, ChevronDown, ChevronUp, Radio, Mic, Zap,
-  Activity, Copy, Plus, AudioLines,
-  AlertCircle, Settings2, Info, ExternalLink, FileText, Server, Cloud, Key, Terminal,
-  Camera,
-} from 'lucide-react'
+import { Cpu, Wifi, WifiOff, MapPin, RefreshCw, Trash2, Edit2, Check, X, ChevronDown, ChevronUp, Radio, Mic, Zap, Activity, Copy, Plus, AudioLines, AlertCircle, Settings2, Info, ExternalLink, FileText, Server, Cloud, Key, Terminal, Camera, Pause, Play } from 'lucide-react'
 import { BirdBuddyIcon } from './BirdBatIcons'
 import MicFrequencyResponse from './MicFrequencyResponse'
 import BleDeviceSetup from './BleDeviceSetup'
@@ -870,6 +864,16 @@ function ThirdPartyDeviceRow({ d, onUpdated }) {
   const [nameInput, setNameInput] = useState(d.name)
   const [saving, setSaving] = useState(false)
 
+  const [syncBusy, setSyncBusy] = useState(false)
+  const toggleSync = async () => {
+    setSyncBusy(true)
+    try {
+      const r = await api.devices.setSync(d.id, !!d.sync_paused)
+      onUpdated({ ...d, sync_paused: r.sync_paused })
+    } catch (e) { alert(e.message) }
+    setSyncBusy(false)
+  }
+
   const save = async () => {
     if (!nameInput.trim() || nameInput.trim() === d.name) { setEditing(false); return }
     setSaving(true)
@@ -885,7 +889,7 @@ function ThirdPartyDeviceRow({ d, onUpdated }) {
     <div className="px-4 py-3 flex items-center justify-between gap-3 text-sm">
       <div className="flex items-center gap-2 min-w-0 flex-1">
         <span className="w-2 h-2 rounded-full flex-shrink-0" style={{
-          background: d.status === 'online' ? '#4ade80' : d.status === 'offline' ? '#f87171' : '#6b7280'
+          background: d.sync_paused ? '#fbbf24' : d.status === 'online' ? '#4ade80' : d.status === 'offline' ? '#f87171' : '#6b7280'
         }}/>
         {editing ? (
           <input autoFocus value={nameInput} onChange={e => setNameInput(e.target.value)}
@@ -905,6 +909,12 @@ function ThirdPartyDeviceRow({ d, onUpdated }) {
       <div className="flex items-center gap-4 text-xs text-gray-500 flex-shrink-0">
         <span className="hidden sm:inline">{d.bird_buddy_feeder_id || d.id.slice(0, 8)}</span>
         <span>{d.last_recording_at ? timeAgo(d.last_recording_at) : 'No recordings yet'}</span>
+        <button onClick={toggleSync} disabled={syncBusy}
+                className={`flex items-center gap-1 px-2 py-0.5 rounded-md border ${d.sync_paused ? 'border-amber-500/40 text-amber-300 hover:bg-amber-500/10' : 'border-surface-600 text-gray-400 hover:text-gray-200'}`}
+                title={d.sync_paused ? 'Paused: no new visits come in. Already imported ones stay.' : 'Stop importing new visits from this device'}
+                aria-label={d.sync_paused ? `Resume ${d.name}` : `Pause ${d.name}`}>
+          {d.sync_paused ? <><Play size={11}/> Paused</> : <><Pause size={11}/> Pause</>}
+        </button>
       </div>
     </div>
   )

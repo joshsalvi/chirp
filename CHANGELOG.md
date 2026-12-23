@@ -1,3 +1,15 @@
+## 0.6.5.b — 2026-12-23 — BUGFIX — Idle CPU, camera setup guards, pause feeders
+
+- Server CPU: math and model thread pools capped at 4 (CHIRP_CPU_THREADS) and set to sleep, not spin, between jobs; a 32-thread host had ~33 workers busy at idle (~2400%).
+- Add a camera: a stream address pasted into the name field moves to the address field, so it never reaches the server as a station name.
+- Add a camera: the bridge command appears only once a stream address is in (no more example address in the command).
+- Server refuses a camera name that looks like a stream address.
+- chirp-bridge 0.6.1: setup mistakes (empty or example address, missing key, address as name) give one plain line each instead of a traceback.
+- chirp-bridge 0.6.1: waits up to 30 s for a stream to start (cloud relays like abode-rtsp take 10-20 s); RTSP uses -timeout, which newer FFmpeg requires.
+- chirp-bridge 0.6.1: a failed connection shows the TCP reason, not the UDP fallback's "461 Unsupported transport".
+- Devices: Pause or resume each Bird Buddy feeder and Haikubox; paused ones stop importing new visits and keep their history.
+- Changelog page: camera bridges compare against the newest bridge, not the Pi software.
+
 ## 0.6.5.a — 2026-12-23 — FEATURE — Bridge discovery, Home Assistant add-on, FLAC uploads
 
 - Uploads accept lossless FLAC; the server turns it into the same 16-bit WAV on arrival, bit for bit.

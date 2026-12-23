@@ -172,9 +172,11 @@ def _load_embedding_model():
     except ImportError as e:
         raise BatClassifierUnavailable(f"tensorflow is not installed: {e}")
 
+    from .. import CPU_THREADS
     interp = tf.lite.Interpreter(
         model_path=str(_EMBEDDING_MODEL_PATH),
         experimental_preserve_all_tensors=True,
+        num_threads=CPU_THREADS,
     )
     interp.allocate_tensors()
     in_details = interp.get_input_details()
@@ -203,7 +205,8 @@ def _load_classifier():
     except ImportError as e:
         raise BatClassifierUnavailable(f"tensorflow is not installed: {e}")
 
-    interp = tf.lite.Interpreter(model_path=str(_CLASSIFIER_MODEL_PATH))
+    from .. import CPU_THREADS
+    interp = tf.lite.Interpreter(model_path=str(_CLASSIFIER_MODEL_PATH), num_threads=CPU_THREADS)
     interp.allocate_tensors()
     in_details = interp.get_input_details()
     out_details = interp.get_output_details()

@@ -118,3 +118,15 @@ def test_silero_ignores_birdlike_sounds():
               0.4 * np.sin(2 * np.pi * 400 * t) * ((t % 1.5) < 0.5),
               np.random.default_rng(1).standard_normal(len(t)) * 0.01):
         assert not v.has_speech(x.astype(np.float32), r)
+
+
+def test_rtsp_uses_timeout_and_keeps_the_telling_error():
+    from chirp_bridge.network_source import _timeout_opt, _better_error, OPEN_TIMEOUT
+    assert OPEN_TIMEOUT >= 30
+    assert _timeout_opt("rtsp://h/x", 30) == ["-timeout", "30000000"]
+    assert _timeout_opt("http://h/x.mp3", 5) == ["-rw_timeout", "5000000"]
+    tcp = "rtsp://h/x: Connection timed out"
+    udp = "method SETUP failed: 461 Unsupported transport\nProtocol not supported"
+    assert _better_error(tcp, udp) == tcp                    # UDP's 461 never hides the TCP reason
+    assert _better_error(udp, tcp) == tcp
+    assert _better_error(None, udp) == udp

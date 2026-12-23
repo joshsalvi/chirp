@@ -1,7 +1,7 @@
 # Home Assistant add-on (preview). The image is the same joshsalvi/chirp-bridge
 # Docker image; Home Assistant passes the options below in /data/options.json.
 name: Chirp Network Bridge
-version: "0.6.5.a"
+version: "0.6.5.b"
 slug: chirp_bridge
 description: Turn cameras and network microphones on your network into Chirp bird stations.
 url: https://ourchirp.com/setup.html#cameras

@@ -100,5 +100,19 @@ def test_flac_roundtrip_and_version_gate():
     assert b[:4] == b"fLaC"
     y, sr = sf.read(io.BytesIO(b), dtype="int16")
     assert sr == 48000 and np.array_equal(y, (np.clip(x, -1, 1) * 32767).astype("<i2"))
-    assert server_takes_flac("0.6.5.a") and server_takes_flac("1.0.0.a")
-    assert not server_takes_flac("0.6.5.a") and not server_takes_flac("") and not server_takes_flac(None)
+    assert server_takes_flac("0.6.5.x") and server_takes_flac("1.0.0.a")
+    assert not server_takes_flac("0.6.4.zz") and not server_takes_flac("") and not server_takes_flac(None)
+
+
+def test_config_problems_are_plain():
+    from chirp_bridge.bridge import config_problems
+    ok = {"server_url": "https://ourchirp.com", "cameras": [{"name": "Iota", "url": "rtsp://a:b@192.168.1.224:8554/x?audio", "api_key": "k"}]}
+    assert config_problems(ok) == []
+    bad = {"server_url": "", "cameras": [
+        {"name": "rtsp://a:b@h/x", "url": "", "api_key": ""},
+        {"name": "C", "url": "rtsp://USER:PASSWORD@CAMERA-IP:554/stream1", "api_key": "k"},
+        {"name": "D", "url": "file:///etc/passwd", "api_key": "k"}]}
+    msgs = " | ".join(config_problems(bad))
+    for frag in ("CHIRP_SERVER_URL is empty", "looks like a stream address", "CAMERA_URL is empty",
+                 "STATION_KEY is empty", "still the example address", "Unsupported stream address"):
+        assert frag in msgs, frag

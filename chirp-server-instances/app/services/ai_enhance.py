@@ -110,6 +110,8 @@ def _ensure_loaded() -> bool:
     try:
         import torch
         import torchaudio
+        from .. import CPU_THREADS
+        torch.set_num_threads(CPU_THREADS)   # its OpenMP pool otherwise takes every core
         _torch = torch
         _torchaudio = torchaudio
     except ImportError as e:

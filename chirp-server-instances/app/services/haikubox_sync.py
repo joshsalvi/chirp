@@ -159,6 +159,8 @@ class HaikuboxSyncService:
             return  # Nothing configured — do nothing
 
         serial = serial.strip()
+        if self._paused(serial):
+            return  # paused on the Devices page: no new detections, history stays
         logger.debug("Haikubox sync: polling serial %s", serial)
 
         try:
@@ -268,6 +270,13 @@ class HaikuboxSyncService:
             )
 
     # ── API calls ──────────────────────────────────────────────────────────────
+
+    def _paused(self, serial: str) -> bool:
+        from ..database import SessionLocal
+        from ..models import Device
+        with SessionLocal() as db:
+            d = db.query(Device).filter(Device.hostname == f"haikubox:{serial}").first()
+            return bool(d and d.sync_paused)
 
     def _fetch_device_info(self, serial: str) -> dict:
         url = f"{HAIKUBOX_API_BASE}/haikubox/{serial}"

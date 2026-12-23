@@ -660,6 +660,7 @@ def _migrate_columns():
             ("device_version",         "VARCHAR"),
             ("bat_status",             "JSON"),
             ("source_status",          "JSON"),
+            ("sync_paused",            "BOOLEAN DEFAULT 0"),
             ("last_seen",              "DATETIME"),
             ("status",                 "VARCHAR"),
             ("managed_config",         "JSON"),

@@ -289,6 +289,7 @@ class DeviceOut(BaseModel):
     ssh_password_set: bool = False   # never the raw password — just whether one is saved
     last_recording_at: Optional[datetime] = None  # computed per-request, not a stored column
     source_status: Optional[Dict[str, Any]] = None  # bridge cameras: state, level, advice
+    sync_paused: Optional[bool] = False  # Bird Buddy feeder / Haikubox: imports paused (NULL on old rows = not paused)
 
     class Config:
         from_attributes = True
@@ -1094,6 +1095,26 @@ def setup_ssh_key(device_id: str, body: dict, db: Session = Depends(get_db)):
         "message": f"SSH key installed on {target}. Log fetching will now work without a password.",
         "key": open(pub_path).read().strip(),
     }
+
+def is_third_party(d: Device) -> bool:
+    """Bird Buddy feeders and Haikuboxes: devices Chirp imports from, not stations."""
+    return bool(d.bird_buddy_feeder_id) or (d.hostname or "").startswith(("haikubox:", "birdbuddy:")) \
+        or d.platform in ("Haikubox", "Bird Buddy") or d.birdnet_backend == "haikubox"
+
+
+@router.post("/{device_id}/sync")
+def set_sync(device_id: str, body: dict, admin: object = Depends(require_admin), db: Session = Depends(get_db)):
+    """Pause or resume importing from one Bird Buddy feeder or Haikubox.
+    Paused: no new visits come in; what's already imported stays visible."""
+    d = db.query(Device).filter(Device.id == device_id).first()
+    if not d:
+        raise HTTPException(404, "Device not found")
+    if not is_third_party(d):
+        raise HTTPException(400, "Only Bird Buddy feeders and Haikuboxes can be paused here.")
+    d.sync_paused = not bool(body.get("enabled", True))
+    db.commit()
+    return {"id": d.id, "sync_paused": bool(d.sync_paused)}
+
 
 @router.get("", response_model=List[DeviceOut])
 def list_devices(db: Session = Depends(get_db)):

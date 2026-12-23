@@ -37,7 +37,7 @@ import numpy as np
 from .network_source import BLOCK_SECONDS, NetworkAudioSource, redact
 from .voice import MIN_SPEECH_S, VoiceCheck
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"
 logger = logging.getLogger("chirp_bridge")
 RATE = 48000
 
@@ -141,8 +141,36 @@ def flac_bytes(samples: np.ndarray, rate: int) -> bytes:
         os.unlink(path)
 
 
+def config_problems(cfg: dict) -> list[str]:
+    """Plain-language setup mistakes, checked before anything starts."""
+    from .network_source import check_url
+    out = []
+    if not (cfg.get("server_url") or "").strip():
+        out.append("CHIRP_SERVER_URL is empty: set it to your Chirp address, e.g. https://ourchirp.com.")
+    cams = cfg.get("cameras") or []
+    if not cams:
+        out.append("No cameras set: give CAMERA_URL and STATION_KEY, or list cameras in bridge.yaml.")
+    for i, c in enumerate(cams, 1):
+        who = f"Camera {i} ({c.get('name')})" if c.get("name") else f"Camera {i}"
+        url, name = (c.get("url") or "").strip(), c.get("name") or ""
+        if "://" in name or "@" in name:
+            out.append(f"{who}: the name looks like a stream address. Put the address in CAMERA_URL and use a plain name.")
+        if not url:
+            out.append(f"{who}: CAMERA_URL is empty. Paste the camera's stream address (rtsp://…).")
+        elif "CAMERA-IP" in url.upper() or "USER:PASSWORD" in url.upper():
+            out.append(f"{who}: CAMERA_URL is still the example address. Replace it with your camera's.")
+        else:
+            try:
+                check_url(url)
+            except ValueError as e:
+                out.append(f"{who}: {e}")
+        if not (c.get("api_key") or "").strip():
+            out.append(f"{who}: STATION_KEY is empty. Make one in Chirp: Devices → Add a station → Camera or network mic.")
+    return out
+
+
 def server_takes_flac(version: str) -> bool:
-    """Chirp servers accept FLAC uploads from 0.6.5.a."""
+    """Chirp servers accept FLAC uploads from 0.6.5.b."""
     try:
         parts = [int(x) for x in version.split(".")[:3]]
     except (ValueError, AttributeError):
@@ -380,6 +408,11 @@ def main(argv=None) -> None:
             raise SystemExit(str(e))
         return
     cfg = load_config(a.config)
+    problems = config_problems(cfg)
+    if problems:
+        for msg in problems:
+            logger.error(msg)
+        raise SystemExit("Fix the settings above and start the bridge again.")
     gate = GateSettings(**(cfg.get("gate") or {}))
     voice = VoiceCheck() if cfg.get("speech_filter", True) else None
     stations = [CameraStation(c, cfg["server_url"], gate, verify_tls=cfg.get("verify_tls", True), voice=voice)
