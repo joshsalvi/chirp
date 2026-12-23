@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chirp Network Bridge</title>
+<style>
+  :root { --bg:#0d1410; --card:#141d17; --line:#24312a; --text:#e5ede8; --mute:#8fa198; --accent:#5fd08a; --warn:#e8b04f; --bad:#e86a55; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 60px; }
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; gap:12px; }
+  h1 { font-size:20px; margin:0; } h2 { font-size:16px; margin:0 0 10px; } h3 { font-size:15px; margin:0; }
+  .mute { color:var(--mute); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+  label { display:block; font-size:13px; color:var(--mute); margin:10px 0 4px; }
+  input[type=text], input[type=password], input[type=url], select { width:100%; padding:9px 11px; border-radius:8px; border:1px solid var(--line); background:#0a100c; color:var(--text); font-size:15px; }
+  button { background:var(--accent); color:#06140b; border:0; border-radius:8px; padding:8px 14px; font-weight:600; cursor:pointer; font-size:14px; }
+  button.ghost { background:transparent; color:var(--text); border:1px solid var(--line); font-weight:500; }
+  button.danger { background:transparent; color:var(--bad); border:1px solid #5a2a22; font-weight:500; }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:0 14px; } @media (max-width:640px){ .grid { grid-template-columns:1fr; } }
+  .err { color:var(--bad); font-size:14px; margin-top:8px; min-height:1em; white-space:pre-wrap; }
+  .ok { color:var(--accent); font-size:14px; margin-top:8px; }
+  .pill { display:inline-block; padding:1px 8px; border-radius:99px; font-size:12px; border:1px solid var(--line); color:var(--mute); }
+  .pill.on { color:var(--accent); border-color:var(--accent); } .pill.warn { color:var(--warn); border-color:var(--warn); } .pill.bad { color:var(--bad); border-color:var(--bad); }
+  .cam { border-top:1px solid var(--line); padding:14px 0; } .cam:first-child { border-top:0; padding-top:0; }
+  code { font:12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .meter { height:6px; background:#0a100c; border:1px solid var(--line); border-radius:99px; overflow:hidden; width:160px; }
+  .meter > div { height:100%; background:var(--accent); transition: width .4s; }
+  .hidden { display:none; }
+  .found { border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin-top:8px; }
+  ul.adv { margin:6px 0 0; padding-left:18px; color:var(--warn); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Chirp Network Bridge</h1><div class="mute">Cameras and network mics on this network, listening for birds</div></div>
+    <button id="lock" class="ghost hidden">Lock page</button>
+  </header>
+
+  <section id="setup" class="card hidden">
+    <h2>Set a password for this page</h2>
+    <p class="mute">It holds your camera addresses and passwords. At least 8 characters.</p>
+    <label for="setupPw">Page password</label><input id="setupPw" type="password" autocomplete="new-password">
+    <div class="row" style="margin-top:12px"><button id="setupBtn">Save</button></div>
+    <div class="err" id="setupErr"></div>
+  </section>
+
+  <section id="unlock" class="card hidden">
+    <h2>Unlock</h2>
+    <label for="unlockPw">Page password</label><input id="unlockPw" type="password" autocomplete="current-password">
+    <div class="row" style="margin-top:12px"><button id="unlockBtn">Unlock</button></div>
+    <div class="err" id="unlockErr"></div>
+  </section>
+
+  <div id="app" class="hidden">
+    <section class="card" id="pairCard">
+      <h2>Chirp</h2>
+      <div id="paired" class="hidden">
+        <div class="row"><span class="pill on">Paired</span><span>as <b id="bname"></b> with <code id="bserver"></code></span></div>
+        <div class="err" id="chirpErr"></div>
+        <details style="margin-top:8px"><summary class="mute">Pair again</summary><div id="pairAgain"></div></details>
+      </div>
+      <div id="unpaired" class="hidden">
+        <p class="mute" style="margin-top:0">In Chirp: <b>Devices → Add a station → Network bridge</b>, then paste the code here. It works once, for 15 minutes.</p>
+      </div>
+      <div id="pairForm">
+        <div class="grid">
+          <div><label for="srv">Chirp address</label><input id="srv" type="url" value="https://ourchirp.com" autocomplete="off"></div>
+          <div><label for="code">Pairing code</label><input id="code" type="text" autocomplete="off" spellcheck="false"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button id="pairBtn">Pair</button></div>
+        <div class="err" id="pairErr"></div>
+      </div>
+    </section>
+
+    <section class="card" id="camsCard">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Cameras</h2><span class="mute" id="camCount"></span></div>
+      <div id="cams" style="margin-top:12px"></div>
+    </section>
+
+    <section class="card" id="addCard">
+      <h2>Add a camera or network mic</h2>
+      <div class="grid">
+        <div><label for="aName">Name</label><input id="aName" type="text" placeholder="Back yard" autocomplete="off"></div>
+        <div><label for="aUrl">Stream address</label><input id="aUrl" type="text" placeholder="rtsp://user:password@192.168.1.50:554/stream1" autocomplete="off" spellcheck="false"></div>
+        <div><label for="aHours">Listening hours (optional)</label><input id="aHours" type="text" placeholder="05:00-21:00" autocomplete="off"></div>
+        <div><label for="aDuty">Listen</label>
+          <select id="aDuty"><option value="">All the time</option><option value="60/300">1 minute of every 5</option><option value="30/300">30 seconds of every 5 minutes</option><option value="60/600">1 minute of every 10</option></select></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="testBtn" class="ghost">Test address</button><button id="addBtn">Add camera</button></div>
+      <div class="err" id="addErr"></div>
+      <div id="testOut"></div>
+    </section>
+
+    <section class="card">
+      <h2>Find cameras</h2>
+      <p class="mute" style="margin-top:0">Lists cameras and mics that announce themselves (ONVIF or mDNS). Needs the bridge on host networking.</p>
+      <div class="row"><button id="discBtn" class="ghost">Search this network</button><span class="mute" id="discMsg"></span></div>
+      <div id="discOut"></div>
+      <details style="margin-top:12px"><summary class="mute">Know the camera's IP? Try the usual stream addresses</summary>
+        <div class="grid">
+          <div><label for="fIp">Camera IP</label><input id="fIp" type="text" placeholder="192.168.1.50"></div>
+          <div><label for="fUser">Camera user</label><input id="fUser" type="text" autocomplete="off"></div>
+          <div><label for="fPw">Camera password</label><input id="fPw" type="password" autocomplete="off"></div>
+        </div>
+        <div class="row" style="margin-top:10px"><button id="findBtn" class="ghost">Try</button><span class="mute" id="findMsg"></span></div>
+        <div id="findOut"></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Settings</h2>
+      <label class="row" style="color:var(--text)"><input id="speech" type="checkbox"> Remove clips where people are talking (applies after restart)</label>
+      <details style="margin-top:12px"><summary class="mute">Change page password</summary>
+        <label for="oldPw">Current</label><input id="oldPw" type="password" autocomplete="current-password">
+        <label for="newPw">New</label><input id="newPw" type="password" autocomplete="new-password">
+        <div class="row" style="margin-top:10px"><button id="chgPw" class="ghost">Change</button></div>
+        <div class="err" id="pwErr"></div>
+      </details>
+      <div class="mute" style="margin-top:12px" id="ver"></div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function api(path, body, method) {
+  const opts = body === undefined && !method ? {} : { method: method || 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'chirp-bridge' }, body: JSON.stringify(body || {}) };
+  const r = await fetch(path, opts);
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+const STATE = { connected: ['listening', 'on'], connecting: ['connecting', 'warn'], registered: ['starting', 'warn'], sleeping: ['outside its hours', ''],
+                paused: ['paused', 'warn'], faulted: ['not connected', 'bad'], stopped: ['stopped', ''] };
+let state = null, editing = null;
+function meter(db) {
+  if (db === null || db === undefined) return '';
+  const pct = Math.max(0, Math.min(100, (db + 80) * 100 / 70));
+  return `<div class="row"><div class="meter"><div style="width:${pct.toFixed(0)}%"></div></div><span class="mute">${db.toFixed(0)} dBFS</span></div>`;
+}
+function camRow(c) {
+  let [label, cls] = STATE[c.state] || [c.state || 'starting', ''];
+  if (c.state === 'sleeping' && c.duty && !c.paused) label = 'resting between listens';
+  const duty = c.duty ? c.duty.split('/').map(Number) : null;
+  const every = duty ? (duty[1] % 60 ? duty[1] + ' s' : (duty[1] / 60) + ' min') : '';
+  const sched = [c.hours ? `hours ${esc(c.hours)}` : '', duty ? `listens ${duty[0]} s of every ${every}` : ''].filter(Boolean).join(' · ');
+  const page = c.source === 'page';
+  const editRow = editing === c.id ? `
+      <div class="grid" style="margin-top:8px">
+        <div><label>Name</label><input id="eName" type="text" value="${esc(c.name)}"></div>
+        <div><label>New stream address (blank keeps it)</label><input id="eUrl" type="text" spellcheck="false"></div>
+        <div><label>Listening hours</label><input id="eHours" type="text" value="${esc(c.hours || '')}" placeholder="all day"></div>
+        <div><label>Listen</label><select id="eDuty">${['', '60/300', '30/300', '60/600'].map(v => `<option value="${v}" ${v === (c.duty || '') ? 'selected' : ''}>${({'': 'All the time', '60/300': '1 minute of every 5', '30/300': '30 seconds of every 5 minutes', '60/600': '1 minute of every 10'})[v]}</option>`).join('')}</select></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button data-save="${c.id}">Save</button><button class="ghost" data-cancel="1">Cancel</button></div>
+      <div class="err" id="eErr"></div>` : '';
+  return `<div class="cam">
+    <div class="row" style="justify-content:space-between">
+      <div><h3>${esc(c.name)} <span class="pill ${cls}">${label}</span> ${c.paired ? '' : '<span class="pill warn">not in Chirp yet</span>'}</h3>
+        <div class="mute"><code>${esc(c.address)}</code>${c.codec ? ` · ${esc(c.codec)} ${c.source_rate ? (c.source_rate / 1000).toFixed(1) + ' kHz' : ''}` : ''}${sched ? ' · ' + sched : ''}</div></div>
+      <div class="row">${page ? `
+        <button class="ghost" data-pause="${c.id}" data-p="${c.paused ? 0 : 1}">${c.paused ? 'Resume' : 'Pause'}</button>
+        <button class="ghost" data-edit="${c.id}">Edit</button>
+        <button class="danger" data-del="${c.id}">Remove</button>` : '<span class="mute">from bridge.yaml</span>'}</div>
+    </div>
+    <div style="margin-top:6px">${c.state === 'connected' ? meter(c.level_dbfs) : ''}</div>
+    <div class="mute">${c.events || 0} sounds · ${c.uploaded || 0} sent${c.failed ? ` · ${c.failed} failed` : ''}${c.with_speech ? ` · ${c.with_speech} with voices removed` : ''}</div>
+    ${c.error && c.state !== 'connected' ? `<div class="err">${esc(c.error)}</div>` : ''}
+    ${(c.advice || []).length ? `<ul class="adv">${c.advice.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}
+    ${editRow}
+  </div>`;
+}
+function render() {
+  const s = state;
+  show('paired', s.paired); show('unpaired', !s.paired);
+  const pf = $('pairForm');
+  if (s.paired) { $('pairAgain').appendChild(pf); } else { $('unpaired').after(pf); }
+  $('bname').textContent = s.bridge_name || ''; $('bserver').textContent = s.server_url || '';
+  if (s.server_url) $('srv').value = s.server_url;
+  $('chirpErr').textContent = s.chirp_error || '';
+  show('addCard', s.paired);
+  $('camCount').textContent = s.cameras.length ? `${s.cameras.length}` : '';
+  $('cams').innerHTML = s.cameras.length ? s.cameras.map(camRow).join('')
+    : `<p class="mute">${s.paired ? 'No cameras yet. Add one below.' : 'Pair with Chirp, then add cameras.'}</p>`;
+  $('speech').checked = !!s.speech_filter; $('ver').textContent = 'chirp-bridge ' + s.version;
+  document.querySelectorAll('[data-pause]').forEach(b => b.onclick = async () => { await act(() => api('/api/cameras/' + b.dataset.pause, { paused: b.dataset.p === '1' }, 'PATCH')); });
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editing = b.dataset.edit; render(); });
+  document.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => { editing = null; render(); });
+  document.querySelectorAll('[data-save]').forEach(b => b.onclick = async () => {
+    const body = { name: $('eName').value, hours: $('eHours').value, duty: $('eDuty').value };
+    if ($('eUrl').value.trim()) body.url = $('eUrl').value.trim();
+    try { await api('/api/cameras/' + b.dataset.save, body, 'PATCH'); editing = null; await load(); } catch (e) { $('eErr').textContent = e.message; }
+  });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    const c = s.cameras.find(x => x.id === b.dataset.del);
+    if (!confirm(`Remove ${c.name}? It stops listening and its station is removed from Chirp. Recordings already in Chirp stay.`)) return;
+    await act(() => api('/api/cameras/' + b.dataset.del, {}, 'DELETE'));
+  });
+}
+async function act(fn) { try { await fn(); } catch (e) { alert(e.message); } await load(); }
+async function load() {
+  const s = await api('/api/state');
+  show('setup', !!s.setup_needed); show('unlock', !s.setup_needed && !s.authed); show('app', !!s.authed); show('lock', !!s.authed);
+  if (!s.authed) return;
+  state = s;
+  if (!editing) render();
+}
+$('setupBtn').onclick = async () => { try { await api('/api/ui/setup', { password: $('setupPw').value }); load(); } catch (e) { $('setupErr').textContent = e.message; } };
+$('unlockBtn').onclick = async () => { try { await api('/api/ui/login', { password: $('unlockPw').value }); $('unlockPw').value = ''; load(); } catch (e) { $('unlockErr').textContent = e.message; } };
+$('unlockPw').onkeydown = (e) => { if (e.key === 'Enter') $('unlockBtn').click(); };
+$('lock').onclick = async () => { await api('/api/ui/logout', {}); load(); };
+$('pairBtn').onclick = async () => {
+  const b = $('pairBtn'); b.disabled = true; $('pairErr').textContent = '';
+  try { const r = await api('/api/pair', { server_url: $('srv').value, code: $('code').value }); $('code').value = ''; await load(); }
+  catch (e) { $('pairErr').textContent = e.message; }
+  b.disabled = false;
+};
+function testResult(r) {
+  if (!r.ok) return `<div class="err">${esc(r.error || 'No sound came through.')}</div>`;
+  return `<div class="ok">Sound is coming through: ${esc(r.codec || '')} ${r.source_rate ? (r.source_rate / 1000).toFixed(1) + ' kHz' : ''}${r.level_dbfs !== undefined && r.level_dbfs !== null ? ', level ' + Number(r.level_dbfs).toFixed(0) + ' dBFS' : ''}.</div>
+    ${(r.advice || []).length ? `<ul class="adv">${r.advice.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}`;
+}
+$('testBtn').onclick = async () => {
+  const b = $('testBtn'); b.disabled = true; $('addErr').textContent = ''; $('testOut').innerHTML = '<p class="mute">Listening (up to 30 s for cloud cameras)…</p>';
+  try { $('testOut').innerHTML = testResult(await api('/api/probe', { url: $('aUrl').value })); }
+  catch (e) { $('testOut').innerHTML = ''; $('addErr').textContent = e.message; }
+  b.disabled = false;
+};
+$('addBtn').onclick = async () => {
+  const b = $('addBtn'); b.disabled = true; $('addErr').textContent = '';
+  try {
+    await api('/api/cameras', { name: $('aName').value, url: $('aUrl').value, hours: $('aHours').value, duty: $('aDuty').value });
+    ['aName', 'aUrl', 'aHours'].forEach(id => $(id).value = ''); $('aDuty').value = ''; $('testOut').innerHTML = '';
+    await load();
+  } catch (e) { $('addErr').textContent = e.message; }
+  b.disabled = false;
+};
+$('aName').oninput = () => {
+  const v = $('aName').value;
+  if (/:\/\/|^\s*rtsps?:|^\s*\S+:\S+@/i.test(v)) { $('aUrl').value = v.trim(); $('aName').value = ''; $('addErr').textContent = 'That was the stream address, so it moved to the address box. Give the camera a plain name.'; }
+};
+function useUrl(u) { $('aUrl').value = u; $('aUrl').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('aName').focus(); }
+$('discBtn').onclick = async () => {
+  const b = $('discBtn'); b.disabled = true; $('discMsg').textContent = 'Searching (a few seconds)…'; $('discOut').innerHTML = '';
+  try {
+    const r = await api('/api/discover', {});
+    $('discMsg').textContent = r.found.length ? `${r.found.length} found` : 'Nothing answered. Try the IP box below, and check the bridge runs on host networking.';
+    $('discOut').innerHTML = r.found.map((f, i) => `<div class="found"><div class="row" style="justify-content:space-between">
+        <div><b>${esc(f.name || f.model || f.ip)}</b> <span class="mute">${esc(f.ip || '')}${f.brand ? ' · ' + esc(f.brand) : ''} · ${esc(f.via || '')}</span></div>
+        ${f.url ? `<button class="ghost" data-use="${i}">Use address</button>` : `<button class="ghost" data-ip="${i}">Find its stream</button>`}</div>
+        ${f.url ? `<code>${esc(f.url)}</code>` : ''}</div>`).join('');
+    $('discOut').querySelectorAll('[data-use]').forEach(x => x.onclick = () => useUrl(r.found[+x.dataset.use].url));
+    $('discOut').querySelectorAll('[data-ip]').forEach(x => x.onclick = () => {
+      $('fIp').value = r.found[+x.dataset.ip].ip; $('fIp').closest('details').open = true; $('fUser').focus(); });
+  } catch (e) { $('discMsg').textContent = e.message; }
+  b.disabled = false;
+};
+$('findBtn').onclick = async () => {
+  const b = $('findBtn'); b.disabled = true; $('findMsg').textContent = 'Trying addresses…'; $('findOut').innerHTML = '';
+  try {
+    const r = await api('/api/find', { ip: $('fIp').value, user: $('fUser').value, password: $('fPw').value });
+    $('findMsg').textContent = r.ok ? `Found it (${esc(r.codec || 'audio')}) after ${r.tried} tries.` : `None of ${r.tried} usual addresses gave sound.${r.error ? ' Last error: ' + r.error : ''}`;
+    $('findOut').innerHTML = r.ok ? `<div class="row" style="margin-top:6px"><code style="flex:1">${esc(r.url.replace(/\/\/[^@/]*@/, '//***@'))}</code><button class="ghost" id="useFound">Use</button></div>` : '';
+    if (r.ok) $('useFound').onclick = () => useUrl(r.url);
+  } catch (e) { $('findMsg').textContent = e.message; }
+  b.disabled = false;
+};
+$('speech').onchange = async () => { try { const r = await api('/api/settings', { speech_filter: $('speech').checked }); alert(r.note); } catch (e) { alert(e.message); } };
+$('chgPw').onclick = async () => { try { await api('/api/ui/password', { old: $('oldPw').value, new: $('newPw').value }); location.reload(); } catch (e) { $('pwErr').textContent = e.message; } };
+load(); setInterval(() => { if (state && !document.hidden && !editing) load().catch(() => {}); }, 5000);
+</script>
+</body>
+</html>

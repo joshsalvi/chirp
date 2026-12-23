@@ -84,7 +84,7 @@ def _validate_device_key(api_key: str, db: Session) -> dict:
     s = db.query(AppSettings).filter(AppSettings.id == 1).first()
     keys = s.device_api_keys or [] if s else []
     for k in keys:
-        if k.get("key") == api_key:
+        if k.get("key") == api_key and k.get("kind") != "bridge":   # bridge keys only add cameras (api/bridges.py)
             return k
     raise HTTPException(status_code=401, detail="Invalid device API key")
 
@@ -290,6 +290,8 @@ class DeviceOut(BaseModel):
     last_recording_at: Optional[datetime] = None  # computed per-request, not a stored column
     source_status: Optional[Dict[str, Any]] = None  # bridge cameras: state, level, advice
     sync_paused: Optional[bool] = False  # Bird Buddy feeder / Haikubox: imports paused (NULL on old rows = not paused)
+    bridge_name: Optional[str] = None    # camera added from a Chirp Network Bridge's page
+    bridge_url: Optional[str] = None     # that page's LAN address (Open bridge)
 
     class Config:
         from_attributes = True
@@ -1153,6 +1155,17 @@ def list_devices(db: Session = Depends(get_db)):
         last_rec_map = {device_id: ts for device_id, ts in rows}
         for d in devices:
             d.last_recording_at = last_rec_map.get(d.id)
+
+    # Cameras added from a Chirp Network Bridge's page: link back to it.
+    try:
+        from .bridges import bridge_links
+        links = bridge_links(db)
+        for d in devices:
+            link = links.get(d.api_key_id) if d.api_key_id else None
+            if link:
+                d.bridge_name, d.bridge_url = link["bridge_name"], link["bridge_url"]
+    except Exception as e:  # never break the device list over a link
+        logger.warning("bridge links: %s", e)
 
     return devices
 

@@ -668,6 +668,7 @@ def _is_media_path(path: str) -> bool:
         r"|night-calls/(upload|accepting)"
         r"|night-calls/[^/]+/(audio|spectrogram)"
         r"|devices/pair"
+        r"|bridge/"                      # Chirp Network Bridge: own key or one-time code (api/bridges.py)
         r"|devices/[^/]+/(config|heartbeat)"
         r"|devices/discover"
         r"|devices/push-credentials"
@@ -1036,6 +1037,9 @@ app.include_router(_public_share.router, prefix="/api/v1", tags=["shares"])
 app.include_router(_public_share.public_router, tags=["shares"])
 app.include_router(_station_setup.router, prefix="/api/v1", tags=["devices"])
 app.include_router(_station_setup.public_router, tags=["devices"])
+from .api import bridges as _bridges
+app.include_router(_bridges.router, prefix="/api/v1", tags=["devices"])
+app.include_router(_bridges.public_router, tags=["devices"])
 from .api import support as support_router
 app.include_router(support_router.router, prefix="/api/v1/support", tags=["support"])
 

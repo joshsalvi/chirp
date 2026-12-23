@@ -64,13 +64,15 @@ def _live(entry: dict) -> bool:
 
 
 @contextlib.contextmanager
-def open_code(code: str) -> Iterator[Tuple[Optional[object], Optional[dict]]]:
-    """(db, key entry) for a live setup code, else (None, None)."""
+def open_code(code: str, kinds: Tuple[Optional[str], ...] = (None, "pi")) -> Iterator[Tuple[Optional[object], Optional[dict]]]:
+    """(db, key entry) for a live setup code of one of these kinds, else
+    (None, None). Pi codes by default: a bridge's code never yields an
+    install script with the bridge key in it."""
     from ..models import AppSettings
     with open_site_db(code) as db:
         s = db.query(AppSettings).first() if db is not None else None
         for k in (s.device_api_keys or []) if s else []:
-            if k.get("setup_code") == code and _live(k):
+            if k.get("setup_code") == code and k.get("kind") in kinds and _live(k):
                 yield db, k
                 return
         yield None, None

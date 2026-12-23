@@ -926,6 +926,42 @@ function ThirdPartyDeviceRow({ d, onUpdated }) {
 
 const CAMERA_STATE = { sleeping: 'Outside listening hours', connected: 'Listening', probing: 'Connecting', reconnecting: 'Reconnecting', faulted: 'Not connected', registered: 'Starting' }
 
+// Chirp Network Bridges paired from their own page (admins): open, see when
+// they last checked in, unpair. Removing a bridge keeps its cameras.
+function BridgesList({ hasCameras }) {
+  const [bridges, setBridges] = useState([])
+  const [confirm, setConfirm] = useState(null)
+  const load = () => api.bridges.list().then(setBridges).catch(() => setBridges([]))
+  useEffect(() => { load(); const t = setInterval(load, 30000); return () => clearInterval(t) }, [hasCameras])
+  if (!bridges.length) return null
+  const remove = async (b) => {
+    try { await api.bridges.remove(b.id); setConfirm(null); load() } catch (e) { alert(e.message) }
+  }
+  return (
+    <div className="card p-0 overflow-hidden">
+      <div className="px-4 py-2.5 text-xs uppercase tracking-wide text-gray-500 border-b border-surface-700">Network bridges</div>
+      {bridges.map(b => (
+        <div key={b.id} className="px-4 py-2.5 text-sm flex items-center justify-between gap-3 border-b border-surface-800 last:border-0">
+          <div className="min-w-0">
+            <span className="text-gray-200">{b.name}</span>
+            <span className="text-xs text-gray-500 ml-2">
+              {b.paired ? [`${b.cameras} camera${b.cameras === 1 ? '' : 's'}`, b.last_seen && `checked in ${timeAgo(b.last_seen)}`, b.version && `v${b.version}`].filter(Boolean).join(' · ')
+                : 'waiting to be paired'}</span>
+          </div>
+          <div className="flex items-center gap-3 text-xs flex-shrink-0">
+            {b.url && <a href={b.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-chirp-400"><ExternalLink size={12}/> Open</a>}
+            {confirm === b.id ? (
+              <span className="flex items-center gap-2 text-gray-400">Unpair? Its cameras keep working.
+                <button className="text-red-400" onClick={() => remove(b)}>Unpair</button>
+                <button onClick={() => setConfirm(null)}>Keep</button></span>
+            ) : <button className="text-gray-600 hover:text-red-400" onClick={() => setConfirm(b.id)} aria-label={`Unpair ${b.name}`}><Trash2 size={13}/></button>}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 function CameraDeviceRow({ d, onUpdated, onDeleted }) {
   const [confirm, setConfirm] = useState(false)
   const st = d.source_status || {}
@@ -942,6 +978,10 @@ function CameraDeviceRow({ d, onUpdated, onDeleted }) {
         </div>
         <div className="flex items-center gap-3 text-xs text-gray-500 flex-shrink-0">
           {d.status === 'online' && st.state === 'connected' && <LevelMeter db={st.level_dbfs}/>}
+          {d.bridge_url && (
+            <a href={d.bridge_url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-chirp-400 hover:text-chirp-300"
+               title={`${d.bridge_name || 'Bridge'} page (works on the bridge's network)`}><ExternalLink size={12}/> Open bridge</a>
+          )}
           {confirm ? (
             <span className="flex items-center gap-2">
               <button className="text-red-400" onClick={remove}>Remove</button>
@@ -1521,6 +1561,7 @@ function DevicesInner() {
         onDeleted={handleDeleted}
         Row={CameraDeviceRow}
       />
+      <BridgesList hasCameras={devices.some(d => d.birdnet_backend === 'bridge')}/>
       <ThirdPartyDeviceGroup
         label="Bird Buddy"
         icon={BirdBuddyIcon}

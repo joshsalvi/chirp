@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.6.5.c',
+  version: '0.6.6.a',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.5.19.l',
@@ -37,6 +37,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.6.6.a', summary: 'The camera bridge has its own web page: pair it once with a code, then add, test, pause and remove cameras there.' },
     { version: '0.6.5.c', summary: 'Night flight call analysis runs hundreds of times faster, so a night of audio is done in under an hour.' },
     { version: '0.6.5.b', summary: 'Much lower server CPU at idle; pause individual Bird Buddy feeders and Haikuboxes; camera setup catches common mistakes, and the bridge waits for slow cloud cameras.' },
     { version: '0.6.5.a', summary: 'The camera bridge finds more cameras, runs as a Home Assistant add-on, and sends lossless audio at about a third of the size.' },
@@ -124,6 +125,7 @@ export const ERA_SUMMARIES = {
 }
 
 export const GROUP_SUMMARIES = {
+  '0.6.6': 'Bridge web page: pair once, manage every camera from one place.',
   '0.6.5': 'Bridge: wider camera discovery, Home Assistant add-on, lossless FLAC uploads.',
   '0.6.4': 'Network microphones, recommended cameras, and duty-cycle listening.',
   '0.6.3': 'Find a camera\'s stream address, and listening hours for cameras.',

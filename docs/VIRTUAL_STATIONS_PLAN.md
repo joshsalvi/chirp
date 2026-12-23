@@ -20,7 +20,7 @@ A bridge camera is a normal station: it pairs with its own station key and uploa
 2b. **Done (0.6.2, bridge 0.3.0):** camera state, live level, format and advice in Devices and Add a camera. The iPhone and iPad apps show the same Devices page, so cameras appear there too.
 3. **Done (0.6.3, bridge 0.4.0):** ONVIF discovery, brand stream addresses with `--find`, listening hours.
    **Done (0.6.4, bridge 0.5.0):** duty cycle, network microphones documented (any FFmpeg audio stream).
-   Done in 0.6.5.c: mDNS discovery (`_rtsp._tcp`) next to ONVIF; Home Assistant add-on preview (not yet installed on a live Home Assistant); FLAC uploads.
+   Done in 0.6.6.a: mDNS discovery (`_rtsp._tcp`) next to ONVIF; Home Assistant add-on preview (not yet installed on a live Home Assistant); FLAC uploads.
    Codec test, 68 recent recordings with detections, BirdNET scores at 0.5 or above:
 
    | Codec | Size vs 16-bit WAV | Same species list | Missed / extra | Mean score change |
@@ -33,3 +33,7 @@ A bridge camera is a normal station: it pairs with its own station key and uploa
 
    Decision: FLAC. Opus changes what BirdNET hears even at 128k.
 4. Perch v2 worker and a calibrated BirdNET + Perch consensus.
+
+## 0.6.6.a: bridge web page
+
+One bridge, many cameras, set up from the bridge's page on port 8095. Chirp makes a one-time pairing code (15 minutes); the bridge trades it for a bridge key (a `device_api_keys` entry with kind `bridge`), then creates an ordinary camera key per camera, so each camera pairs and uploads exactly as before. Bridge keys are refused by every station endpoint, and `/install/<code>` only serves Pi codes. Camera addresses never leave the bridge. Devices shows an Open bridge link per camera and a list of bridges (unpair keeps the cameras running).

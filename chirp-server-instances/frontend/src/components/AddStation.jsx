@@ -173,6 +173,92 @@ function Step({ n, title, children, done }) {
   )
 }
 
+// Cameras through the Chirp Network Bridge's own page: run it once, pair it
+// with a one-time code, then add cameras there. Their addresses stay on the bridge.
+function BridgeSetup({ onAdded }) {
+  const [name, setName] = useState('Network bridge')
+  const [made, setMade] = useState(null)
+  const [paired, setPaired] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const [copied, setCopied] = useState('')
+  const [now, setNow] = useState(Date.now())
+  const run = 'docker run -d --name chirp-bridge --restart unless-stopped --network host \\\n  -v /mnt/user/appdata/chirp-bridge:/data joshsalvi/chirp-bridge'
+  const make = async () => {
+    setBusy(true); setError(null)
+    try {
+      const origin = /^https?:$/.test(window.location.protocol) ? window.location.origin : undefined
+      setMade(await api.devices.bridgeCode(name.trim() || 'Network bridge', origin)); setPaired(null)
+      hapticEvent('success')
+    } catch (e) { setError(e.message) } finally { setBusy(false) }
+  }
+  useEffect(() => {
+    if (!made || paired) return
+    let stop = false
+    const tick = async () => {
+      try {
+        const b = (await api.bridges.list()).find(x => x.id === made.bridge_id)
+        if (stop) return
+        if (b?.paired) { setPaired(b); hapticEvent('success'); onAdded?.(); return }
+      } catch { /* keep polling */ }
+      if (!stop) setTimeout(tick, 4000)
+    }
+    const t = setTimeout(tick, 3000)
+    return () => { stop = true; clearTimeout(t) }
+  }, [made, paired])
+  useEffect(() => { if (!made || paired) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t) }, [made, paired])
+  const left = made ? Math.max(0, Math.round((new Date(made.expires_at).getTime() - now) / 1000)) : 0
+  const copy = async (text, what) => {
+    try { await navigator.clipboard.writeText(text); setCopied(what); setTimeout(() => setCopied(''), 1600) } catch { /* no clipboard */ }
+  }
+  const Copyable = ({ text, what, mono = true }) => (
+    <div className="flex gap-2 items-start">
+      <code className={`flex-1 min-w-0 rounded-lg bg-surface-900 border border-surface-600 px-3 py-2 ${mono ? 'text-[11px]' : 'text-base tracking-wide'} text-chirp-300 whitespace-pre-wrap break-all select-all`}>{text}</code>
+      <button className="btn-secondary flex items-center gap-1.5 flex-shrink-0" onClick={() => copy(text, what)}>
+        {copied === what ? <><Check size={13}/> Copied</> : <><Copy size={13}/> Copy</>}</button>
+    </div>
+  )
+  return (
+    <ol className="p-5 space-y-5">
+      <Step n={1} title="Run the bridge once">
+        <p>On a computer that stays on, on the same network as your cameras (Unraid, a NAS, a Pi). On Unraid: <b>Apps → Chirp-Bridge</b>, or run:</p>
+        <Copyable text={run} what="run"/>
+        <p className="text-xs text-gray-500">One bridge handles many cameras. Already running one for a single camera? Update it; the page comes with the new version.</p>
+      </Step>
+      <Step n={2} title="Open its page">
+        <p>Go to <code className="text-chirp-300">http://that-computer:8095</code> and set a password for the page.</p>
+      </Step>
+      <Step n={3} title="Pair it with Chirp" done={!!paired}>
+        {!made ? (
+          <div className="flex gap-2">
+            <input className="input flex-1" value={name} onChange={e => setName(e.target.value)} aria-label="Bridge name" maxLength={60}/>
+            <button className="btn-primary flex items-center gap-1.5" onClick={make} disabled={busy}>
+              {busy ? <Loader2 size={13} className="animate-spin"/> : null} Make pairing code</button>
+          </div>
+        ) : paired ? (
+          <p className="text-chirp-300 flex items-center gap-1.5"><CheckCircle2 size={14}/> <b>{paired.name}</b> is paired.</p>
+        ) : left > 0 ? (
+          <div className="space-y-2">
+            <p>On the bridge page, paste:</p>
+            <p className="text-xs text-gray-500">Chirp address</p><Copyable text={made.server} what="server"/>
+            <p className="text-xs text-gray-500">Pairing code (works once, {Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')} left)</p>
+            <Copyable text={made.code} what="code" mono={false}/>
+            <p className="text-xs text-gray-500 flex items-center gap-1.5"><Loader2 size={12} className="animate-spin"/> Waiting for the bridge…</p>
+          </div>
+        ) : (
+          <div className="flex items-center gap-3"><p className="text-amber-300">That code expired.</p>
+            <button className="btn-secondary" onClick={make}>Make a new one</button></div>
+        )}
+        {error && <p className="text-red-400 text-xs">{error}</p>}
+      </Step>
+      <Step n={4} title="Add cameras on the bridge page">
+        <p>Name each camera and paste its stream address; <b>Test address</b> checks that sound comes through. Each one shows up here under Cameras.
+          Addresses and camera passwords stay on the bridge.</p>
+      </Step>
+    </ol>
+  )
+}
+
 export default function AddStation({ onClose, onAdded }) {
   const [kind, setKind] = useState('pi')
   const [name, setName] = useState('')
@@ -236,7 +322,13 @@ export default function AddStation({ onClose, onAdded }) {
             </button>
           ))}
         </div>
-        {kind === 'camera' ? <CameraSetup onAdded={onAdded}/> : <ol className="p-5 space-y-5">
+        {kind === 'camera' ? <>
+          <BridgeSetup onAdded={onAdded}/>
+          <details className="px-5 pb-5 text-sm text-gray-400">
+            <summary className="cursor-pointer text-gray-300">Advanced: one camera without the bridge page</summary>
+            <CameraSetup onAdded={onAdded}/>
+          </details>
+        </> : <ol className="p-5 space-y-5">
           <Step n={1} title="Get the parts">
             <ul className="list-disc pl-4 space-y-0.5">{PARTS.map(p => <li key={p}>{p}</li>)}</ul>
           </Step>

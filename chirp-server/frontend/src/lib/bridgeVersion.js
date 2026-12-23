@@ -1,6 +1,6 @@
 // Newest Chirp Network Bridge (chirp-bridge/chirp_bridge/bridge.py __version__).
 // Bump with each bridge release; stations report it as "bridge X.Y.Z".
-export const BRIDGE_LATEST = '0.6.1'
+export const BRIDGE_LATEST = '0.7.0'
 
 const parts = v => String(v || '').split('.').map(n => parseInt(n, 10) || 0)
 

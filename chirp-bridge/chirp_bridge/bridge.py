@@ -37,7 +37,7 @@ import numpy as np
 from .network_source import BLOCK_SECONDS, NetworkAudioSource, redact
 from .voice import MIN_SPEECH_S, VoiceCheck
 
-__version__ = "0.6.1"
+__version__ = "0.7.0"
 logger = logging.getLogger("chirp_bridge")
 RATE = 48000
 
@@ -170,7 +170,7 @@ def config_problems(cfg: dict) -> list[str]:
 
 
 def server_takes_flac(version: str) -> bool:
-    """Chirp servers accept FLAC uploads from 0.6.5.c."""
+    """Chirp servers accept FLAC uploads from 0.6.6.a."""
     try:
         parts = [int(x) for x in version.split(".")[:3]]
     except (ValueError, AttributeError):
@@ -339,7 +339,7 @@ class CameraStation:
         with a duty cycle only for its "on" seconds. The stream is closed the
         rest of the time, freeing the camera's stream slot."""
         t = now or time.localtime()
-        want = in_hours(self.hours, t.tm_hour * 60 + t.tm_min)
+        want = not getattr(self, "paused", False) and in_hours(self.hours, t.tm_hour * 60 + t.tm_min)
         if want and self.duty:
             on, every = self.duty
             want = (int(time.mktime(t)) % every) < on
@@ -347,7 +347,7 @@ class CameraStation:
             self.start()
         elif not want and getattr(self, "running", False):
             self.stop()
-            self.source._set("sleeping")
+            self.source._set("paused" if getattr(self, "paused", False) else "sleeping")
 
     def status(self, public: bool = False) -> dict:
         """public=True leaves out the stream address (it stays at home)."""
@@ -373,8 +373,9 @@ def load_config(path: str) -> dict:
         cfg = {"server_url": e.get("CHIRP_SERVER_URL", "https://ourchirp.com"),
                "cameras": [{"name": e.get("CAMERA_NAME", "Camera"), "url": e.get("CAMERA_URL"),
                             "api_key": e.get("STATION_KEY")}] if e.get("CAMERA_URL") else []}
-    if not cfg.get("server_url") or not cfg.get("cameras"):
-        raise SystemExit("config needs server_url and at least one camera")
+    cfg.setdefault("cameras", [])
+    if not cfg.get("server_url") and cfg["cameras"]:
+        raise SystemExit("config needs server_url")
     for c in cfg["cameras"]:
         for k in ("name", "url", "api_key"):
             if not c.get(k):
@@ -408,42 +409,50 @@ def main(argv=None) -> None:
             raise SystemExit(str(e))
         return
     cfg = load_config(a.config)
-    problems = config_problems(cfg)
-    if problems:
-        for msg in problems:
-            logger.error(msg)
-        raise SystemExit("Fix the settings above and start the bridge again.")
+    if cfg["cameras"]:
+        problems = config_problems(cfg)
+        if problems:
+            for msg in problems:
+                logger.error(msg)
+            raise SystemExit("Fix the settings above and start the bridge again.")
+    from .fleet import Fleet, Store
+    store = Store(os.environ.get("BRIDGE_DATA", "/data"))
     gate = GateSettings(**(cfg.get("gate") or {}))
-    voice = VoiceCheck() if cfg.get("speech_filter", True) else None
-    stations = [CameraStation(c, cfg["server_url"], gate, verify_tls=cfg.get("verify_tls", True), voice=voice)
-                for c in cfg["cameras"]]
-    for st in stations:
-        try:
-            st.pair()
-        except Exception as e:  # noqa: BLE001
-            logger.warning("%s: %s (will still try to upload)", st.name, e)
-        st.check_stream()
-        st.apply_schedule()
-    started = time.time()
+    use_voice = cfg.get("speech_filter", store.data.get("speech_filter", True))
+    voice = VoiceCheck() if use_voice else None
+
+    def make(c: dict):
+        # Page cameras carry the server they were added to; file cameras use the file's.
+        return CameraStation(c, c.get("server_url") or cfg.get("server_url") or "https://ourchirp.com",
+                             gate, verify_tls=cfg.get("verify_tls", True), voice=voice)
+
+    fleet = Fleet(make)
+    for i, c in enumerate(cfg["cameras"]):
+        fleet.add({**c, "id": f"file-{i}"}, source="file")
+    for c in store.data["cameras"]:
+        if store.data.get("server_url"):
+            fleet.add({**c, "server_url": store.data["server_url"]})
+    port = int(os.environ.get("BRIDGE_UI_PORT", "8095") or 0)
+    page = None
+    if port:
+        from .web import start_page
+        page = start_page(store, fleet, port)
+    elif not cfg["cameras"]:
+        raise SystemExit("No cameras: set CAMERA_URL and STATION_KEY, list cameras in bridge.yaml, or turn on the web page (BRIDGE_UI_PORT).")
     try:
         n = 0
         while True:
-            # Schedules are checked every 5 s. Check-ins go every 10 s for the
-            # first 5 minutes, so Add a camera shows a live level while you
-            # set it up, then every minute.
+            # Schedules every 5 s; check-ins every 10 s for the first 5 minutes
+            # (Add a camera shows a live level while you set it up), then every minute.
             time.sleep(5)
             n += 1
-            for st in stations:
-                st.apply_schedule()
-            if n % (2 if time.time() - started < 300 else 12) == 0:
-                for st in stations:
-                    st.heartbeat()
+            fleet.tick(n)
+            if page and n % 12 == 1:
+                page.bridge_heartbeat()
             if n % 60 == 0:
-                logger.info("status %s", json.dumps([s.status() for s in stations]))
+                logger.info("status %s", json.dumps([st.status() for _, st in fleet.snapshot()]))
     except KeyboardInterrupt:
-        for st in stations:
-            st.stop()
-
+        fleet.stop_all()
 
 if __name__ == "__main__":
     main()

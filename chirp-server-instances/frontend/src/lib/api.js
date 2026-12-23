@@ -601,10 +601,15 @@ export const api = {
     }),
   },
 
+  bridges: {
+    list: () => request('/bridges'),
+    remove: (id) => request(`/bridges/${id}`, { method: 'DELETE' }),
+  },
   devices: {
     list: () => request('/devices'),
     // Add a station: a new key and the one-line command for the Pi (services/station_setup.py).
     cameraKey: (name, serverUrl) => request('/devices/camera-key', { method: 'POST', body: JSON.stringify({ name, server_url: serverUrl }) }),
+    bridgeCode: (name, serverUrl) => request('/devices/bridge-code', { method: 'POST', body: JSON.stringify({ name, server_url: serverUrl }) }),
     setupCode: (name, serverUrl) => request('/devices/setup-code', { method: 'POST',
       body: JSON.stringify({ name, server_url: serverUrl }) }),
     get: (id) => request(`/devices/${id}`),

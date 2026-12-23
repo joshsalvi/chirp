@@ -5,6 +5,22 @@ It runs on your home network, listens to each camera's audio, and sends only
 the moments with sound in them to your Chirp server over HTTPS. No port
 forwarding, no GPU; the server identifies the birds.
 
+
+## Web page (easiest)
+
+Run one bridge, then manage every camera from its page:
+
+    docker run -d --name chirp-bridge --restart unless-stopped --network host \
+      -v /path/to/chirp-bridge-data:/data joshsalvi/chirp-bridge
+
+1. Open `http://that-computer:8095` and set a password for the page.
+2. In Chirp: **Devices → Add a station → Camera or network mic → Make pairing code**. Paste the Chirp address and code into the page (works once, for 15 minutes).
+3. Add cameras: name, stream address, **Test address**, **Add camera**. Search the network or try the usual brand paths if you don't know the address.
+
+What the page stores in `/data/bridge.json` (mode 600): the page password (salted PBKDF2 hash), the bridge's Chirp key, and each camera's name, address and station key. Chirp only ever gets names and status. The bridge starts as root only to make `/data` writable, then runs as `nobody`.
+
+`BRIDGE_UI_PORT=0` turns the page off. Cameras from `bridge.yaml` or the environment variables below still work and show on the page as read-only.
+
 ## Find a camera's address
 
     docker run --rm --network host joshsalvi/chirp-bridge --discover          # ONVIF cameras on your network

@@ -1,4 +1,4 @@
-"""Stations on the home network are reached over LAN first (0.6.5.c)."""
+"""Stations on the home network are reached over LAN first (0.6.6.a)."""
 from types import SimpleNamespace
 
 

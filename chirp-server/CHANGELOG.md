@@ -1,3 +1,11 @@
+## 0.6.6.a — 2026-12-23 — FEATURE — Bridge web page
+
+- chirp-bridge 0.7.0: its own web page (port 8095) to pair with Chirp, find cameras (ONVIF, mDNS, usual brand paths), test, add, edit, pause and remove them; one bridge handles many cameras.
+- Add a station → Camera or network mic: run the bridge, then **Make pairing code** (one use, 15 minutes); the single-camera method moved under Advanced.
+- Devices: each bridge camera has an **Open bridge** link; a Network bridges list shows check-ins, version and camera count, and can unpair a bridge (its cameras keep working).
+- Bridge keys can only add, rename and remove their own cameras; station endpoints and Pi install scripts refuse them. Camera addresses and passwords stay on the bridge.
+- Unraid template: host networking, a Data folder and the web page; the single-camera fields are now optional (Advanced). Home Assistant add-on opens the page from its Web UI button.
+
 ## 0.6.5.c — 2026-12-23 — CRITICAL — Night calls 366× faster
 
 - Nighthawk (night flight calls): TensorFlow's oneDNN path is off; it made each 1-second window take 5.86 s instead of 0.016 s on the server's CPU, so 7.5 hours of night audio a day took days and kept every core busy.
