@@ -1,3 +1,11 @@
+## 0.6.5.a — 2026-12-23 — FEATURE — Bridge discovery, Home Assistant add-on, FLAC uploads
+
+- Uploads accept lossless FLAC; the server turns it into the same 16-bit WAV on arrival, bit for bit.
+- chirp-bridge 0.6.0: sends FLAC to servers on 0.6.5 or later (about 37% of the WAV size, identical BirdNET results); `upload_format: wav` keeps WAV.
+- chirp-bridge: `--discover` also asks mDNS (`_rtsp._tcp`), so cameras and mics that skip ONVIF show up.
+- chirp-bridge: Home Assistant add-on preview (config.yaml, repository.yaml); cameras are set in the add-on's options.
+- Codec test on 68 recordings: FLAC matched WAV on every species and score; Opus 128k changed the species list on 10% of clips, 64k on 19%, 32k on 46%.
+
 ## 0.6.4.b — 2026-12-23 — BUGFIX — Sitemap open to crawlers
 
 - robots.txt now allows /sitemap.xml (it was covered by the catch-all Disallow, so search engines could be refused the sitemap).

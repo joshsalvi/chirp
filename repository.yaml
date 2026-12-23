@@ -1,0 +1,5 @@
+# Home Assistant add-on repository: Settings → Add-ons → Add-on Store → ⋮ → Repositories,
+# add https://github.com/joshsalvi/chirp
+name: Chirp
+url: https://github.com/joshsalvi/chirp
+maintainer: Joshua Salvi <josh.salvi@gmail.com>

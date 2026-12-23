@@ -57,3 +57,48 @@ def test_duty_cycle():
     st.apply_schedule(time.localtime(base + 40))        # after it
     st.apply_schedule(time.localtime(base + 305))       # next cycle
     assert calls == ["start", "stop", "start"]
+
+
+def test_parse_mdns_answer():
+    import socket
+    import struct
+    from chirp_bridge.discover import _qname, parse_mdns
+    inst = "backyard-mic._rtsp._tcp.local"
+    def rr(name, rtype, rdata):
+        return _qname(name) + struct.pack("!HHIH", rtype, 1, 120, len(rdata)) + rdata
+    txt = b"".join(bytes([len(x)]) + x for x in (b"path=/mic",))
+    pkt = struct.pack("!6H", 0, 0x8400, 0, 4, 0, 0) + \
+        rr("_rtsp._tcp.local", 12, _qname(inst)) + \
+        rr(inst, 33, struct.pack("!HHH", 0, 0, 8554) + _qname("zero.local")) + \
+        rr(inst, 16, txt) + rr("zero.local", 1, socket.inet_aton("192.168.1.77"))
+    got = parse_mdns(pkt, "192.168.1.77")
+    assert got == [{"ip": "192.168.1.77", "name": "backyard-mic", "model": None, "brand": None,
+                    "url": "rtsp://192.168.1.77:8554/mic", "via": "mdns"}]
+    assert parse_mdns(b"\x00\x01", "1.2.3.4") == []
+
+
+def test_home_assistant_options_load(tmp_path):
+    import json
+    from chirp_bridge.bridge import CameraStation, GateSettings, load_config
+    opts = {"server_url": "https://ourchirp.com", "speech_filter": True,
+            "cameras": [{"name": "Back", "url": "rtsp://u:p@10.0.0.5:554/s", "api_key": "k", "hours": "05:00-21:00"}]}
+    p = tmp_path / "options.json"
+    p.write_text(json.dumps(opts))
+    cfg = load_config(str(p))
+    st = CameraStation(cfg["cameras"][0], cfg["server_url"], GateSettings(), uploader=lambda *a: None)
+    assert st.hours == (300, 1260) and st.duty is None
+
+
+def test_flac_roundtrip_and_version_gate():
+    import io
+    import numpy as np
+    import soundfile as sf
+    from chirp_bridge.bridge import flac_bytes, server_takes_flac
+    t = np.arange(48000 * 2) / 48000
+    x = (0.3 * np.sin(2 * np.pi * 3000 * t)).astype(np.float32)
+    b = flac_bytes(x, 48000)
+    assert b[:4] == b"fLaC"
+    y, sr = sf.read(io.BytesIO(b), dtype="int16")
+    assert sr == 48000 and np.array_equal(y, (np.clip(x, -1, 1) * 32767).astype("<i2"))
+    assert server_takes_flac("0.6.5.a") and server_takes_flac("1.0.0.a")
+    assert not server_takes_flac("0.6.5.a") and not server_takes_flac("") and not server_takes_flac(None)

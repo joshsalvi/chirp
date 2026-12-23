@@ -37,7 +37,7 @@ import numpy as np
 from .network_source import BLOCK_SECONDS, NetworkAudioSource, redact
 from .voice import MIN_SPEECH_S, VoiceCheck
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 logger = logging.getLogger("chirp_bridge")
 RATE = 48000
 
@@ -118,6 +118,38 @@ def in_hours(hours: Optional[tuple], minute_of_day: int) -> bool:
     return a <= minute_of_day < b if a < b else (minute_of_day >= a or minute_of_day < b)
 
 
+def flac_bytes(samples: np.ndarray, rate: int) -> bytes:
+    """Lossless FLAC of the clip (about a third of the WAV's size for outdoor
+    audio; BirdNET scores are identical, see docs/VIRTUAL_STATIONS_PLAN.md)."""
+    import os
+    import shutil
+    import subprocess
+    import tempfile
+    pcm = (np.clip(samples, -1, 1) * 32767).astype("<i2").tobytes()
+    # A file, not a pipe: ffmpeg seeks back to write the sample count in the header.
+    fd, path = tempfile.mkstemp(suffix=".flac")
+    os.close(fd)
+    try:
+        r = subprocess.run([shutil.which("ffmpeg") or "ffmpeg", "-y", "-loglevel", "error", "-f", "s16le",
+                            "-ar", str(rate), "-ac", "1", "-i", "pipe:0", "-c:a", "flac", path],
+                           input=pcm, capture_output=True, timeout=60)
+        if r.returncode != 0:
+            raise RuntimeError(r.stderr.decode(errors="replace")[:200] or "flac encode failed")
+        with open(path, "rb") as f:
+            return f.read()
+    finally:
+        os.unlink(path)
+
+
+def server_takes_flac(version: str) -> bool:
+    """Chirp servers accept FLAC uploads from 0.6.5.a."""
+    try:
+        parts = [int(x) for x in version.split(".")[:3]]
+    except (ValueError, AttributeError):
+        return False
+    return parts >= [0, 6, 5]
+
+
 def wav_bytes(samples: np.ndarray, rate: int) -> bytes:
     pcm = (np.clip(samples, -1, 1) * 32767).astype("<i2")
     buf = io.BytesIO()
@@ -141,6 +173,7 @@ class CameraStation:
         self.hours = parse_hours(cfg.get("hours"))
         self.duty = parse_duty(cfg.get("duty"))
         self.verify_tls = verify_tls
+        self.upload_format = (cfg.get("upload_format") or "auto").lower()   # auto | flac | wav
         self.s = gate
         self.gate = EnergyGate(RATE, gate)
         keep = int((gate.pre_roll + 60) / BLOCK_SECONDS)
@@ -201,9 +234,12 @@ class CameraStation:
                 speech = secs >= MIN_SPEECH_S
                 meta["privacy"] = {"speech": speech, "speech_seconds": secs}
                 self.voiced += int(speech)
-        name = f"{self.name.replace(' ', '_')}_{ts.strftime('%Y%m%d_%H%M%S')}.wav"
+        stem = f"{self.name.replace(' ', '_')}_{ts.strftime('%Y%m%d_%H%M%S')}"
         try:
-            self.upload(name, wav_bytes(samples, RATE), meta)
+            if self.upload_format == "flac":
+                self.upload(stem + ".flac", flac_bytes(samples, RATE), meta)
+            else:
+                self.upload(stem + ".wav", wav_bytes(samples, RATE), meta)
             self.uploaded += 1
         except Exception as e:  # noqa: BLE001
             self.failed += 1
@@ -214,7 +250,7 @@ class CameraStation:
         import requests
         r = requests.post(f"{self.server_url}/api/v1/recordings/upload",
                           headers={"X-API-Key": self.api_key},
-                          files={"file": (filename, wav, "audio/wav")},
+                          files={"file": (filename, wav, "audio/flac" if filename.endswith(".flac") else "audio/wav")},
                           data={"metadata": json.dumps(meta)}, timeout=60, verify=self.verify_tls)
         if r.status_code >= 300:
             raise RuntimeError(f"HTTP {r.status_code}: {r.text[:200]}")
@@ -228,6 +264,13 @@ class CameraStation:
         if r.status_code >= 300:
             raise RuntimeError(f"pairing failed: HTTP {r.status_code}: {r.text[:200]}")
         self.device_id = r.json().get("device_id")
+        if self.upload_format == "auto":
+            try:
+                v = requests.get(f"{self.server_url}/api/v1/health", timeout=15, verify=self.verify_tls).json().get("version", "")
+            except Exception:  # noqa: BLE001
+                v = ""
+            self.upload_format = "flac" if server_takes_flac(v) else "wav"
+            logger.info("%s: uploading %s (server %s)", self.name, self.upload_format.upper(), v or "unknown")
 
     def check_stream(self) -> None:
         """One setup check at start (codec, rate, advice) for the Devices page."""
@@ -323,7 +366,7 @@ def main(argv=None) -> None:
     if a.discover:
         from .discover import discover
         cams = discover()
-        print(json.dumps(cams, indent=2) if cams else "No ONVIF cameras answered. Run the bridge with --network host, and check ONVIF is on in the camera's app.")
+        print(json.dumps(cams, indent=2) if cams else "Nothing answered (ONVIF or mDNS). Run the bridge with --network host, and check ONVIF is on in the camera's app.")
         return
     if a.find:
         from .discover import try_brands

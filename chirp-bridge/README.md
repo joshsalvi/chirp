@@ -30,3 +30,11 @@ and alerts like any Chirp station.
 
 Audio stays on your network unless a sound rises above the background. Speech
 filtering (drop the clip, keep the bird) is planned for the next release.
+
+## Home Assistant (preview)
+
+Settings → Add-ons → Add-on Store → ⋮ → Repositories, add `https://github.com/joshsalvi/chirp`, then install **Chirp Network Bridge**. In its Configuration tab, add each camera (name, stream address, station key; optional `hours` and `duty`). It runs with host networking so `--discover` style lookups and LAN cameras work.
+
+## Upload format
+
+The bridge sends lossless FLAC to servers on Chirp 0.6.5 or later (about 37% of the WAV size; BirdNET results are identical) and WAV to older ones. Set `upload_format: wav` on a camera to force WAV.

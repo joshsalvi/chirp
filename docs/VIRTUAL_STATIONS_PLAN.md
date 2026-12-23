@@ -20,5 +20,16 @@ A bridge camera is a normal station: it pairs with its own station key and uploa
 2b. **Done (0.6.2, bridge 0.3.0):** camera state, live level, format and advice in Devices and Add a camera. The iPhone and iPad apps show the same Devices page, so cameras appear there too.
 3. **Done (0.6.3, bridge 0.4.0):** ONVIF discovery, brand stream addresses with `--find`, listening hours.
    **Done (0.6.4, bridge 0.5.0):** duty cycle, network microphones documented (any FFmpeg audio stream).
-   Still open: mDNS discovery, a Home Assistant add-on, and a FLAC vs Opus upload test against BirdNET accuracy (uploads are WAV today). All need hardware or a Home Assistant install to test.
+   Done in 0.6.5.a: mDNS discovery (`_rtsp._tcp`) next to ONVIF; Home Assistant add-on preview (not yet installed on a live Home Assistant); FLAC uploads.
+   Codec test, 68 recent recordings with detections, BirdNET scores at 0.5 or above:
+
+   | Codec | Size vs 16-bit WAV | Same species list | Missed / extra | Mean score change |
+   |---|---|---|---|---|
+   | FLAC | 37% | 100% | 0 / 0 | 0.000 |
+   | Opus 128k | 15% | 90% | 4 / 3 | 0.024 |
+   | Opus 96k | 11% | 85% | 6 / 6 | 0.047 |
+   | Opus 64k | 7% | 81% | 10 / 6 | 0.081 |
+   | Opus 32k | 4% | 54% | 41 / 5 | 0.336 |
+
+   Decision: FLAC. Opus changes what BirdNET hears even at 128k.
 4. Perch v2 worker and a calibrated BirdNET + Perch consensus.

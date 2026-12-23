@@ -62,6 +62,16 @@ def test_bridge_camera_pairs_and_uploads(client, monkeypatch):
         import soundfile as sf
         assert np.abs(sf.read(rec.wav_path)[0]).max() > 0.1          # no speech: audio kept
 
+        st.upload_format = "flac"                                     # lossless upload, stored as WAV
+        st._send(audio, 1_766_400_050.0)
+        assert calls["/api/v1/recordings/upload"].status_code < 300, calls["/api/v1/recordings/upload"].text
+        db.expire_all()
+        fl = db.query(Recording).filter(Recording.device_id == dev.id).order_by(Recording.trigger_timestamp.desc()).first()
+        assert fl.id != rec.id and abs(fl.duration_seconds - 6.0) < 0.05     # stored per storage settings
+        y, sr = sf.read(fl.wav_path, dtype="int16")
+        assert sr == RATE and np.array_equal(y, (audio * 32767).astype("<i2"))   # bit-exact
+        st.upload_format = "wav"
+
         class Voice:
             def speech_seconds(self, samples, rate):
                 return 2.0

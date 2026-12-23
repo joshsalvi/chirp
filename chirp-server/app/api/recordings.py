@@ -695,6 +695,20 @@ def upload_recording(
         wav_path.unlink(missing_ok=True)
         raise HTTPException(status_code=413, detail=f"File too large: {file_size_mb:.1f} MB")
 
+    # FLAC (lossless; the Chirp Network Bridge sends it) becomes the same
+    # 16-bit WAV here, so everything after this sees a WAV as before.
+    if wav_path.suffix.lower() == ".flac":
+        try:
+            import soundfile as _sf_in
+            data, sr = _sf_in.read(str(wav_path), dtype="int16", always_2d=True)
+            flac_path, wav_path = wav_path, wav_path.with_suffix(".wav")
+            _sf_in.write(str(wav_path), data if data.shape[1] > 1 else data[:, 0], sr, subtype="PCM_16")
+            flac_path.unlink(missing_ok=True)
+            safe_filename = wav_path.name
+        except Exception as e:
+            wav_path.unlink(missing_ok=True)
+            raise HTTPException(status_code=400, detail=f"Could not read FLAC upload: {e}")
+
     # Cross-check the device-reported duration against the actual WAV file
     # rather than trusting the metadata sidecar blindly. Root cause of a
     # real reported bug: the device computes duration_seconds from
