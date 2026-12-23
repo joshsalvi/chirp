@@ -1,3 +1,7 @@
+## 0.6.6.b — 2026-12-23 — BUGFIX — Bridge code message
+
+- An expired bridge pairing code now points to Add a station → Camera or network mic.
+
 ## 0.6.6.a — 2026-12-23 — FEATURE — Bridge web page
 
 - chirp-bridge 0.7.0: its own web page (port 8095) to pair with Chirp, find cameras (ONVIF, mDNS, usual brand paths), test, add, edit, pause and remove them; one bridge handles many cameras.

@@ -37,7 +37,7 @@ class FakeChirp(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/api/v1/health":
-            return self._j(200, {"version": "0.6.6.a"})
+            return self._j(200, {"version": "0.6.6.b"})
         self._j(404)
 
     def do_POST(self):

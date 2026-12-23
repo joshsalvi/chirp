@@ -116,7 +116,7 @@ def claim(body: ClaimIn):
     code = (body.code or "").strip()
     with station_setup.open_code(code, kinds=("bridge",)) as (db, entry):
         if entry is None:
-            raise HTTPException(404, "That code isn't valid or has expired. Make a new one in Chirp: Devices → Add a station → Network bridge.")
+            raise HTTPException(404, "That code isn't valid or has expired. Make a new one in Chirp: Devices → Add a station → Camera or network mic.")
         keys = []
         for k in _settings(db).device_api_keys or []:
             if k.get("id") == entry["id"]:
