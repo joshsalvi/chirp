@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.6.3.a',
+  version: '0.6.3.b',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.5.19.l',
@@ -37,6 +37,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.6.3.b', summary: 'Uploads from stations no longer slow down the rest of the server.' },
     { version: '0.6.3.a', summary: 'The camera bridge can find a camera\'s stream address for you, and cameras can listen only part of the day.' },
     { version: '0.6.2.a', summary: 'Cameras in Devices show their state and a live sound level.' },
     { version: '0.6.1.a', summary: 'Add a camera from Devices, and camera clips with people talking keep the bird but lose the voices.' },

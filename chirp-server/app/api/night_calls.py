@@ -57,7 +57,7 @@ def night_audio_accepting(x_api_key: Optional[str] = Header(None), db: Session =
 
 
 @router.post("/upload", status_code=202)
-async def upload_night_audio(
+def upload_night_audio(
     background_tasks: BackgroundTasks,
     started_at: str = Form(..., description="UTC ISO time the chunk's first sample was recorded"),
     duration_seconds: float = Form(...),
@@ -84,7 +84,7 @@ async def upload_night_audio(
             started = started.astimezone(timezone.utc).replace(tzinfo=None)
     except ValueError:
         raise HTTPException(status_code=400, detail="started_at must be ISO 8601")
-    data = await file.read()
+    data = file.file.read()
     if not data:
         raise HTTPException(status_code=400, detail="Empty file")
     if len(data) > MAX_CHUNK_BYTES:

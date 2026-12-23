@@ -615,7 +615,7 @@ def auth_test(
     }
 
 @router.post("/upload", status_code=status.HTTP_201_CREATED)
-async def upload_recording(
+def upload_recording(
     background_tasks: BackgroundTasks,
     file: UploadFile = File(..., description="WAV audio recording"),
     metadata: str = Form(..., description="JSON metadata string"),
@@ -4999,7 +4999,7 @@ def repair_durations(
 # ── Waveform Data ─────────────────────────────────────────────────────────────
 
 @router.get("/{recording_id}/spectrogram-bounds")
-async def get_spectrogram_bounds(recording_id: str, db: Session = Depends(get_db)):
+def get_spectrogram_bounds(recording_id: str, db: Session = Depends(get_db)):
     """Return the axes bounds (left/right fractions) for aligning the waveform player."""
     rec = db.query(Recording).filter(Recording.id == recording_id).first()
     if not rec:

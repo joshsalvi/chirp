@@ -1,3 +1,8 @@
+## 0.6.3.b — 2026-12-23 — BUGFIX — Faster under load
+
+- Recording, bat, night-call and bird-photo uploads no longer hold up the rest of the server while they save (they ran on the server's main request loop). Station check-ins and settings fetches were waiting behind them, some for over a second.
+- Global Admin → Traffic → Speed shows typical and 95th-percentile times instead of an average, which a few requests left open for hours had pushed to seconds.
+
 ## 0.6.3.a — 2026-12-22 — FEATURE — Find cameras, listening hours
 
 - chirp-bridge 0.4.0: `--find CAMERA-IP USER PASSWORD` tries the usual stream addresses for Reolink, Tapo, Hikvision, Dahua/Amcrest/Lorex, Axis and Wyze/Thingino and prints the one with audio.

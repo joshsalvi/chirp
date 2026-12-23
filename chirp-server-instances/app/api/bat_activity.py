@@ -104,7 +104,7 @@ def list_bat_activity(
 
 
 @router.post("/upload")
-async def upload_bat_activity(
+def upload_bat_activity(
     background_tasks: BackgroundTasks,
     started_at: str = Form(...),
     ended_at: str = Form(...),
@@ -164,7 +164,7 @@ async def upload_bat_activity(
     wav_path = None
     file_size_bytes = None
     if file is not None:
-        data = await file.read()
+        data = file.file.read()
         if data:
             bat_dir = Path(settings.bat_clips_dir)
             bat_dir.mkdir(parents=True, exist_ok=True)

@@ -2265,7 +2265,7 @@ def list_bird_photos(profile_id: str, db: Session = Depends(get_db)):
 
 
 @router.post("/{profile_id}/photos")
-async def upload_bird_photo(
+def upload_bird_photo(
     profile_id: str,
     file: UploadFile = File(...),
     uploaded_by: Optional[str] = Query(None),
@@ -2290,7 +2290,7 @@ async def upload_bird_photo(
             detail=f"Unsupported image type '{content_type}'. Use JPEG, PNG, WebP, or GIF.",
         )
 
-    data = await file.read()
+    data = file.file.read()
     if len(data) > MAX_PHOTO_BYTES:
         raise HTTPException(status_code=400, detail="Photo exceeds 8MB limit")
     if len(data) == 0:
