@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Chirp overlay</title>
+<style>
+  /* OBS browser source: transparent page, one card per recent bird.
+     Options: ?theme=dark|light  &n=1..6  &photo=0  &conf=0  &fade=minutes (0 = never)  &corner=bl|br|tl|tr  &scale=1.0 */
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  body { font: 600 20px/1.25 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+  #wrap { position: fixed; display: flex; flex-direction: column; gap: 10px; padding: 18px; }
+  .bl { left: 0; bottom: 0; } .br { right: 0; bottom: 0; align-items: flex-end; } .tl { left: 0; top: 0; } .tr { right: 0; top: 0; align-items: flex-end; }
+  .card { display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 10px; border-radius: 14px;
+          background: rgba(12, 18, 14, .78); color: #f2f6f3; box-shadow: 0 6px 24px rgba(0,0,0,.35);
+          backdrop-filter: blur(6px); transition: opacity .8s ease, transform .6s ease; max-width: 520px; }
+  .light .card { background: rgba(255,255,255,.88); color: #142018; }
+  .card.new { animation: pop .6s ease; }
+  @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+  .card img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; flex: none; }
+  .name { font-size: 1.05em; }
+  .sci { font: italic 500 .72em/1.2 Georgia, serif; opacity: .75; }
+  .meta { font-weight: 500; font-size: .66em; opacity: .7; margin-top: 2px; }
+  .gone { opacity: 0 !important; }
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<script>
+const qs = new URLSearchParams(location.search)
+const opt = { theme: qs.get('theme') || 'dark', n: Math.max(1, Math.min(6, +qs.get('n') || 3)), photo: qs.get('photo') !== '0',
+              conf: qs.get('conf') !== '0', fade: qs.has('fade') ? +qs.get('fade') : 30, corner: qs.get('corner') || 'bl', scale: +qs.get('scale') || 1 }
+const wrap = document.getElementById('wrap')
+wrap.className = opt.corner; document.body.className = opt.theme === 'light' ? 'light' : ''
+document.body.style.fontSize = (20 * opt.scale) + 'px'
+const token = location.pathname.split('/').filter(Boolean).pop()
+let shown = ''
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+function ago(t) {
+  const m = Math.round((Date.now() - new Date(t)) / 60000)
+  return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`
+}
+async function tick() {
+  try {
+    const r = await fetch(`/api/v1/overlay/${encodeURIComponent(token)}/latest?n=${opt.n}`, { cache: 'no-store' })
+    if (!r.ok) return
+    const d = (await r.json()).detections || []
+    const live = opt.fade > 0 ? d.filter(x => Date.now() - new Date(x.time) < opt.fade * 60000) : d
+    const key = live.map(x => x.common_name + x.time).join('|')
+    if (key === shown) { document.querySelectorAll('.meta span').forEach((el, i) => live[i] && (el.textContent = ago(live[i].time))); return }
+    const first = live[0] && !shown.startsWith(live[0].common_name + live[0].time)
+    shown = key
+    wrap.innerHTML = live.map((x, i) => `<div class="card${i === 0 && first ? ' new' : ''}">
+      ${opt.photo && x.photo ? `<img src="${esc(x.photo)}" alt="" referrerpolicy="no-referrer">` : ''}
+      <div><div class="name">${esc(x.common_name)}</div>${x.scientific_name ? `<div class="sci">${esc(x.scientific_name)}</div>` : ''}
+      <div class="meta"><span>${ago(x.time)}</span>${opt.conf ? ` · ${Math.round(x.confidence * 100)}%` : ''}</div></div></div>`).join('')
+  } catch (e) { /* keep the last cards on a network blip */ }
+}
+tick(); setInterval(tick, 5000)
+</script>
+</body>
+</html>

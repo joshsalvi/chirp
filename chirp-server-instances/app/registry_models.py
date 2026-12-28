@@ -10,7 +10,7 @@ the per-instance database.py, and ARCHITECTURE.md for the full design.
 import uuid
 import secrets
 from datetime import datetime
-from sqlalchemy import Column, String, DateTime, Boolean, Integer, ForeignKey, Float, Text
+from sqlalchemy import Column, String, DateTime, Boolean, Integer, ForeignKey, Float, Text, JSON
 from sqlalchemy.orm import relationship
 from .registry_db import RegistryBase
 
@@ -214,4 +214,27 @@ class SupportMessage(RegistryBase):
     page = Column(String, nullable=True)
     message = Column(Text, nullable=False)
     ip = Column(String, nullable=True)
-    done = Column(Boolean, default=False)
+    done = Column(Boolean, default=False)              # kept for old rows; status is the source of truth
+    # Threads (0.6.7): the sender reads and answers replies with token, from
+    # any Chirp server (self-hosted ones relay to ourchirp.com).
+    status = Column(String, nullable=True, index=True)  # open | done | deleted (None on old rows: from done)
+    token = Column(String, nullable=True)                # sender's secret for the thread
+    origin = Column(String, nullable=True)               # "ourchirp.com", or the relaying server's address
+    app_version = Column(String, nullable=True)
+    updated_at = Column(DateTime, nullable=True, index=True)
+    last_from = Column(String, nullable=True)            # user | admin: who wrote last
+    admin_unread = Column(Boolean, default=True)
+    attachments = Column(JSON, nullable=True)            # [{id, name, size, type}] on the first message
+
+
+class SupportReply(RegistryBase):
+    """A message in a support thread after the first one (SupportMessage)."""
+    __tablename__ = "support_replies"
+
+    id = Column(String, primary_key=True, default=new_uuid)
+    message_id = Column(String, nullable=False, index=True)
+    created_at = Column(DateTime, default=datetime.utcnow, index=True)
+    author = Column(String, nullable=False)        # user | admin
+    author_name = Column(String, nullable=True)
+    body = Column(Text, nullable=False)
+    attachments = Column(JSON, nullable=True)

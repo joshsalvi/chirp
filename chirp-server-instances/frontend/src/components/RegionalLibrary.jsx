@@ -11,6 +11,7 @@ import { Search, RefreshCw, MapPin, ExternalLink, CheckCircle, AlertCircle, Cale
 import { api, mediaUrl } from '../lib/api'
 import { BirdIcon, BatIcon } from './BirdBatIcons'
 import { useRevealMore } from '../lib/useRevealMore'
+import { BirdName } from '../lib/birdNames'
 
 // ── Constants ──────────────────────────────────────────────────────────────────
 const MONTHS_SHORT = ['J','F','M','A','M','J','J','A','S','O','N','D']
@@ -120,7 +121,7 @@ const SpeciesCard = memo(function SpeciesCard({ sp, label, viewMonth }) {
           <Link {...profileLink}
             className="text-sm font-semibold truncate leading-snug transition-colors hover:text-accent"
             style={{ color: 'var(--text-primary)' }}>
-            {sp.common_name}
+            <BirdName name={sp.common_name}/>
           </Link>
           <div className="flex items-center gap-1 flex-shrink-0">
             <span className={`badge ${style.badge}`}>{label === 'Detected Here' ? '✓' : label}</span>
@@ -168,7 +169,7 @@ const BatSpeciesCard = memo(function BatSpeciesCard({ sp }) {
           <Link {...profileLink}
             className="text-sm font-semibold truncate leading-snug transition-colors hover:text-accent"
             style={{ color: 'var(--text-primary)' }}>
-            {sp.common_name}
+            <BirdName name={sp.common_name}/>
           </Link>
           <span className="text-xs font-mono flex-shrink-0" style={{ color: 'var(--text-tertiary)' }}>
             {Math.round((sp.max_confidence || 0) * 100)}%

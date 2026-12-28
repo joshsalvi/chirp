@@ -8,6 +8,7 @@ import { Bell, Bird, Mail, Plus, Smartphone, Trash2, Check, AlertCircle, Radio }
 import { api } from '../lib/api'
 import { native, isApp, deviceName } from '../native'
 import { PushNotificationSection } from './UserProfile'
+import { BirdName } from '../lib/birdNames'
 
 // "Every day at 9 PM, covering that day" — the site's digest hour (local).
 function digestWhen(h) {
@@ -119,7 +120,7 @@ function Watches({ watches, onChange }) {
         <ul className="mb-3 divide-y" style={{ borderColor: 'var(--border-subtle)' }}>
           {watches.map(w => (
             <li key={w.id} className="flex items-center gap-2 py-2">
-              <span className="text-sm flex-1 min-w-0 truncate" style={{ color: w.mode === 'off' ? 'var(--text-tertiary)' : 'var(--text-primary)' }}>{w.common_name}</span>
+              <span className="text-sm flex-1 min-w-0 truncate" style={{ color: w.mode === 'off' ? 'var(--text-tertiary)' : 'var(--text-primary)' }}><BirdName name={w.common_name}/></span>
               <select className="input text-xs" style={{ width: 'auto', padding: '4px 8px' }} value={w.mode}
                       onChange={e => setWatchMode(w, e.target.value)} aria-label={`When to notify for ${w.common_name}`}>
                 <option value="every">Every time</option>

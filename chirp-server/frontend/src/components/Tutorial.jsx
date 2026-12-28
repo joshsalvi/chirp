@@ -425,6 +425,24 @@ const ALL_SECTIONS = [
             ))}
           </div>
         </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="card p-4">
+            <p className="text-sm font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>🔒 Your data stays yours</p>
+            <p className="text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              Recordings, detections and your life list live on this server, whether it runs at home or on
+              ourchirp.com. No ads and no data sales. Export to eBird, CSV or WAV, or back up everything from
+              Settings, whenever you like.
+            </p>
+          </div>
+          <div className="card p-4">
+            <p className="text-sm font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>🧰 From birders to tinkerers</p>
+            <p className="text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
+              Just want the birds? The Dashboard and Life List are all you need. Want more? Hook it up to
+              Home Assistant over MQTT, chart it in Grafana, put an overlay on your feeder stream, or add
+              home cameras as stations.
+            </p>
+          </div>
+        </div>
       </div>
     ),
   },
@@ -931,7 +949,9 @@ const ALL_SECTIONS = [
           {[
             { icon: '🎨', title: 'Themes', sub: '25 built-in themes, or make and save your own' },
             { icon: '🗂️', title: 'Card Defaults', sub: 'Choose whether collapsible cards start expanded or collapsed, app-wide' },
-            { icon: '📍', title: 'Location', sub: 'Under Detection; sets the expected species and Field Guide data' },
+            { icon: '📍', title: 'Location', sub: 'Asked for on a new site; sets expected species, time zone and units (°C/°F, km/mi)' },
+            { icon: '🌐', title: 'Bird Name Language', sub: '43 languages, for the whole site or just this device' },
+            { icon: '🏠', title: 'MQTT, Home Assistant, OBS & Prometheus', sub: 'Send detections to Home Assistant, keep a detection log, stream an overlay, or chart it in Grafana' },
             { icon: '🔑', title: 'eBird API Key', sub: 'Enables regional bird data' },
             { icon: '🧠', title: 'Detection Model', sub: 'BirdNET v3 (default; with owl checks) or BirdNET 2.4, plus confidence & sensitivity tuning' },
             { icon: '📦', title: 'Archive & Auto-Delete', sub: 'Two separate timers by age; see Tips below' },

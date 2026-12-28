@@ -23,6 +23,8 @@ import { accountLabel, useAccountLabel } from './lib/accountLabel'
 import { WHATS_NEW } from './lib/whatsNew'
 import ScrollToTop from './components/ScrollToTop'
 import TVLinkPage from './components/TVLink'
+import LocationRequired from './components/LocationRequired'
+import { BirdNamesProvider } from './lib/birdNames'
 // lazy() that can be loaded ahead of time: once preload() has finished, the
 // page renders straight away instead of flashing the Suspense fallback.
 function lazyPage(factory) {
@@ -52,6 +54,7 @@ const LifeList           = lazyPage(() => import('./components/LifeList'))
 const RegionalLibrary    = lazyPage(() => import('./components/RegionalLibrary'))
 const UserManagement     = lazyPage(() => import('./components/UserManagement'))
 const GlobalAdmin        = lazyPage(() => import('./components/GlobalAdmin'))
+const SupportInbox       = lazyPage(() => import('./components/SupportInbox'))
 const UserProfile        = lazyPage(() => import('./components/UserProfile'))
 const AllNotes           = lazyPage(() => import('./components/AllNotes'))
 const Notifications      = lazyPage(() => import('./components/Notifications'))
@@ -903,6 +906,7 @@ export default function App() {
             {refreshing && <span className="sr-only">Refreshing</span>}
           </div>
         )}
+        {!isDemo && authChecked && <LocationRequired isAdmin={!requiresAuth || currentUser?.role === 'admin'}/>}
         <main ref={mainRef} className="flex-1 overflow-y-auto main-clear-nav md:pb-0" key={`${location.pathname}:${refreshCount}`}
               style={{ overscrollBehavior: 'contain', paddingTop: refreshing ? REFRESH_BAND : 0, transform: shift ? `translateY(${shift}px)` : undefined,
                        transition: shift ? 'none' : 'padding-top .25s ease, transform .25s ease' }}>
@@ -912,7 +916,7 @@ export default function App() {
                 <div className="text-sm" style={{ color: 'var(--text-tertiary)' }}>Loading…</div>
               </div>
             }>
-              <Routes>
+              <BirdNamesProvider><Routes>
                 <Route path="/"               element={<Dashboard currentUser={currentUser} requiresAuth={requiresAuth} onDashboardModeChange={mode => setCurrentUser(u => u ? { ...u, dashboard_mode: mode } : u)}/>}/>
                 <Route path="/recordings"     element={<RecordingsList/>}/>
                 <Route path="/recordings/:id" element={<RecordingDetail/>}/>
@@ -925,6 +929,7 @@ export default function App() {
                 <Route path="/settings"       element={<SettingsPage currentUser={currentUser}/>}/>
                 <Route path="/users"          element={<UserManagement/>}/>
                 <Route path="/global-admin"   element={<GlobalAdmin/>}/>
+                <Route path="/admin/support"  element={<SupportInbox/>}/>
                 <Route path="/profile"        element={<UserProfile/>}/>
                 <Route path="/tv"             element={<TVLinkPage/>}/>
                 <Route path="/notes"          element={<AllNotes/>}/>
@@ -943,7 +948,7 @@ export default function App() {
                 <Route path="/logs"          element={<Logs/>}/>
                 <Route path="/techdocs"      element={<TechDocs/>}/>
                 <Route path="/share/:token"   element={<OldShareLink/>}/>
-              </Routes>
+              </Routes></BirdNamesProvider>
             </Suspense>
           </ErrorBoundary>
         </main>

@@ -209,6 +209,7 @@ class Page:
                              "failed", "with_speech", "noise_floor_db")}})
         from .bridge import __version__
         return {"authed": True, "version": __version__, "server_url": d.get("server_url"),
+                "default_server": os.environ.get("BRIDGE_DEFAULT_SERVER") or "https://ourchirp.com",
                 "paired": bool(d.get("bridge_key")), "bridge_name": d.get("bridge_name"),
                 "chirp_error": d.get("chirp_error"), "speech_filter": d.get("speech_filter", True), "cameras": cams}
 

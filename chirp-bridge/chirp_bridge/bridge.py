@@ -37,7 +37,7 @@ import numpy as np
 from .network_source import BLOCK_SECONDS, NetworkAudioSource, redact
 from .voice import MIN_SPEECH_S, VoiceCheck
 
-__version__ = "0.7.0"
+__version__ = "0.7.1"
 logger = logging.getLogger("chirp_bridge")
 RATE = 48000
 
@@ -170,7 +170,7 @@ def config_problems(cfg: dict) -> list[str]:
 
 
 def server_takes_flac(version: str) -> bool:
-    """Chirp servers accept FLAC uploads from 0.6.6.b."""
+    """Chirp servers accept FLAC uploads from 0.6.7.a."""
     try:
         parts = [int(x) for x in version.split(".")[:3]]
     except (ValueError, AttributeError):

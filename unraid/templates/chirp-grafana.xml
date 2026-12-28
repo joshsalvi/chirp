@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Chirp-Grafana</Name>
+  <Repository>joshsalvi/chirp-grafana:latest</Repository>
+  <Registry>https://hub.docker.com/r/joshsalvi/chirp-grafana</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://forums.unraid.net/topic/201069-support-joshsalvi-chirp-bird-and-bat-call-detection/</Support>
+  <Project>https://github.com/joshsalvi/chirp</Project>
+  <Overview>Grafana with a ready-made Chirp dashboard: detections per hour, species today, top species over 30 days, station status and server load. Prometheus is built in and keeps 90 days of history. Point it at your Chirp metrics link and open the page.</Overview>
+  <Description>In Chirp: Settings → MQTT, Home Assistant, OBS and Prometheus → Make link, then paste it below. Sign in as admin / admin the first time and change the password. Works with any Chirp server you can reach, including ourchirp.com.</Description>
+  <Category>HomeAutomation:Tools:Utilities</Category>
+  <TemplateURL>https://raw.githubusercontent.com/joshsalvi/unraid-templates/main/templates/chirp-grafana.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/joshsalvi/unraid-templates/main/icon.png</Icon>
+  <WebUI>http://[IP]:[PORT:3000]/</WebUI>
+  <Config Name="Web port" Target="3000" Default="3030" Mode="tcp" Description="Grafana page." Type="Port" Display="always" Required="true" Mask="false">3030</Config>
+  <Config Name="Data" Target="/var/lib/grafana" Default="/mnt/user/appdata/chirp-grafana" Mode="rw" Description="Grafana settings and Prometheus history." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/chirp-grafana</Config>
+  <Config Name="Metrics link" Target="CHIRP_METRICS_URL" Default="" Mode="" Description="Your Chirp metrics link (https://…/metrics/…)." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Site name" Target="CHIRP_SITE_LABEL" Default="Chirp" Mode="" Description="Label on the dashboard." Type="Variable" Display="always" Required="false" Mask="false">Chirp</Config>
+  <Config Name="Check every" Target="CHIRP_SCRAPE_INTERVAL" Default="60s" Mode="" Description="How often to read the metrics." Type="Variable" Display="advanced" Required="false" Mask="false">60s</Config>
+  <Config Name="Keep history" Target="CHIRP_RETENTION" Default="90d" Mode="" Description="How long Prometheus keeps data." Type="Variable" Display="advanced" Required="false" Mask="false">90d</Config>
+</Container>

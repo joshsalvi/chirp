@@ -21,6 +21,7 @@ import { useTz } from '../lib/time'
 import Comments from './Comments'
 import UnifiedCard from './UnifiedCard'
 import { cartoDarkUrl } from '../lib/mapTiles'
+import { BirdName } from '../lib/birdNames'
 
 const MONTHS_SHORT = ['J','F','M','A','M','J','J','A','S','O','N','D']
 const MONTHS_FULL = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
@@ -1954,7 +1955,7 @@ export default function BirdProfile() {
           )}
           <div className="absolute bottom-0 left-0 right-0 p-5 flex items-end justify-between pointer-events-none">
             <div className="inline-block px-3 py-1.5 -mx-3 -my-1.5 rounded-lg" style={{ background: 'rgba(0,0,0,0.38)' }}>
-              <h1 className="text-3xl font-bold text-white" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.6)' }}>{profile.common_name}</h1>
+              <h1 className="text-3xl font-bold text-white" style={{ textShadow: '0 1px 6px rgba(0,0,0,0.6)' }}><BirdName name={profile.common_name}/></h1>
               <p className="text-base italic text-gray-300 mt-0.5" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.6)' }}>{profile.scientific_name}</p>
             </div>
             <span className="pointer-events-auto"><ConsBadge status={profile.conservation_status} authority={profile.conservation_authority}/></span>

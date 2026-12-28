@@ -148,11 +148,32 @@ async function sendRequestOnce(path, options = {}) {
   return res.json()
 }
 
+// Multipart (files) and file downloads that need the sign-in header.
+async function sendForm(path, fd, method = 'POST') {
+  const token = tokenStore.get()
+  const res = await fetch(`${BASE}${path}`, { method, body: fd, headers: token ? { Authorization: 'Bearer ' + token } : {} })
+  let j = null
+  try { j = await res.json() } catch { /* empty */ }
+  if (!res.ok) throw new Error((j && (typeof j.detail === 'string' ? j.detail : j.error)) || `HTTP ${res.status}`)
+  return j
+}
+async function getBlob(path) {
+  const token = tokenStore.get()
+  const res = await fetch(`${BASE}${path}`, { headers: token ? { Authorization: 'Bearer ' + token } : {} })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return res.blob()
+}
+
 export const api = {
   health: () => request('/health'),
 
   support: {
     send: (body) => request('/support', { method: 'POST', body: JSON.stringify(body) }),
+    start: (fd) => sendForm('/support/threads', fd),
+    thread: (id, token) => request(`/support/threads/${id}?token=${encodeURIComponent(token)}`),
+    answer: (id, fd) => sendForm(`/support/threads/${id}/messages`, fd),
+    file: (id, fid, token) => getBlob(`/support/threads/${id}/files/${fid}?token=${encodeURIComponent(token)}`),
+    diagnostics: () => request('/support/diagnostics'),
   },
 
   notifications: {
@@ -515,6 +536,18 @@ export const api = {
     }),
   },
 
+  outputs: {
+    mqttTest: () => request('/settings/outputs/mqtt-test', { method: 'POST' }),
+    detectionLog: (lines = 200) => request(`/settings/outputs/detection-log?lines=${lines}`),
+    overlayToken: () => request('/settings/outputs/overlay-token', { method: 'POST' }),
+    overlayOff: () => request('/settings/outputs/overlay-token', { method: 'DELETE' }),
+    metricsToken: () => request('/settings/outputs/metrics-token', { method: 'POST' }),
+    metricsOff: () => request('/settings/outputs/metrics-token', { method: 'DELETE' }),
+  },
+  species: {
+    languages: () => request('/species/languages'),
+    names: (locale) => request(`/species/names?locale=${encodeURIComponent(locale)}`),
+  },
   bridges: {
     list: () => request('/bridges'),
     remove: (id) => request(`/bridges/${id}`, { method: 'DELETE' }),
@@ -586,6 +619,7 @@ export const api = {
     sendTestDigestEmail:  () => request('/settings/test-digest-email',   { method: 'POST' }),
     update: (body) => request('/settings', { method: 'PUT', body: JSON.stringify(body) }),
     searchLocation: (q) => request(`/settings/location/search?q=${encodeURIComponent(q)}`),
+    locale: (lat, lon) => request(`/settings/location/locale?lat=${lat}&lon=${lon}`),
     deletedCount:   () => request('/settings/deleted-count'),
     cleanupDeleted: (deleteFiles = true) => request(`/settings/cleanup-deleted?delete_files=${deleteFiles}`, { method: 'POST' }),
     emptyCount:     () => request('/settings/empty-recordings-count'),

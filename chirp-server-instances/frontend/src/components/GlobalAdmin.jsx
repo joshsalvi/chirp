@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Shield, Users, Home, Trash2, Plus, X, ChevronDown, Check, RefreshCw, UserPlus, Upload, Radio, Laptop, Inbox } from 'lucide-react'
 import { api } from '../lib/api'
-import SupportMessagesCard from './SupportMessages'
+import { SupportSummaryCard } from './SupportInbox'
 // ourchirp.com's own tabs; an empty list in everyone else's build.
 import { websiteTabsFirst, websiteTabsLast } from '../website/WebsiteAdmin'
 
@@ -695,7 +695,7 @@ function UsersTab() {
 }
 
 function MessagesTab() {
-  return <SupportMessagesCard/>
+  return <SupportSummaryCard/>
 }
 
 const TABS = [

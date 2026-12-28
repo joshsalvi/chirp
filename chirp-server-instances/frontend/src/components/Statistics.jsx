@@ -12,6 +12,7 @@ import UnifiedCard from './UnifiedCard'
 import { isCardOpen, setCardOpen } from '../lib/cardState'
 import { CHART_ANIMATION } from '../lib/motion'
 import InView from './InView'
+import { BirdName } from '../lib/birdNames'
 
 const METRIC_KEY = 'chirp:stats:metric'
 const EXCLUDE_BATS_KEY = 'chirp:stats:excludeBats'
@@ -589,7 +590,7 @@ export default function Statistics() {
                         {s.photo_url ? <img src={mediaUrl(s.photo_url)} alt="" className="w-full h-full object-cover"/> : <BirdIcon size={14} style={{ color: 'var(--text-tertiary)' }}/>}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}>{s.common_name}</p>
+                        <p className="text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}><BirdName name={s.common_name}/></p>
                         {s.scientific_name && <p className="text-xs italic truncate" style={{ color: 'var(--text-tertiary)' }}>{s.scientific_name}</p>}
                       </div>
                       <div className="flex items-center gap-1 flex-shrink-0" style={{ color: i === 0 ? '#f59e0b' : 'var(--text-secondary)' }}>
@@ -612,7 +613,7 @@ export default function Statistics() {
                         {s.photo_url ? <img src={mediaUrl(s.photo_url)} alt="" className="w-full h-full object-cover"/> : <BirdIcon size={14} style={{ color: 'var(--text-tertiary)' }}/>}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}>{s.common_name}</p>
+                        <p className="text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}><BirdName name={s.common_name}/></p>
                         {s.scientific_name && <p className="text-xs italic truncate" style={{ color: 'var(--text-tertiary)' }}>{s.scientific_name}</p>}
                       </div>
                       <div className="flex items-center gap-1 flex-shrink-0" style={{ color: i === 0 ? '#c4b5fd' : 'var(--text-secondary)' }}>
@@ -683,7 +684,7 @@ export default function Statistics() {
                         <div className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: 'var(--bg-card)' }}>
                           <BatIcon size={14} style={{ color: 'var(--text-tertiary)' }}/>
                         </div>
-                        <p className="text-sm font-medium flex-1 truncate" style={{ color: 'var(--text-primary)' }}>{s.common_name}</p>
+                        <p className="text-sm font-medium flex-1 truncate" style={{ color: 'var(--text-primary)' }}><BirdName name={s.common_name}/></p>
                         <span className="text-sm font-bold flex-shrink-0" style={{ color: i === 0 ? '#4ade80' : 'var(--text-secondary)' }}>{s.count}</span>
                       </div>
                     ))}
@@ -774,7 +775,7 @@ export default function Statistics() {
                     <div className="px-3 py-2 rounded-xl text-xs shadow-xl"
                          style={{ background:'var(--bg-card)', border:'1px solid var(--border-default)' }}>
                       <p className="font-semibold" style={{ color:'#34d399' }}>{d.total} species</p>
-                      {d.species && <p style={{ color:'var(--text-secondary)' }}>{d.species}</p>}
+                      {d.species && <p style={{ color:'var(--text-secondary)' }}><BirdName name={d.species}/></p>}
                       <p style={{ color:'var(--text-tertiary)' }}>{d.date}</p>
                     </div>
                   )

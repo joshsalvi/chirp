@@ -5,6 +5,7 @@ import { Search, ExternalLink, Award, Calendar, TrendingUp, X, Download, Chevron
 import { BirdIcon, BatIcon } from './BirdBatIcons'
 import { api } from '../lib/api'
 import { useRevealMore } from '../lib/useRevealMore'
+import { BirdName } from '../lib/birdNames'
 
 const MONTHS_FULL  = ['January','February','March','April','May','June',
                       'July','August','September','October','November','December']
@@ -470,7 +471,7 @@ export default function LifeList() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-semibold truncate transition-colors group-hover:text-accent"
                           style={{ color: 'var(--text-primary)' }}>
-                      {bird.common_name}
+                      <BirdName name={bird.common_name}/>
                     </span>
                     {statusBadge && (
                       <span className={`badge ${statusBadge}`}>

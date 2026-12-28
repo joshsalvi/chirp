@@ -184,6 +184,7 @@ function render() {
   if (s.paired) { $('pairAgain').appendChild(pf); } else { $('unpaired').after(pf); }
   $('bname').textContent = s.bridge_name || ''; $('bserver').textContent = s.server_url || '';
   if (s.server_url) $('srv').value = s.server_url;
+  else if (s.default_server && !$('srv').dataset.touched) $('srv').value = s.default_server;
   $('chirpErr').textContent = s.chirp_error || '';
   show('addCard', s.paired);
   $('camCount').textContent = s.cameras.length ? `${s.cameras.length}` : '';
@@ -216,6 +217,7 @@ $('setupBtn').onclick = async () => { try { await api('/api/ui/setup', { passwor
 $('unlockBtn').onclick = async () => { try { await api('/api/ui/login', { password: $('unlockPw').value }); $('unlockPw').value = ''; load(); } catch (e) { $('unlockErr').textContent = e.message; } };
 $('unlockPw').onkeydown = (e) => { if (e.key === 'Enter') $('unlockBtn').click(); };
 $('lock').onclick = async () => { await api('/api/ui/logout', {}); load(); };
+$('srv').oninput = () => { $('srv').dataset.touched = '1' };
 $('pairBtn').onclick = async () => {
   const b = $('pairBtn'); b.disabled = true; $('pairErr').textContent = '';
   try { const r = await api('/api/pair', { server_url: $('srv').value, code: $('code').value }); $('code').value = ''; await load(); }

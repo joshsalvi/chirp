@@ -1,12 +1,36 @@
 # Chirp
 
-Bird and bat call detection for your yard. Raspberry Pi stations listen and identify birds with BirdNET; this server keeps the recordings, spectrograms, life list, alerts and the web app. It's also the server behind the Chirp iPhone app.
+Bird and bat call detection for your yard. Raspberry Pi stations listen and identify birds with BirdNET; this server keeps the recordings, spectrograms, life list, alerts and the web app. It's also the server behind the Chirp iPhone app. Your recordings and data stay on your server.
 
 - **Web app:** recordings with spectrograms, a bird library, life list, statistics, notes, alerts and a daily journal
 - **Detection:** BirdNET v3 (default) or 2.4 on the server, Nighthawk night flight calls, bat echolocation
 - **Integrations:** brings in sound from BirdWeather stations (PUC, BirdNET-Pi, BirdNET-Go) and Bird Buddy feeders and sightings from Haikubox; submits to iNaturalist; eBird for the Field Guide
 - **AI (optional):** second opinions on calls, journals and summaries with your own Anthropic, OpenAI, Gemini or local Ollama key
 - **Many sites:** one server can host several sites, each with its own users and database
+
+## Everything BirdNET-Go does, and more
+
+| | BirdNET-Go | Chirp |
+|---|:-:|:-:|
+| 24/7 realtime analysis | ✓ | ✓ every station, plus a second server pass |
+| 6,500+ species | ✓ | ✓ BirdNET v3 (11,000+) or 2.4 |
+| Local processing, your data on your server | ✓ | ✓ |
+| Web UI | ✓ | ✓ web app, PWA and iPhone app |
+| Species names in 40+ languages | ✓ | ✓ 43, per site or per device |
+| Live audio | ✓ | ✓ live detect from any station |
+| BirdWeather | ✓ | ✓ upload and import |
+| MQTT / Home Assistant | ✓ | ✓ with auto-discovery sensors |
+| OBS overlay, detection log | ✓ | ✓ |
+| Prometheus endpoint | ✓ | ✓ plus a Grafana image with a dashboard |
+| Low resource, Pi 3 and up | ✓ | ✓ stations on Pi 3/4/5, Coral optional |
+| SQLite | ✓ | ✓ one database per site |
+| Night flight calls, bats | | ✓ Nighthawk, BatDetect2 |
+| Spectrograms, life list, alerts, journals | | ✓ |
+| iNaturalist, eBird, Bird Buddy, Haikubox | | ✓ |
+| Home cameras and network mics as stations | | ✓ camera bridge |
+| Many sites and users on one server | | ✓ |
+
+Built for everyone from tinkerers to birders: a Raspberry Pi and a mic for one yard, or a hosted hub for a club.
 
 ## Quick start
 
@@ -32,6 +56,10 @@ Open `http://SERVER-IP:8768`, register with the admin username, then pair a stat
 | `TZ` | Server time zone |
 
 Data lives in `/app/data`: databases, recordings, spectrograms and photos. Put it on a disk with room to grow.
+
+## One container instead
+
+[`joshsalvi/chirp-aio`](https://hub.docker.com/r/joshsalvi/chirp-aio) adds the camera bridge. [`joshsalvi/chirp-aio-full`](https://hub.docker.com/r/joshsalvi/chirp-aio-full) adds the bridge, Grafana and Headscale + Caddy.
 
 ## Stations away from home
 

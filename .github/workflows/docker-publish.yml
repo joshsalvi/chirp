@@ -4,7 +4,9 @@ name: Publish Docker images
 # tag (v0.5.14.a, …) is pushed, or by hand from the Actions tab.
 # Needs two repository secrets: DOCKERHUB_USERNAME and DOCKERHUB_TOKEN
 # (a Docker Hub access token with Read & Write). Images go to
-# <DOCKERHUB_USERNAME>/chirp, /chirp-headscale, /chirp-caddy and /chirp-bridge.
+# <DOCKERHUB_USERNAME>/chirp, /chirp-headscale, /chirp-caddy, /chirp-bridge and
+# /chirp-grafana; then /chirp-aio and /chirp-aio-full, which start from that
+# release's chirp image.
 on:
   push:
     tags: ["v*"]
@@ -39,6 +41,10 @@ jobs:
             context: chirp-bridge
             platforms: linux/amd64,linux/arm64
             short: "Chirp Network Bridge: turns home cameras and network mics into Chirp stations."
+          - image: chirp-grafana
+            context: chirp-grafana
+            platforms: linux/amd64,linux/arm64
+            short: "Grafana and Prometheus with a Chirp dashboard: detections, species, stations."
     steps:
       - uses: actions/checkout@v4
       - name: Version
@@ -79,3 +85,73 @@ jobs:
           repository: ${{ secrets.DOCKERHUB_USERNAME }}/${{ matrix.image }}
           readme-filepath: unraid/dockerhub/${{ matrix.image }}.md
           short-description: ${{ matrix.short }}
+
+  # All-in-one images start from this release's chirp image, so they build
+  # after it (chirp-aio, then chirp-aio-full on top of it).
+  aio:
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        id: v
+        run: |
+          V="${{ github.event.inputs.version }}"
+          [ -z "$V" ] && [ "${GITHUB_REF_TYPE}" = "tag" ] && V="${GITHUB_REF_NAME#v}"
+          [ -z "$V" ] && V="$(cat chirp-server-instances/VERSION)"
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: chirp-aio
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: aio/Dockerfile
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            CHIRP_VERSION=${{ steps.v.outputs.version }}
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/chirp-aio:${{ steps.v.outputs.version }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/chirp-aio:latest
+          labels: |
+            org.opencontainers.image.title=chirp-aio
+            org.opencontainers.image.version=${{ steps.v.outputs.version }}
+            org.opencontainers.image.source=https://github.com/joshsalvi/chirp
+      - name: chirp-aio-full
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: aio-full/Dockerfile
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            CHIRP_VERSION=${{ steps.v.outputs.version }}
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/chirp-aio-full:${{ steps.v.outputs.version }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/chirp-aio-full:latest
+          labels: |
+            org.opencontainers.image.title=chirp-aio-full
+            org.opencontainers.image.version=${{ steps.v.outputs.version }}
+            org.opencontainers.image.source=https://github.com/joshsalvi/chirp
+          cache-from: type=gha,scope=pub-chirp-aio-full
+          cache-to: type=gha,mode=max,scope=pub-chirp-aio-full
+      - uses: peter-evans/dockerhub-description@v4
+        continue-on-error: true
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ secrets.DOCKERHUB_USERNAME }}/chirp-aio
+          readme-filepath: unraid/dockerhub/chirp-aio.md
+          short-description: "Chirp and the camera bridge in one container: BirdNET-Go's features and more."
+      - uses: peter-evans/dockerhub-description@v4
+        continue-on-error: true
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ secrets.DOCKERHUB_USERNAME }}/chirp-aio-full
+          readme-filepath: unraid/dockerhub/chirp-aio-full.md
+          short-description: "Chirp, camera bridge, Grafana dashboard and remote-station access in one container."

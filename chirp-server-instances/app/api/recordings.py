@@ -1349,6 +1349,10 @@ def process_recording_bg(rec_id: str):
         except Exception as _we:
             logger.warning("Bird watch alerts failed for %s: %s", rec_id, _we)
 
+        # 7. MQTT / Home Assistant and the detection log (services/detection_outputs.py)
+        from ..services import detection_outputs
+        detection_outputs.publish(db, rec_id)
+
     except Exception as e:
         logger.error("Background processing error for %s: %s", rec_id, e)
         try:

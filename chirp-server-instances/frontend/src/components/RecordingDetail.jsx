@@ -26,6 +26,7 @@ import { useSwipeNav } from '../lib/gestures'
 import { trailAround } from '../lib/recordingTrail'
 import { ShareDialog } from './ShareLinks'
 import PhotoCarousel from './PhotoCarousel'
+import { BirdName } from '../lib/birdNames'
 
 function CollapsibleSection({ title, icon: Icon, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen)
@@ -869,7 +870,7 @@ function CollapsibleLegend({ detections, isBat, colorPalette }) {
           {detections.map((det) => (
             <div key={det.id} className="flex items-center gap-1.5 px-2 py-1 rounded-full text-xs bg-surface-700 border border-surface-600">
               <div className="w-2 h-2 rounded-full" style={{ background: speciesColor(detections, det.common_name, colorPalette) }}/>
-              <span className="text-gray-300">{det.common_name}</span>
+              <span className="text-gray-300"><BirdName name={det.common_name}/></span>
               <span className="text-gray-500">{(det.start_time || 0).toFixed(1)}s</span>
             </div>
           ))}
@@ -1050,7 +1051,7 @@ function BirdnetMetadata({ recording, onReanalyze, reanalyzing = false }) {
               <div className="space-y-1">
                 {hiddenDets.slice(0, 30).map(d => (
                   <div key={d.id} className="flex items-center justify-between text-xs" style={{ color: 'var(--text-secondary)' }}>
-                    <span>{d.common_name}</span>
+                    <span><BirdName name={d.common_name}/></span>
                     <span className="font-mono" style={{ color: 'var(--text-tertiary)' }}>
                       {(d.confidence * 100).toFixed(1)}% · {(d.start_time||0).toFixed(1)}s–{(d.end_time||0).toFixed(1)}s
                     </span>
@@ -1221,7 +1222,7 @@ function SpeciesClassificationDetail({ guess, actualCommonName }) {
 
       {wasConfident ? (
         <p className="text-xs flex items-center gap-1.5" style={{ color: 'var(--pastel-green)' }}>
-          <CheckCircle size={12}/> Confidently identified as {top_species.common_name} ({(top_species.confidence * 100).toFixed(1)}%)
+          <CheckCircle size={12}/> Confidently identified as <BirdName name={top_species.common_name}/> ({(top_species.confidence * 100).toFixed(1)}%)
           — this is what's shown as the detection's species above.
         </p>
       ) : (
@@ -1238,7 +1239,7 @@ function SpeciesClassificationDetail({ guess, actualCommonName }) {
             {all_species.slice(0, 5).map(sp => (
               <div key={sp.label} className="flex items-center gap-2">
                 <span className="text-xs flex-shrink-0 truncate italic" style={{ color: 'var(--text-tertiary)', width: 130 }} title={sp.scientific_name}>
-                  {sp.common_name}
+                  <BirdName name={sp.common_name}/>
                 </span>
                 <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--bg-panel)' }}>
                   <div className="h-full rounded-full" style={{ width: `${Math.max(1, sp.confidence * 100)}%`, background: '#a78bfa' }}/>

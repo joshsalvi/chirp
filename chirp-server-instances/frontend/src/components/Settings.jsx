@@ -2,6 +2,7 @@ import { useEffect, useState, useRef, useCallback, lazy, Suspense } from 'react'
 import { isApp, deviceName, native } from '../native'
 import { getIconChoice, setIconChoice, iconForTheme } from '../lib/appIcon'
 import { DEFAULTS } from '../lib/constants'
+import { OutputsSettings, BirdNamesSettings } from './OutputsSettings'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   MapPin, Key, Bell, Eye, EyeOff, Save, Check, RefreshCw, Trash2, Plus,
@@ -42,53 +43,16 @@ const THEME_ICONS = {
   fieldnotebook: FieldNotebookIcon, dracula: DraculaIcon, nexrad: NexradIcon, mothtrap: MothTrapIcon,
 }
 
-// All IANA timezones grouped by region for the dropdown
-const TIMEZONE_GROUPS = [
-  { label: 'US & Canada', zones: [
-    'America/New_York','America/Detroit','America/Indiana/Indianapolis',
-    'America/Chicago','America/Winnipeg','America/Denver','America/Phoenix',
-    'America/Los_Angeles','America/Anchorage','America/Juneau','Pacific/Honolulu',
-    'America/Halifax','America/Toronto','America/Vancouver','America/Whitehorse',
-  ]},
-  { label: 'Central & South America', zones: [
-    'America/Mexico_City','America/Bogota','America/Lima','America/Santiago',
-    'America/Sao_Paulo','America/Argentina/Buenos_Aires','America/Caracas',
-  ]},
-  { label: 'Europe', zones: [
-    'Europe/London','Europe/Dublin','Europe/Lisbon',
-    'Europe/Paris','Europe/Berlin','Europe/Amsterdam','Europe/Brussels',
-    'Europe/Madrid','Europe/Rome','Europe/Zurich','Europe/Stockholm',
-    'Europe/Warsaw','Europe/Prague','Europe/Vienna','Europe/Budapest',
-    'Europe/Bucharest','Europe/Athens','Europe/Helsinki','Europe/Oslo',
-    'Europe/Copenhagen','Europe/Kiev','Europe/Moscow','Europe/Istanbul',
-  ]},
-  { label: 'Africa', zones: [
-    'Africa/Cairo','Africa/Casablanca','Africa/Lagos',
-    'Africa/Nairobi','Africa/Johannesburg','Africa/Accra',
-  ]},
-  { label: 'Middle East', zones: [
-    'Asia/Dubai','Asia/Riyadh','Asia/Qatar','Asia/Kuwait',
-    'Asia/Baghdad','Asia/Beirut','Asia/Jerusalem','Asia/Tehran',
-  ]},
-  { label: 'Asia & Pacific', zones: [
-    'Asia/Kolkata','Asia/Colombo','Asia/Dhaka','Asia/Kathmandu',
-    'Asia/Karachi','Asia/Tashkent','Asia/Almaty',
-    'Asia/Bangkok','Asia/Ho_Chi_Minh','Asia/Jakarta',
-    'Asia/Shanghai','Asia/Hong_Kong','Asia/Taipei','Asia/Singapore',
-    'Asia/Manila','Asia/Seoul','Asia/Tokyo',
-    'Asia/Vladivostok','Asia/Magadan','Asia/Kamchatka',
-  ]},
-  { label: 'Australia & Pacific', zones: [
-    'Australia/Perth','Australia/Darwin','Australia/Adelaide',
-    'Australia/Sydney','Australia/Melbourne','Australia/Brisbane',
-    'Australia/Hobart','Pacific/Auckland','Pacific/Fiji',
-    'Pacific/Guam','Pacific/Port_Moresby',
-  ]},
-  { label: 'UTC / Other', zones: [
-    'UTC','Etc/GMT','Etc/GMT+1','Etc/GMT+2','Etc/GMT+3','Etc/GMT+4',
-    'Etc/GMT+5','Etc/GMT+6','Etc/GMT-1','Etc/GMT-2','Etc/GMT-3',
-  ]},
-]
+// Every IANA time zone the browser knows, grouped by region (Chirp works anywhere).
+const TIMEZONE_GROUPS = (() => {
+  let zones = []
+  try { zones = Intl.supportedValuesOf('timeZone') } catch { /* older browsers */ }
+  if (!zones.length) zones = ['UTC', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles',
+    'Europe/London', 'Europe/Paris', 'Europe/Berlin', 'Asia/Kolkata', 'Asia/Tokyo', 'Australia/Sydney', 'Pacific/Auckland']
+  const groups = {}
+  for (const z of zones) { const r = z.includes('/') ? z.split('/')[0] : 'Other'; (groups[r] ||= []).push(z) }
+  return Object.keys(groups).sort().map(label => ({ label, zones: groups[label] }))
+})()
 // flat list for backwards compat
 const TIMEZONES = TIMEZONE_GROUPS.flatMap(g => g.zones)
 
@@ -3412,15 +3376,17 @@ export default function SettingsPage({ currentUser } = {}) {
   }
 
   const selectLocation = (loc) => {
-    // Auto-suggest timezone from browser when geolocation is set
-    const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone
+    // The place's own time zone (the server looks it up from the coordinates),
+    // so a site set up from elsewhere still runs on local time. Units follow
+    // the country the first time a location is set.
+    const firstTime = !form.latitude && !form.longitude
     setForm(f => ({
       ...f,
       latitude: loc.latitude,
       longitude: loc.longitude,
       location_name: loc.name,
-      // Only auto-set if the current timezone is still the default
-      timezone: (f.timezone === 'America/New_York' || !f.timezone) ? browserTz : f.timezone,
+      timezone: loc.timezone || f.timezone,
+      ...(firstTime && loc.temperature_unit ? { temperature_unit: loc.temperature_unit, distance_unit: loc.distance_unit } : {}),
     }))
     setLocationSearch(loc.name)
     setLocationResults([])
@@ -3786,10 +3752,23 @@ Installed, Chirp opens faster, runs full screen and sits on your home screen or 
                 ))}
               </select>
               <p className="text-xs text-gray-600">
-                Auto-suggested from location when you search and save.
+                Set from the location when you save it.
                 Current: <span className="text-gray-400">{form.timezone}</span>
               </p>
             </div>
+          </Field>
+          <Field label="Units">
+            <div className="flex gap-2">
+              <select className="input flex-1" value={form.temperature_unit || 'C'} aria-label="Temperature unit"
+                      onChange={e => setForm(f => ({ ...f, temperature_unit: e.target.value }))}>
+                <option value="C">°C</option><option value="F">°F</option>
+              </select>
+              <select className="input flex-1" value={form.distance_unit || 'km'} aria-label="Distance and wind unit"
+                      onChange={e => setForm(f => ({ ...f, distance_unit: e.target.value }))}>
+                <option value="km">km, km/h</option><option value="mi">miles, mph</option>
+              </select>
+            </div>
+            <p className="text-xs text-gray-600 mt-1">Set from the country the first time you save a location.</p>
           </Field>
         </div>
       </Section>
@@ -3798,6 +3777,7 @@ Installed, Chirp opens faster, runs full screen and sits on your home screen or 
       </Section>
       <Section icon={Eye} title="What Everyone Sees" id="settings-site-display">
         <div className="space-y-4">
+          <BirdNamesSettings isAdmin/>
           <Slider label="Min. Confidence to Display"
                   hint="Detections below this threshold are hidden in the UI. Takes effect immediately after saving."
                   min={0.01} max={1} step={0.01}
@@ -4445,6 +4425,9 @@ Tries to name the bat species (Little brown bat, Big brown bat…) with a classi
       <HaikuboxSection form={form} setForm={setForm} settings={settings}/>
       <BirdBuddySection form={form} setForm={setForm} settings={settings}/>
       <BirdWeatherSection form={form} setForm={setForm} settings={settings}/>
+      <Section icon={Radio} title="MQTT, Home Assistant, OBS and Prometheus" id="settings-integrations-outputs">
+        <OutputsSettings/>
+      </Section>
       <InatSection form={form} setForm={setForm} settings={settings}/>
 
       <GroupHeader id="settings-ai-group"/>

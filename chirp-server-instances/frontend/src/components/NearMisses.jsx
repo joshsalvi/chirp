@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronDown, ChevronUp, RefreshCw, Save } from 'lucide-react'
 import { api } from '../lib/api'
+import { BirdName } from '../lib/birdNames'
 
 const pct = v => (v == null ? '—' : `${Math.round(v * 100)}%`)
 const REASONS = {
@@ -112,7 +113,7 @@ export default function NearMisses() {
                 <div className="flex items-center gap-3 px-3 py-2 flex-wrap">
                   <button type="button" onClick={() => setOpen(o => o === r.species ? null : r.species)}
                           className="flex items-center gap-1 text-sm flex-1 min-w-[160px] text-left" style={{ color: 'var(--text-primary)' }}>
-                    {open === r.species ? <ChevronUp size={12}/> : <ChevronDown size={12}/>} {r.species}
+                    {open === r.species ? <ChevronUp size={12}/> : <ChevronDown size={12}/>} <BirdName name={r.species}/>
                   </button>
                   <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
                     {r.recordings} rec · best {pct(r.max)} · median {pct(r.p50)}

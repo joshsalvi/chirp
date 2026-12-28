@@ -13,7 +13,16 @@ release itself.
 | FFmpeg | Audio decode, network streams (run as a separate program) | LGPL 2.1+ or GPL, depending on the build | Yes as a separate process; check the build's enabled codecs | Station and server use the OS/Docker package |
 | Silero VAD v5.1.2 | Speech check on the Chirp Network Bridge | MIT | Yes | Pinned by SHA-256 in chirp-bridge/Dockerfile |
 | onnxruntime | Runs the speech model on the bridge | MIT | Yes | |
-| birdnet-go | Not used | CC BY-NC-SA 4.0 | n/a | Clean-room rule: no code copied, ported or adapted |
+| birdnet-go | Not used | CC BY-NC-SA 4.0 | n/a | Clean-room rule: no code copied, ported or adapted. Feature parity (MQTT, overlay, Prometheus, languages) written from its public feature list only |
+| tzfpy | Time zone from a site's location | MIT | Yes | Bundled timezone-boundary-builder data is ODbL 1.0 (attribution) |
+| pytz | Country for a time zone (units default) | MIT | Yes | |
+| paho-mqtt | MQTT / Home Assistant output | EPL 2.0 / EDL 1.0 | Yes; unmodified library, no copyleft obligation on Chirp's code | |
+| eBird taxonomy (species names in 43 languages) | Local bird names | eBird Terms of Use | Check before paid use | Fetched at run time, cached per server; not redistributed |
+| Grafana OSS 12.4.3 | chirp-grafana and chirp-aio-full dashboard | AGPL-3.0 | Yes as an unmodified separate program; offer its source link | Unmodified upstream image/binaries |
+| Prometheus 2.54.1 | Metrics history in chirp-grafana / chirp-aio-full | Apache 2.0 | Yes | |
+| Headscale 0.23.0 | Remote station network (chirp-headscale, chirp-aio-full) | BSD-3-Clause | Yes | |
+| Caddy 2 + caddy-dns/cloudflare | HTTPS for Headscale | Apache 2.0 | Yes | |
+| supervisor | Runs the parts of chirp-aio-full | BSD-style (repoze) | Yes | |
 | tflite-runtime / pycoral | Station inference | Apache 2.0 | Yes | |
 | React, Vite, Tailwind, Recharts | Web app | MIT | Yes | |
 | FastAPI, SQLAlchemy, httpx | Server | MIT / BSD | Yes | |

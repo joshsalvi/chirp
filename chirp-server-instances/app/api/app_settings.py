@@ -55,6 +55,16 @@ class SettingsIn(BaseModel):
     bird_buddy_selected_feeders: Optional[list] = None
     birdweather_enabled: Optional[bool] = None
     birdweather_token:   Optional[str] = None
+    mqtt_enabled:      Optional[bool] = None
+    mqtt_host:         Optional[str] = None
+    mqtt_port:         Optional[int] = None
+    mqtt_username:     Optional[str] = None
+    mqtt_password:     Optional[str] = None
+    mqtt_tls:          Optional[bool] = None
+    mqtt_topic:        Optional[str] = None
+    mqtt_ha_discovery: Optional[bool] = None
+    detection_log_enabled: Optional[bool] = None
+    species_language:  Optional[str] = None
     inat_username: Optional[str] = None
     inat_password: Optional[str] = None
     inat_oauth_client_id: Optional[str] = None
@@ -198,6 +208,16 @@ class SettingsOut(BaseModel):
     bird_buddy_last_sync_error: Optional[str] = None
     birdweather_enabled: Optional[bool] = False
     birdweather_token:   Optional[str] = None
+    mqtt_enabled:      Optional[bool] = None
+    mqtt_host:         Optional[str] = None
+    mqtt_port:         Optional[int] = None
+    mqtt_username:     Optional[str] = None
+    mqtt_password:     Optional[str] = None
+    mqtt_tls:          Optional[bool] = None
+    mqtt_topic:        Optional[str] = None
+    mqtt_ha_discovery: Optional[bool] = None
+    detection_log_enabled: Optional[bool] = None
+    species_language:  Optional[str] = None
     birdweather_last_sync_at: Optional[datetime] = None
     birdweather_last_sync_error: Optional[str] = None
     inat_username: Optional[str] = None
@@ -495,6 +515,7 @@ def get_settings(db: Session = Depends(get_db)):
     out.haikubox_serial  = _mask_key(s.haikubox_serial)
     out.bird_buddy_password = _mask_key(s.bird_buddy_password)
     out.birdweather_token = _mask_key(s.birdweather_token)
+    out.mqtt_password = _mask_key(getattr(s, "mqtt_password", None))
     out.anthropic_api_key = _mask_key(s.anthropic_api_key)
     out.openai_api_key = _mask_key(s.openai_api_key)
     out.gemini_api_key = _mask_key(s.gemini_api_key)
@@ -525,7 +546,7 @@ def update_settings(body: SettingsIn, background_tasks: BackgroundTasks, db: Ses
     if data.get("bird_buddy_password") == "":
         del data["bird_buddy_password"]
     # Don't overwrite masked API tokens
-    for masked_field in ("ebird_api_key", "ebird_st_api_key", "inat_api_token", "haikubox_serial", "birdweather_token", "anthropic_api_key", "openai_api_key", "gemini_api_key", "ollama_api_key", "apns_auth_key", "push_relay_token"):
+    for masked_field in ("ebird_api_key", "ebird_st_api_key", "inat_api_token", "haikubox_serial", "birdweather_token", "mqtt_password", "anthropic_api_key", "openai_api_key", "gemini_api_key", "ollama_api_key", "apns_auth_key", "push_relay_token"):
         if masked_field in data and data[masked_field] and "*" in str(data[masked_field]):
             del data[masked_field]
     _json_cols = {'device_api_keys', 'range_map_sources', 'range_map_source_order', 'managed_config',
@@ -580,6 +601,24 @@ def update_settings(body: SettingsIn, background_tasks: BackgroundTasks, db: Ses
             birdnet3.ensure_downloaded()
         except Exception as e:
             logger.warning("BirdNET v3 download couldn't start: %s", e)
+    # A new location sets the time zone, unless this save chooses one or the
+    # site already picked one other than the old default.
+    if ("latitude" in data or "longitude" in data) and "timezone" not in data:
+        from ..services.geo_locale import DEFAULT_TZ, tz_for
+        cur = getattr(s, "timezone", None)
+        tz = tz_for(data.get("latitude", s.latitude), data.get("longitude", s.longitude))
+        moved = (data.get("latitude", s.latitude), data.get("longitude", s.longitude)) != (s.latitude, s.longitude)
+        if tz and (not cur or cur == DEFAULT_TZ or moved):
+            data["timezone"] = tz
+            # A site's first location sets its units: outside the US, Liberia
+            # and Myanmar, °C and km (both columns default to US units).
+            from ..services.geo_locale import IMPERIAL, country_for_tz
+            if not cur or cur == DEFAULT_TZ:
+                metric = country_for_tz(tz) not in IMPERIAL
+                if "temperature_unit" not in data:
+                    data["temperature_unit"] = "C" if metric else "F"
+                if "distance_unit" not in data:
+                    data["distance_unit"] = "km" if metric else "mi"
     for field, value in data.items():
         setattr(s, field, value)
         if field in _json_cols:
@@ -641,6 +680,7 @@ def update_settings(body: SettingsIn, background_tasks: BackgroundTasks, db: Ses
     out.haikubox_serial  = _mask_key(s.haikubox_serial)
     out.bird_buddy_password = _mask_key(s.bird_buddy_password)
     out.birdweather_token = _mask_key(s.birdweather_token)
+    out.mqtt_password = _mask_key(getattr(s, "mqtt_password", None))
     out.anthropic_api_key = _mask_key(s.anthropic_api_key)
     out.openai_api_key = _mask_key(s.openai_api_key)
     out.gemini_api_key = _mask_key(s.gemini_api_key)
@@ -1016,11 +1056,28 @@ def search_location(q: str, db: Session = Depends(get_db)):
                 "name": r["display_name"],
                 "latitude": float(r["lat"]),
                 "longitude": float(r["lon"]),
+                **locale_for(float(r["lat"]), float(r["lon"])),
             }
             for r in resp.json()
         ]
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Location search failed: {e}")
+
+
+def locale_for(lat: float, lon: float) -> dict:
+    """Time zone and units for a place (offline)."""
+    from ..services.geo_locale import IMPERIAL, country_for_tz, tz_for
+    tz = tz_for(lat, lon)
+    cc = country_for_tz(tz)
+    metric = cc not in IMPERIAL
+    return {"timezone": tz, "country": cc, "temperature_unit": "C" if metric else "F", "distance_unit": "km" if metric else "mi"}
+
+
+@router.get("/location/locale")
+def location_locale(lat: float, lon: float):
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise HTTPException(400, "Latitude is -90 to 90 and longitude -180 to 180.")
+    return locale_for(lat, lon)
 
 
 @router.get("/device-keys")

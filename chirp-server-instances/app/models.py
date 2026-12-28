@@ -544,6 +544,21 @@ class AppSettings(Base):
     # imported and analysed like an upload. The token is masked in the API.
     birdweather_enabled = Column(Boolean, default=False)
     birdweather_token = Column(String, nullable=True)
+
+    # Outputs like BirdNET-Go's: MQTT (with Home Assistant discovery), a live
+    # detection log, an OBS overlay page and a Prometheus endpoint.
+    mqtt_enabled        = Column(Boolean, default=False)
+    mqtt_host           = Column(String, nullable=True)
+    mqtt_port           = Column(Integer, default=1883)
+    mqtt_username       = Column(String, nullable=True)
+    mqtt_password       = Column(String, nullable=True)
+    mqtt_tls            = Column(Boolean, default=False)
+    mqtt_topic          = Column(String, default="chirp")
+    mqtt_ha_discovery   = Column(Boolean, default=True)
+    detection_log_enabled = Column(Boolean, default=False)
+    overlay_token       = Column(String, nullable=True)   # site-prefixed; /overlay/<token> for OBS
+    metrics_token       = Column(String, nullable=True)   # site-prefixed; /metrics/<token> for Prometheus
+    species_language    = Column(String, nullable=True)   # eBird locale for common names, e.g. "de"; None = English
     birdweather_cursor_at = Column(DateTime, nullable=True)   # newest soundscape imported (UTC)
     birdweather_last_sync_at = Column(DateTime, nullable=True)
     birdweather_last_sync_error = Column(String, nullable=True)
@@ -728,7 +743,7 @@ class AppSettings(Base):
     weekly_summary_schedule_hour = Column(Integer, default=7)
 
     # Display preferences
-    timezone = Column(String, default="America/New_York")
+    timezone = Column(String, default="America/New_York")   # set from the site's location when it's saved
     dark_mode = Column(Boolean, default=True)
 
     # Notification settings

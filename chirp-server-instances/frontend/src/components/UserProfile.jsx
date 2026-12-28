@@ -11,6 +11,7 @@ import { tokenStore } from '../lib/api'
 import { TVLinkForm } from './TVLink'
 import StoreBadge from './StoreBadge'
 import { IPHONE_APP_STORE_URL } from '../lib/appStore'
+import SupportChat from './SupportChat'
 
 // ── Field wrapper ─────────────────────────────────────────────────────────────
 function Field({ label, hint, error, children }) {
@@ -412,77 +413,10 @@ function ChirpLiteSection() {
 // ── Help & feedback ───────────────────────────────────────────────────────────
 // Questions, problems and feature ideas go to the server's admins
 // (api/support.py), signed with this account.
-const FEEDBACK_KINDS = [
-  ['feature', 'Suggest a feature', 'What would you like Chirp to do?'],
-  ['problem', "Something's wrong", 'What happened, and what did you expect?'],
-  ['question', 'Question', 'How can we help?'],
-]
-function FeedbackSection() {
-  const [kind, setKind] = useState('feature')
-  const [message, setMessage] = useState('')
-  const [state, setState] = useState(null)   // null | 'sending' | 'sent' | error text
-  const [withDiag, setWithDiag] = useState(false)
-  const [diagState, setDiagState] = useState(null)
-  const send = async () => {
-    if (message.trim().length < 5) { setState('Write a few words first.'); return }
-    setState('sending')
-    try {
-      let text = message.trim()
-      if (withDiag) {
-        const { buildReport } = await import('../lib/appDiagnostics')
-        text = (text + '\n\n--- App diagnostics ---\n' + await buildReport()).slice(0, 4000)
-      }
-      await api.support.send({ kind, message: text, page: 'app' })
-      setMessage(''); setState('sent')
-    } catch (e) { setState(e.message || 'Couldn\u2019t send. Try again.') }
-  }
-  const exportDiag = async () => {
-    setDiagState('Collecting…')
-    try {
-      const [{ buildReport }, { saveText }] = await Promise.all([import('../lib/appDiagnostics'), import('../lib/download')])
-      await saveText(await buildReport(), `chirp-app-diagnostics-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.txt`)
-      setDiagState(null)
-    } catch (e) { setDiagState(e.message || 'Couldn\u2019t export.') }
-  }
+function FeedbackSection({ isAdmin }) {
   return (
-    <Section id="me:feedback" fallbackOpen={false} icon={MessageSquare} title="Help & Feedback" color="#fbbf24">
-      <div className="flex flex-wrap gap-1.5 mb-3">
-        {FEEDBACK_KINDS.map(([k, label]) => (
-          <button key={k} onClick={() => { setKind(k); setState(null) }}
-                  className="text-xs px-3 py-1.5 rounded-full font-medium"
-                  style={kind === k ? { background: 'var(--nav-active-bg)', color: 'var(--accent-400)' }
-                                    : { background: 'var(--bg-raised)', color: 'var(--text-tertiary)' }}>
-            {label}
-          </button>
-        ))}
-      </div>
-      <textarea className="input w-full text-sm" rows={4} value={message} onChange={e => setMessage(e.target.value)}
-                placeholder={FEEDBACK_KINDS.find(x => x[0] === kind)[2]}/>
-      <div className="flex items-center gap-3 mt-2">
-        <button onClick={send} disabled={state === 'sending'} className="btn-primary text-sm px-4 py-2">
-          {state === 'sending' ? 'Sending…' : 'Send'}
-        </button>
-        <label className="flex items-center gap-1.5 text-xs cursor-pointer" style={{ color: 'var(--text-tertiary)' }}>
-          <input type="checkbox" checked={withDiag} onChange={e => setWithDiag(e.target.checked)} className="w-3.5 h-3.5 accent-chirp-500"/>
-          Include app diagnostics
-        </label>
-        {state === 'sent' && <span className="text-xs" style={{ color: 'var(--pastel-green)' }}>Thanks! It's on its way.</span>}
-        {state && state !== 'sent' && state !== 'sending' && <span className="text-xs" style={{ color: 'var(--pastel-red)' }}>{state}</span>}
-      </div>
-      <p className="text-xs mt-2" style={{ color: 'var(--text-tertiary)' }}>
-        Sent with your username so we can reply. See also the <a href="https://ourchirp.com/guide.html" target="_blank" rel="noopener" style={{ color: 'var(--accent-400)' }}>user guide ↗</a>,{' '}
-        <a href="https://ourchirp.com/setup.html" target="_blank" rel="noopener" style={{ color: 'var(--accent-400)' }}>setup guide ↗</a>,{' '}
-        <a href="https://ourchirp.com/troubleshooting.html" target="_blank" rel="noopener" style={{ color: 'var(--accent-400)' }}>troubleshooting ↗</a> and{' '}
-        <a href="https://ourchirp.com/support.html" target="_blank" rel="noopener" style={{ color: 'var(--accent-400)' }}>support page ↗</a>.
-      </p>
-      <div className="flex items-center gap-3 mt-3 flex-wrap">
-        <button onClick={exportDiag} disabled={diagState === 'Collecting…'} className="btn-secondary text-xs px-3 py-1.5">
-          Export app diagnostics
-        </button>
-        <span className="text-xs" style={{ color: diagState && diagState !== 'Collecting…' ? 'var(--pastel-red)' : 'var(--text-tertiary)' }}>
-          {diagState || 'A text file about this app and device for troubleshooting. No passwords or sign-in tokens.'}
-        </span>
-      </div>
+    <Section id="me:feedback" fallbackOpen={false} icon={MessageSquare} title="Help & Support" color="#fbbf24">
+      <SupportChat isAdmin={isAdmin}/>
     </Section>
   )
 }
@@ -935,7 +869,7 @@ export default function UserProfile() {
       <ChirpLiteSection/>
       <WatchSection/>
       <TVSection/>
-      <FeedbackSection/>
+      <FeedbackSection isAdmin={!profile?.role || profile.role === 'admin'}/>
       <BlockedPeopleSection/>
       {!tokenStore.isDemo() && <DeleteAccountSection/>}
 

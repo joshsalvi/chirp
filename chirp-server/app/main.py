@@ -669,6 +669,8 @@ def _is_media_path(path: str) -> bool:
         r"|night-calls/[^/]+/(audio|spectrogram)"
         r"|devices/pair"
         r"|bridge/"                      # Chirp Network Bridge: own key or one-time code (api/bridges.py)
+        r"|overlay/"                     # OBS overlay feed, by its own token (api/outputs.py)
+        r"|support/threads"              # support conversations, by each thread's token (api/support.py)
         r"|devices/[^/]+/(config|heartbeat)"
         r"|devices/discover"
         r"|devices/push-credentials"
@@ -1040,6 +1042,11 @@ app.include_router(_station_setup.public_router, tags=["devices"])
 from .api import bridges as _bridges
 app.include_router(_bridges.router, prefix="/api/v1", tags=["devices"])
 app.include_router(_bridges.public_router, tags=["devices"])
+from .api import species_names as _species_names
+app.include_router(_species_names.router, prefix="/api/v1/species", tags=["birds"])
+from .api import outputs as _outputs
+app.include_router(_outputs.router, prefix="/api/v1/settings", tags=["settings"])
+app.include_router(_outputs.public_router, tags=["outputs"])
 from .api import support as support_router
 app.include_router(support_router.router, prefix="/api/v1/support", tags=["support"])
 

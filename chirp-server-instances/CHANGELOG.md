@@ -1,3 +1,19 @@
+## 0.6.7.a — 2026-12-28 — FEATURE — BirdNET-Go parity, worldwide, support chat
+
+- MQTT output with Home Assistant discovery (last bird, confidence, species today, detections today); test button; private addresses refused on shared servers.
+- Detection log (one line per bird, rotates at 5 MB), viewable in Settings.
+- OBS overlay: a private link with theme, size, corner, photo and fade options.
+- Prometheus metrics link (detections, species, stations, night backlog, memory and CPU), cached 15 s.
+- Bird names in 43 languages from the eBird taxonomy, per site or per device.
+- Worldwide: time zone, °C/°F and km/mi set from the site's location; weather in the journal follows the units; all IANA time zones listed.
+- New sites ask for a location before anything else (admins); others see a banner until it's set.
+- Help & Support: message the Chirp team from Account, attach up to 3 files, an app diagnostics file or a scrubbed server log summary; replies show in the app. Own servers relay to ourchirp.com.
+- Global Admin: Support inbox page with status tabs, search, type and origin filters, replies with files, done/reopen/delete; the Requests and Messages tabs show counts and link to it.
+- New images: chirp-aio (Chirp + camera bridge), chirp-aio-full (adds Grafana, Prometheus, Headscale and Caddy) and chirp-grafana (dashboard). Unraid templates for all three.
+- chirp-bridge 0.7.1: the pairing page fills in the Chirp address when it runs next to Chirp.
+- Website: who Chirp is for (birders, families, tinkerers), data stays under your control, one-container installs and outputs in the setup guide; lazy-loaded images with sizes.
+- Unraid and Docker Hub descriptions list everything BirdNET-Go does and what Chirp adds.
+
 ## 0.6.6.b — 2026-12-23 — BUGFIX — Bridge code message
 
 - An expired bridge pairing code now points to Add a station → Camera or network mic.

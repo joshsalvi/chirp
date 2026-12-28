@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>Chirp-AIO-Full</Name>
+  <Repository>joshsalvi/chirp-aio-full:latest</Repository>
+  <Registry>https://hub.docker.com/r/joshsalvi/chirp-aio-full</Registry>
+  <Network>host</Network>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://forums.unraid.net/topic/201069-support-joshsalvi-chirp-bird-and-bat-call-detection/</Support>
+  <Project>https://github.com/joshsalvi/chirp</Project>
+  <Overview>Everything in one container: Chirp, the camera bridge, Grafana with a Chirp dashboard (Prometheus built in), and Headscale + Caddy so stations anywhere can reach your server. Does everything BirdNET-Go does, and more: 24/7 analysis of every station, 6,500+ species (BirdNET v3), local processing, web app, species names in 43 languages, BirdWeather upload, MQTT with Home Assistant discovery, a live detection log, an OBS overlay, a Prometheus endpoint, and Raspberry Pi stations from the Pi 3 up. Plus: night flight calls and bats, spectrograms, a life list, alerts and journals, iNaturalist and eBird, Bird Buddy and Haikubox, home cameras as stations, many sites with their own users, and the Chirp iPhone app. Your recordings and data stay on your server.</Overview>
+  <Description>Chirp on its usual port, the bridge on 8095, Grafana on 3000. Headscale and Caddy start only when you set a domain. Use this instead of the Chirp, Chirp-Bridge, Chirp-Headscale and Chirp-Caddy templates, not with them. BirdNET models: CC BY-NC-SA 4.0; Nighthawk: CC BY-NC 4.0 (non-commercial).</Description>
+  <Category>AI: HomeAutomation: Tools:Utilities</Category>
+  <WebUI>http://[IP]:[PORT:8768]/</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/joshsalvi/unraid-templates/main/templates/chirp-aio-full.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/joshsalvi/unraid-templates/main/icon.png</Icon>
+  <ExtraParams>--cap-add=NET_ADMIN --device=/dev/net/tun</ExtraParams>
+  <Config Name="Data" Target="/app/data" Default="/mnt/user/appdata/chirp" Mode="rw" Description="Databases, recordings, spectrograms and bird media. Put it on a share with space: recordings grow over time." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/chirp</Config>
+  <Config Name="Secret key" Target="CHIRP_SECRET_KEY" Default="" Mode="" Description="Signs sign-in tokens. Any long random string, e.g. the output of: openssl rand -hex 32. Keep it the same across updates." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Admin username" Target="CHIRP_GLOBAL_ADMIN_USERNAME" Default="" Mode="" Description="Register with this username in the web app and it becomes the server-wide admin on the next restart." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="Public address" Target="CHIRP_SERVER_URL" Default="" Mode="" Description="How people and stations reach this server, e.g. https://chirp.example.com. Used in emails and links. Leave blank on a LAN-only setup." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="Port" Target="CHIRP_PORT" Default="8768" Mode="" Description="Web app port (host network)." Type="Variable" Display="advanced" Required="true" Mask="false">8768</Config>
+  <Config Name="eBird API key" Target="CHIRP_EBIRD_API_KEY" Default="" Mode="" Description="Optional default for the Field Guide (free at ebird.org/api/keygen). Can also be set per site in Settings." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="CARTO map key" Target="CHIRP_CARTO_KEY" Default="" Mode="" Description="Optional key for the dark map tiles (free at carto.com/basemaps/apikey). Without it maps show an API key required watermark." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Time zone" Target="TZ" Default="America/New_York" Mode="" Description="Server time zone (each site also has its own in Settings)." Type="Variable" Display="always" Required="true" Mask="false">America/New_York</Config>
+  <Config Name="Tailscale" Target="CHIRP_TAILSCALE_ENABLED" Default="false|true" Mode="" Description="true to join a tailnet so remote stations can reach this server. Needs an auth key below or the Chirp Headscale container." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+  <Config Name="Tailscale auth key" Target="CHIRP_TAILSCALE_AUTH_KEY" Default="" Mode="" Description="A reusable key from Tailscale.com or your Headscale. Blank with Chirp Headscale: read from /shared automatically." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Tailscale login server" Target="CHIRP_TAILSCALE_LOGIN_SERVER" Default="" Mode="" Description="Your Headscale address (e.g. https://headscale.example.com). Blank for Tailscale.com." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Station API key" Target="CHIRP_DEVICE_API_KEY" Default="" Mode="" Description="Legacy shared key for older stations. New stations get their own key when paired; leave blank." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Sign-in required" Target="CHIRP_AUTH_ENABLED" Default="true" Mode="" Description="Keep true." Type="Variable" Display="advanced-hide" Required="true" Mask="false">true</Config>
+  <Config Name="Data dir" Target="CHIRP_DATA_DIR" Default="/app/data" Mode="" Description="" Type="Variable" Display="advanced-hide" Required="true" Mask="false">/app/data</Config>
+  <Config Name="Recordings dir" Target="CHIRP_RECORDINGS_DIR" Default="/app/data/recordings" Mode="" Description="" Type="Variable" Display="advanced-hide" Required="true" Mask="false">/app/data/recordings</Config>
+  <Config Name="Media dir" Target="CHIRP_MEDIA_DIR" Default="/app/data/media/birds" Mode="" Description="" Type="Variable" Display="advanced-hide" Required="true" Mask="false">/app/data/media/birds</Config>
+  <Config Name="Legacy DB" Target="CHIRP_DB_URL" Default="sqlite:////app/data/_legacy_unused.db" Mode="" Description="" Type="Variable" Display="advanced-hide" Required="true" Mask="false">sqlite:////app/data/_legacy_unused.db</Config>
+  <Config Name="Host" Target="CHIRP_HOST" Default="0.0.0.0" Mode="" Description="" Type="Variable" Display="advanced-hide" Required="true" Mask="false">0.0.0.0</Config>
+  <Config Name="Bridge page port" Target="BRIDGE_UI_PORT" Default="8095" Mode="" Description="Camera bridge page (add cameras and network mics here). 0 turns the page off." Type="Variable" Display="always" Required="false" Mask="false">8095</Config>
+  <Config Name="Camera bridge" Target="CHIRP_AIO_BRIDGE" Default="1|0" Mode="" Description="1 runs the camera bridge alongside Chirp; 0 runs Chirp alone." Type="Variable" Display="advanced" Required="false" Mask="false">1</Config>
+  <Config Name="Grafana port" Target="GF_SERVER_HTTP_PORT" Default="3000" Mode="" Description="Grafana with the Chirp dashboard. Sign in as admin / admin the first time and change it." Type="Variable" Display="always" Required="false" Mask="false">3000</Config>
+  <Config Name="Metrics link" Target="CHIRP_METRICS_URL" Default="" Mode="" Description="From Chirp: Settings → MQTT, Home Assistant, OBS and Prometheus → Make link. Grafana shows no data until this is set." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="Grafana and Prometheus" Target="AIO_GRAFANA" Default="true|false" Mode="" Description="false skips Grafana and Prometheus." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Headscale domain" Target="HEADSCALE_DOMAIN" Default="" Mode="" Description="Optional, for stations away from home: e.g. headscale.example.com, pointed at this server. Blank leaves Headscale and Caddy off." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Cloudflare API token" Target="CF_API_TOKEN" Default="" Mode="" Description="Optional: with the domain above, gets its HTTPS certificate (Zone DNS edit). Blank: put your own HTTPS proxy in front of port 9877." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Caddy HTTPS port" Target="CADDY_HTTPS_PORT" Default="8443" Mode="" Description="With a Headscale domain: forward your router's 443 to this port (Unraid's own UI usually has 443)." Type="Variable" Display="advanced" Required="false" Mask="false">8443</Config>
+</Container>

@@ -18,25 +18,31 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.6.6.b',
+  version: '0.6.7.a',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
-  popup: '0.5.19.l',
+  popup: '0.6.7.a',
   title: "What's new in Chirp",
   latest: {
-    intro: 'A new, simpler dashboard.',
+    intro: 'Chirp speaks your language and talks to your other gear.',
     sections: [
       {
-        heading: '🐦 Standard dashboard',
-        body: "The latest bird and its song, today's birds as photos, three facts and a line from the journal. It's the new default.",
+        heading: '🌐 Bird names in 43 languages',
+        body: 'Pick a language for the whole site in Settings → What Everyone Sees, or just for this device. Time zone and °C/°F follow your location anywhere in the world.',
       },
       {
-        heading: '📊 Advanced is one tap away',
-        body: 'The full dashboard is now called Advanced. Switch with the button at the top of the Dashboard or in Settings → Appearance.',
+        heading: '🏠 Home Assistant, Grafana and OBS',
+        body: 'Send detections over MQTT (Home Assistant finds the sensors itself), chart them in Grafana, keep a detection log, or overlay the latest bird on a stream.',
+      },
+      {
+        heading: '💬 Help & Support',
+        body: 'Message the Chirp team from Account → Help & Support, attach a screenshot or log, and read replies there.',
       },
     ],
   },
   recent: [
+    { version: '0.6.7.a', summary: 'Does all BirdNET-Go does: MQTT and Home Assistant, Prometheus, OBS overlay, detection log and 43 languages; worldwide time zones and units; a location prompt for new sites; Help & Support chat; one-container Unraid images.' },
+    { version: '0.6.6.b', summary: 'An expired bridge pairing code points to where to make a new one.' },
     { version: '0.6.6.a', summary: 'The camera bridge has its own web page: pair it once with a code, then add, test, pause and remove cameras there.' },
     { version: '0.6.5.c', summary: 'Night flight call analysis runs hundreds of times faster, so a night of audio is done in under an hour.' },
     { version: '0.6.5.b', summary: 'Much lower server CPU at idle; pause individual Bird Buddy feeders and Haikuboxes; camera setup catches common mistakes, and the bridge waits for slow cloud cameras.' },
@@ -125,6 +131,7 @@ export const ERA_SUMMARIES = {
 }
 
 export const GROUP_SUMMARIES = {
+  '0.6.7': 'BirdNET-Go parity and more: MQTT, Prometheus, OBS overlay, 43 languages, worldwide locale, support chat, all-in-one images.',
   '0.6.6': 'Bridge web page: pair once, manage every camera from one place.',
   '0.6.5': 'Bridge: wider camera discovery, Home Assistant add-on, lossless FLAC uploads.',
   '0.6.4': 'Network microphones, recommended cameras, and duty-cycle listening.',

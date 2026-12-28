@@ -79,7 +79,7 @@ _WEATHER_CODE_DESC = {
 }
 
 
-def _fetch_weather(lat: float, lon: float) -> Optional[dict]:
+def _fetch_weather(lat: float, lon: float, units: str = "metric", temp_unit: str = "C") -> Optional[dict]:
     """Best-effort current-conditions fetch. Returns None on any failure —
     weather is a nice-to-have in the summary, never a blocker."""
     try:
@@ -89,8 +89,8 @@ def _fetch_weather(lat: float, lon: float) -> Optional[dict]:
                 "latitude": lat, "longitude": lon,
                 "current": "temperature_2m,weather_code,wind_speed_10m",
                 "daily": "temperature_2m_max,temperature_2m_min",
-                "temperature_unit": "fahrenheit",
-                "wind_speed_unit": "mph",
+                "temperature_unit": "fahrenheit" if temp_unit == "F" else "celsius",
+                "wind_speed_unit": "mph" if units == "imperial" else "kmh",
                 "timezone": "auto",
             },
             timeout=10.0,
@@ -101,11 +101,13 @@ def _fetch_weather(lat: float, lon: float) -> Optional[dict]:
         daily = data.get("daily", {})
         code = cur.get("weather_code")
         return {
-            "temp_f": cur.get("temperature_2m"),
-            "wind_mph": cur.get("wind_speed_10m"),
+            "temp": cur.get("temperature_2m"),
+            "wind": cur.get("wind_speed_10m"),
             "condition": _WEATHER_CODE_DESC.get(code, "unclear conditions"),
-            "high_f": (daily.get("temperature_2m_max") or [None])[0],
-            "low_f": (daily.get("temperature_2m_min") or [None])[0],
+            "high": (daily.get("temperature_2m_max") or [None])[0],
+            "low": (daily.get("temperature_2m_min") or [None])[0],
+            "t_unit": "°F" if temp_unit == "F" else "°C",
+            "w_unit": "mph" if units == "imperial" else "km/h",
         }
     except Exception as e:
         logger.info("Daily summary: weather fetch failed (non-fatal): %s", e)
@@ -287,11 +289,12 @@ def generate_daily_summary(db) -> None:
 
     try:
         today = _gather_today_data(db, tz, s)
-        weather = _fetch_weather(today["latitude"], today["longitude"]) if today["latitude"] and today["longitude"] else None
+        from .geo_locale import units_for
+        weather = _fetch_weather(today["latitude"], today["longitude"], units_for(s), getattr(s, "temperature_unit", None) or "C") if today["latitude"] and today["longitude"] else None
 
         species_lines = "\n".join(f"- {name}: {count} detection{'s' if count != 1 else ''}" for name, count in today["top_species"]) or "- (nothing detected yet today)"
         weather_line = (
-            f"Current conditions: {weather['condition']}, {weather['temp_f']}°F (today's range {weather['low_f']}–{weather['high_f']}°F), wind {weather['wind_mph']} mph."
+            f"Current conditions: {weather['condition']}, {weather['temp']}{weather['t_unit']} (today's range {weather['low']}–{weather['high']}{weather['t_unit']}), wind {weather['wind']} {weather['w_unit']}."
             if weather else "Weather data unavailable today."
         )
 

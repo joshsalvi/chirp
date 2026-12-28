@@ -95,6 +95,11 @@ def _migrate_registry_columns():
         "site_requests": [
             ("user_id", "VARCHAR"),
         ],
+        "support_messages": [
+            ("status", "VARCHAR"), ("token", "VARCHAR"), ("origin", "VARCHAR"), ("app_version", "VARCHAR"),
+            ("updated_at", "DATETIME"), ("last_from", "VARCHAR"), ("admin_unread", "BOOLEAN DEFAULT 1"),
+            ("attachments", "JSON"),
+        ],
         "instances": [
             ("is_demo", "BOOLEAN DEFAULT 0"),
         ],

@@ -9,6 +9,7 @@ import { api, clearApiCache } from '../lib/api'
 import { savePageState, loadPageState } from '../lib/pageState'
 import { useDateRangeFilter, DateRangeFilter } from './DateRangeFilter'
 import { BirdIcon, BatIcon } from './BirdBatIcons'
+import { BirdName } from '../lib/birdNames'
 
 // Time of day (site time zone): presets plus custom from/to.
 const TIME_PRESETS = [
@@ -123,7 +124,7 @@ function DetectionClipRow({ recordingId, det, hasAudio = true }) {
         </div>
       )}
       <span className="text-xs font-medium truncate flex-1" style={{ color: 'var(--text-primary)', minWidth: 0 }}>
-        {det.common_name}
+        <BirdName name={det.common_name}/>
       </span>
       <ConfBadge conf={det.confidence}/>
       <span className="text-xs flex-shrink-0" style={{ color: 'var(--text-tertiary)' }}>

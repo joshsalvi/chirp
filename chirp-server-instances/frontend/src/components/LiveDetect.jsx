@@ -10,6 +10,7 @@ import { SeenTodayModal } from './Dashboard'
 import { api, mediaUrl, tokenStore } from '../lib/api'
 import { useTz } from '../lib/time'
 import { LIVE_APP_STORE_URL } from '../lib/appStore'
+import { BirdName } from '../lib/birdNames'
 
 const SOURCE_KEY = 'chirp:liveDetect:source'
 const DEVICE_KEY = 'chirp:liveDetect:deviceId'
@@ -161,7 +162,7 @@ function SpeciesGroupRow({ group, fmtAgo }) {
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold truncate" style={{ color: 'var(--text-primary)' }}>
-          {group.common_name}
+          <BirdName name={group.common_name}/>
           {group.count > 1 && <span style={{ color: 'var(--text-tertiary)', fontWeight: 400 }}> × {group.count}</span>}
         </p>
         <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
@@ -297,7 +298,7 @@ function SaveSessionModal({ sessionDetections, onSave, onDiscard, saving, error,
               {groups.map(g => (
                 <span key={g.common_name} className="text-xs px-2 py-1 rounded-md"
                       style={{ background: 'var(--bg-raised)', color: 'var(--text-secondary)' }}>
-                  {g.common_name}{g.count > 1 ? ` \u00d7${g.count}` : ''}
+                  <BirdName name={g.common_name}/>{g.count > 1 ? ` \u00d7${g.count}` : ''}
                 </span>
               ))}
             </div>

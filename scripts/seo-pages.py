@@ -26,8 +26,8 @@ PAGES = {
     "about.html": dict(
         url=f"{SITE}/about",
         title="Chirp: know every bird in your yard by its song",
-        desc="Chirp listens in your yard day and night, names each bird by its song, and builds your "
-             "life list, with alerts for new species. For iPhone, iPad, Watch and TV.",
+        desc="Chirp names every bird in your yard by its song and builds your life list. "
+             "Your data stays yours. For birders and tinkerers, on iPhone, iPad, Watch and TV.",
         image=f"{SITE}/about-img/0-dashboard.jpg"),
     "apps.html": dict(
         url=f"{SITE}/apps",
@@ -142,7 +142,7 @@ def page_text(html):
 
 LLMS_INTRO = """# Chirp
 
-> Chirp is a bird-sound monitoring system for your yard. A small listening station (a Raspberry Pi with a USB microphone) records bird calls around the clock, BirdNET names each bird, and the Chirp apps show what was heard: recordings with spectrograms, a self-building life list, species profiles and alerts for new birds. Free apps for iPhone, iPad, Apple Watch and Apple TV, plus Chirp Lite (simple, family view) and Chirp Live (names birds through the iPhone's microphone on a walk, no station or account needed). Run your own server with Docker, or use the hosted site at ourchirp.com.
+> Chirp is a bird-sound monitoring system for your yard. A small listening station (a Raspberry Pi with a USB microphone) records bird calls around the clock, BirdNET names each bird, and the Chirp apps show what was heard: recordings with spectrograms, a self-building life list, species profiles and alerts for new birds. Free apps for iPhone, iPad, Apple Watch and Apple TV, plus Chirp Lite (simple, family view) and Chirp Live (names birds through the iPhone's microphone on a walk, no station or account needed). Run your own server with Docker (Unraid app, one-container images), or use the hosted site at ourchirp.com; either way the recordings and data stay under the owner's control. Built for everyone from tinkerers to birders: MQTT with Home Assistant discovery, Prometheus and Grafana, an OBS overlay, species names in 43 languages, BirdWeather, eBird and iNaturalist, and home cameras as stations.
 
 - Made by Joshua Salvi. Free for personal use; code at https://github.com/joshsalvi/chirp (PolyForm Noncommercial 1.0.0).
 - Try a read-only demo of a real yard: https://ourchirp.com/demo

@@ -17,6 +17,7 @@ import { isCardOpen, setCardOpen } from '../lib/cardState'
 import { AuthorAvatar } from './Comments'
 import { whenVisible } from '../lib/visible'
 import { lastCopy, keepCopy } from '../lib/lastCopy'
+import { BirdName } from '../lib/birdNames'
 
 // Small helper for Dashboard sections with their own custom, interactive
 // header (period buttons, an embedded toggle link, etc.) that can't just
@@ -195,7 +196,7 @@ function SummaryBirdCard({ bird, label }) {
       <div className="absolute inset-0" style={{ background: 'linear-gradient(to top, rgba(0,0,0,.85), rgba(0,0,0,.15) 60%, transparent)' }}/>
       <div className="absolute bottom-0 left-0 right-0 p-3">
         <p className="text-[11px] font-medium uppercase tracking-wide" style={{ color: 'rgba(255,255,255,.65)' }}>{label}</p>
-        <p className="text-lg font-bold leading-tight truncate" style={{ color: '#fff', fontFamily: "'Lora', serif" }}>{bird.common_name}</p>
+        <p className="text-lg font-bold leading-tight truncate" style={{ color: '#fff', fontFamily: "'Lora', serif" }}><BirdName name={bird.common_name}/></p>
         <p className="text-xs mt-0.5" style={{ color: 'rgba(255,255,255,.7)' }}>
           {bird.count} detection{bird.count === 1 ? '' : 's'} · {(bird.avg_confidence * 100).toFixed(0)}% avg confidence
         </p>
@@ -311,7 +312,7 @@ function DailyWeeklySummary({ summary, summaryPeriod, setSummaryPeriod, timezone
                         <BirdIcon size={11} style={{ color: "var(--text-tertiary)" }}/>
                       </div>
                     )}
-                    <p className="text-xs truncate flex-1 min-w-0" style={{ color: 'var(--text-primary)' }}>{b.common_name}</p>
+                    <p className="text-xs truncate flex-1 min-w-0" style={{ color: 'var(--text-primary)' }}><BirdName name={b.common_name}/></p>
                     <span className="text-xs flex-shrink-0" style={{ color: 'var(--text-tertiary)' }}>{b.count}</span>
                   </div>
                 )
@@ -433,7 +434,7 @@ function YardPulse() {
                     : <BirdIcon size={16} style={{ color: 'var(--text-tertiary)' }}/>}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}>{s.common_name}</p>
+                  <p className="text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}><BirdName name={s.common_name}/></p>
                   {s.scientific_name && <p className="text-xs italic truncate" style={{ color: 'var(--text-tertiary)' }}>{s.scientific_name}</p>}
                 </div>
                 <div className="flex items-center gap-1 flex-shrink-0" style={{ color: i === 0 ? '#f59e0b' : 'var(--text-secondary)' }}>
@@ -571,7 +572,7 @@ function SeenTodayTile({ s, delay = 0 }) {
       <div className="absolute bottom-0 left-0 right-0 px-1.5 pt-4 pb-1"
            style={{ background: 'linear-gradient(transparent, rgba(0,0,0,.72))' }}>
         <p className="text-[10px] font-medium truncate leading-tight" style={{ color: '#fff' }}>
-          {s.common_name}
+          <BirdName name={s.common_name}/>
         </p>
       </div>
       {s.is_new && (
