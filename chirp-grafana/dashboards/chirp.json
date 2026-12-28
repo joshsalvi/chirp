@@ -1,481 +1,547 @@
 {
- "uid": "chirp",
- "title": "Chirp",
- "tags": [
-  "chirp",
-  "birds"
- ],
- "timezone": "browser",
- "schemaVersion": 39,
- "version": 1,
- "editable": true,
- "time": {
-  "from": "now-24h",
-  "to": "now"
- },
- "refresh": "1m",
- "panels": [
-  {
-   "id": 1,
-   "type": "stat",
-   "title": "Detections today",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "chirp-prom"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 0,
-    "w": 4,
-    "h": 4
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "expr": "sum(chirp_detections_today)",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "chirp-prom"
-     }
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "unit": "short",
-     "color": {
-      "mode": "fixed",
-      "fixedColor": "green"
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ]
-    },
-    "colorMode": "value",
-    "graphMode": "area",
-    "textMode": "value"
-   }
+  "uid": "chirp",
+  "title": "Chirp",
+  "tags": [
+    "chirp",
+    "birds"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 2,
+  "editable": true,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
   },
-  {
-   "id": 2,
-   "type": "stat",
-   "title": "Species today",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "chirp-prom"
-   },
-   "gridPos": {
-    "x": 4,
-    "y": 0,
-    "w": 4,
-    "h": 4
-   },
-   "targets": [
+  "refresh": "1m",
+  "panels": [
     {
-     "refId": "A",
-     "expr": "sum(chirp_species_today)",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "chirp-prom"
-     }
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "unit": "short",
-     "color": {
-      "mode": "fixed",
-      "fixedColor": "green"
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ]
-    },
-    "colorMode": "value",
-    "graphMode": "area",
-    "textMode": "value"
-   }
-  },
-  {
-   "id": 3,
-   "type": "stat",
-   "title": "Detections, last hour",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "chirp-prom"
-   },
-   "gridPos": {
-    "x": 8,
-    "y": 0,
-    "w": 4,
-    "h": 4
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "expr": "sum(chirp_detections_last_hour)",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "chirp-prom"
-     }
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "unit": "short",
-     "color": {
-      "mode": "fixed",
-      "fixedColor": "green"
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ]
-    },
-    "colorMode": "value",
-    "graphMode": "area",
-    "textMode": "value"
-   }
-  },
-  {
-   "id": 4,
-   "type": "stat",
-   "title": "Stations online",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "chirp-prom"
-   },
-   "gridPos": {
-    "x": 12,
-    "y": 0,
-    "w": 4,
-    "h": 4
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "expr": "sum(chirp_station_online)",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "chirp-prom"
-     }
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "unit": "short",
-     "color": {
-      "mode": "fixed",
-      "fixedColor": "blue"
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ]
-    },
-    "colorMode": "value",
-    "graphMode": "area",
-    "textMode": "value"
-   }
-  },
-  {
-   "id": 5,
-   "type": "stat",
-   "title": "Night audio waiting",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "chirp-prom"
-   },
-   "gridPos": {
-    "x": 16,
-    "y": 0,
-    "w": 4,
-    "h": 4
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "expr": "sum(chirp_night_chunks_pending)",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "chirp-prom"
-     }
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "unit": "short",
-     "color": {
-      "mode": "fixed",
-      "fixedColor": "purple"
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ]
-    },
-    "colorMode": "value",
-    "graphMode": "area",
-    "textMode": "value"
-   }
-  },
-  {
-   "id": 6,
-   "type": "stat",
-   "title": "Server memory",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "chirp-prom"
-   },
-   "gridPos": {
-    "x": 20,
-    "y": 0,
-    "w": 4,
-    "h": 4
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "expr": "sum(chirp_process_resident_memory_bytes)",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "chirp-prom"
-     }
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "unit": "bytes",
-     "color": {
-      "mode": "fixed",
-      "fixedColor": "orange"
-     }
-    },
-    "overrides": []
-   },
-   "options": {
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ]
-    },
-    "colorMode": "value",
-    "graphMode": "area",
-    "textMode": "value"
-   }
-  },
-  {
-   "id": 7,
-   "type": "timeseries",
-   "title": "Detections per hour",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "chirp-prom"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 4,
-    "w": 16,
-    "h": 8
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "expr": "sum(increase(chirp_detections_total[1h]))",
-     "legendFormat": "detections",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "chirp-prom"
-     }
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "custom": {
-      "drawStyle": "bars",
-      "fillOpacity": 60
-     },
-     "unit": "short"
-    },
-    "overrides": []
-   }
-  },
-  {
-   "id": 8,
-   "type": "timeseries",
-   "title": "Species heard today",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "chirp-prom"
-   },
-   "gridPos": {
-    "x": 16,
-    "y": 4,
-    "w": 8,
-    "h": 8
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "expr": "sum(chirp_species_today)",
-     "legendFormat": "species",
-     "datasource": {
-      "type": "prometheus",
-      "uid": "chirp-prom"
-     }
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "custom": {
-      "lineInterpolation": "stepAfter",
-      "fillOpacity": 20
-     },
-     "unit": "short"
-    },
-    "overrides": []
-   }
-  },
-  {
-   "id": 9,
-   "type": "bargauge",
-   "title": "Top species, last 30 days",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "chirp-prom"
-   },
-   "gridPos": {
-    "x": 0,
-    "y": 12,
-    "w": 12,
-    "h": 12
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "expr": "topk(15, sum by (species) (chirp_species_detections_30d))",
-     "legendFormat": "{{species}}",
-     "instant": true,
-     "datasource": {
-      "type": "prometheus",
-      "uid": "chirp-prom"
-     }
-    }
-   ],
-   "options": {
-    "orientation": "horizontal",
-    "displayMode": "gradient",
-    "reduceOptions": {
-     "calcs": [
-      "lastNotNull"
-     ]
-    }
-   },
-   "fieldConfig": {
-    "defaults": {
-     "unit": "short",
-     "color": {
-      "mode": "continuous-GrYlRd"
-     }
-    },
-    "overrides": []
-   }
-  },
-  {
-   "id": 10,
-   "type": "table",
-   "title": "Stations: seconds since last check-in",
-   "datasource": {
-    "type": "prometheus",
-    "uid": "chirp-prom"
-   },
-   "gridPos": {
-    "x": 12,
-    "y": 12,
-    "w": 12,
-    "h": 12
-   },
-   "targets": [
-    {
-     "refId": "A",
-     "expr": "max by (station) (chirp_station_last_seen_seconds)",
-     "format": "table",
-     "instant": true,
-     "datasource": {
-      "type": "prometheus",
-      "uid": "chirp-prom"
-     }
-    }
-   ],
-   "fieldConfig": {
-    "defaults": {
-     "unit": "s",
-     "custom": {
-      "cellOptions": {
-       "type": "color-text"
-      }
-     },
-     "thresholds": {
-      "mode": "absolute",
-      "steps": [
-       {
-        "color": "green",
-        "value": null
-       },
-       {
-        "color": "orange",
-        "value": 300
-       },
-       {
-        "color": "red",
-        "value": 3600
-       }
-      ]
-     }
-    },
-    "overrides": []
-   },
-   "transformations": [
-    {
-     "id": "organize",
-     "options": {
-      "excludeByName": {
-       "Time": true
+      "id": 1,
+      "type": "stat",
+      "title": "Detections today",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chirp-prom"
       },
-      "renameByName": {
-       "Value": "Seconds ago",
-       "station": "Station"
-      }
-     }
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(chirp_detections_today)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chirp-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "pluginVersion": "12.4.3"
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Species today",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chirp-prom"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(chirp_species_today)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chirp-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "pluginVersion": "12.4.3"
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Detections, last hour",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chirp-prom"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(chirp_detections_last_hour)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chirp-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "pluginVersion": "12.4.3"
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Stations online",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chirp-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(chirp_station_online)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chirp-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "pluginVersion": "12.4.3"
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Night audio waiting",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chirp-prom"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(chirp_night_chunks_pending)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chirp-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "pluginVersion": "12.4.3"
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Server memory",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chirp-prom"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(chirp_process_resident_memory_bytes)",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chirp-prom"
+          },
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "orientation": "auto",
+        "justifyMode": "center",
+        "wideLayout": true,
+        "showPercentChange": false
+      },
+      "pluginVersion": "12.4.3"
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Detections per hour",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chirp-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 16,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(chirp_detections_total[1h]))",
+          "legendFormat": "detections",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chirp-prom"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "pluginVersion": "12.4.3"
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Species heard today",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chirp-prom"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(chirp_species_today)",
+          "legendFormat": "species",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chirp-prom"
+          },
+          "range": true,
+          "instant": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineInterpolation": "stepAfter",
+            "fillOpacity": 20
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "pluginVersion": "12.4.3"
+    },
+    {
+      "id": 9,
+      "type": "bargauge",
+      "title": "Top species, last 30 days",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chirp-prom"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "topk(15, sum by (species) (chirp_species_detections_30d))",
+          "legendFormat": "{{species}}",
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chirp-prom"
+          },
+          "range": false
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false,
+          "fields": ""
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "continuous-GrYlRd"
+          }
+        },
+        "overrides": []
+      },
+      "pluginVersion": "12.4.3"
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "Stations: seconds since last check-in",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "chirp-prom"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (station) (chirp_station_last_seen_seconds)",
+          "format": "table",
+          "instant": true,
+          "datasource": {
+            "type": "prometheus",
+            "uid": "chirp-prom"
+          },
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": {
+            "cellOptions": {
+              "type": "color-text"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 300
+              },
+              {
+                "color": "red",
+                "value": 3600
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Seconds ago",
+              "station": "Station"
+            }
+          }
+        }
+      ],
+      "pluginVersion": "12.4.3"
     }
-   ]
+  ],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": []
   }
- ],
- "annotations": {
-  "list": []
- },
- "templating": {
-  "list": []
- }
 }

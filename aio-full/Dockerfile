@@ -20,13 +20,13 @@ COPY chirp-server-instances/headscale/config.yaml /opt/aio/headscale.yaml
 COPY chirp-server-instances/headscale/derp-fallback.yaml /etc/headscale/derp-fallback.yaml
 COPY chirp-server-instances/headscale/api-wrapper.py /etc/headscale/api-wrapper.py
 COPY chirp-grafana/provisioning/ /opt/aio/grafana/provisioning/
-COPY chirp-grafana/dashboards/ /opt/aio/grafana/dashboards/
+COPY chirp-grafana/dashboards/ /var/lib/chirp-dashboards/
 COPY aio-full/supervisord.conf /opt/aio/supervisord.conf
 COPY aio-full/start.sh /usr/local/bin/aio-full.sh
 COPY aio-full/headscale-init.sh /opt/aio/headscale-init.sh
 RUN chmod +x /usr/local/bin/aio-full.sh
 ENV GF_PATHS_HOME=/usr/share/grafana GF_PATHS_DATA=/app/data/grafana GF_PATHS_PROVISIONING=/opt/aio/grafana/provisioning \
-    GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/opt/aio/grafana/dashboards/chirp.json GF_SERVER_HTTP_PORT=3000 \
+    GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/var/lib/chirp-dashboards/chirp.json GF_SERVER_HTTP_PORT=3000 \
     GF_ANALYTICS_REPORTING_ENABLED=false GF_ANALYTICS_CHECK_FOR_UPDATES=false GF_NEWS_NEWS_FEED_ENABLED=false
 EXPOSE 8765 8095 3000 9877 8443
 ENTRYPOINT ["/usr/local/bin/aio-full.sh"]

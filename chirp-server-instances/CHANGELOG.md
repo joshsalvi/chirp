@@ -1,3 +1,9 @@
+## 0.6.7.f — 2026-12-28 — BUGFIX — Grafana and all-in-one images
+
+- chirp-grafana: the six number tiles showed "No data"; they now use instant queries and full Grafana 12 settings.
+- chirp-aio-full: Grafana now loads the Chirp dashboard (it was copied to the wrong folder); `supervisorctl status` works.
+- chirp-bridge and chirp-aio: the speech model download retries 5 times, so a brief GitHub outage no longer fails the image build.
+
 ## 0.6.7.e — 2026-12-28 — BUGFIX — Bird name language
 
 - Choosing English for the site now sticks (it was dropped as an empty value); unknown languages are refused.
