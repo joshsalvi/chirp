@@ -48,7 +48,7 @@ def test_website_form_still_works(hub):
 def test_conversation_with_replies_files_and_statuses(hub):
     c, mails, support = hub
     r = c.post("/api/v1/support/threads", data={"kind": "problem", "message": "My Pi stopped uploading at 3 am",
-                                                "email": "zed@example.com", "origin": "https://birds.example.net", "app_version": "0.6.7.b"},
+                                                "email": "zed@example.com", "origin": "https://birds.example.net", "app_version": "0.6.7.c"},
                files=[("files", ("server.log", b"WARNING something odd", "text/plain")), ("files", ("pic.png", b"\x89PNG..", "image/png"))])
     assert r.status_code == 201, r.text
     tid, tok = r.json()["id"], r.json()["token"]
@@ -69,7 +69,7 @@ def test_conversation_with_replies_files_and_statuses(hub):
     assert tid in [i["id"] for i in c.get("/api/v1/admin/support", params={"origin": "self", "status": "open"}).json()["items"]]
     assert tid not in [i["id"] for i in c.get("/api/v1/admin/support", params={"origin": "hosted", "status": "open"}).json()["items"]]
     full = c.get(f"/api/v1/admin/support/{tid}").json()
-    assert full["email"] == "zed@example.com" and full["app_version"] == "0.6.7.b"
+    assert full["email"] == "zed@example.com" and full["app_version"] == "0.6.7.c"
 
     # admin replies (emails the person), they answer (reopens), admin closes
     n = len(mails)

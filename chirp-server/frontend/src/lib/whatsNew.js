@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.6.7.b',
+  version: '0.6.7.c',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.6.7.a',
@@ -41,6 +41,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.6.7.c', summary: 'Fixes a server start-up error in Help & Support on Python 3.11.' },
     { version: '0.6.7.b', summary: 'The new-site location prompt loads only when needed, keeping the first page load small.' },
     { version: '0.6.7.a', summary: 'Does all BirdNET-Go does: MQTT and Home Assistant, Prometheus, OBS overlay, detection log and 43 languages; worldwide time zones and units; a location prompt for new sites; Help & Support chat; one-container Unraid images.' },
     { version: '0.6.6.b', summary: 'An expired bridge pairing code points to where to make a new one.' },

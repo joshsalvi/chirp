@@ -213,7 +213,8 @@ async def _save_files(message_id: str, files: List[UploadFile]) -> list:
         if used > MAX_THREAD_MB * 1024 * 1024:
             raise HTTPException(400, f"A conversation can hold up to {MAX_THREAD_MB} MB of files.")
         fid = uuid.uuid4().hex[:12]
-        with open(os.path.join(d, f"{fid}__{re.sub(r'[^\w.\- ]', '_', name)}"), "wb") as fh:
+        safe = re.sub(r'[^\w.\- ]', '_', name)
+        with open(os.path.join(d, f"{fid}__{safe}"), "wb") as fh:
             fh.write(data)
         out.append({"id": fid, "name": name, "size": len(data), "type": f.content_type or ""})
     return out

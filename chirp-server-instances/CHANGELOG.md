@@ -1,3 +1,7 @@
+## 0.6.7.c — 2026-12-28 — CRITICAL — Server start-up fix
+
+- Help & Support code used syntax Python 3.11 rejects, so 0.6.7.b's server didn't start; fixed, and a test now compiles the app with Python 3.11.
+
 ## 0.6.7.b — 2026-12-28 — BUGFIX — First-load size
 
 - The new-site location prompt loads only when needed; app first load back within its size budget (0.6.7.a's image build stopped on it).
