@@ -24,6 +24,22 @@ function CopyLine({ text }) {
   )
 }
 
+// Full languages first, then partial ones with how many species they name.
+function LangOptions({ langs, english }) {
+  const full = langs.filter(l => l.full !== false), part = langs.filter(l => l.full === false)
+  return (
+    <>
+      {english && <option value="">English</option>}
+      <optgroup label="Full">{full.map(l => <option key={l.code || 'en'} value={l.code}>{l.name}</option>)}</optgroup>
+      {part.length > 0 && (
+        <optgroup label="Partial (mostly local birds)">
+          {part.map(l => <option key={l.code} value={l.code}>{l.name} · {l.species?.toLocaleString()} species</option>)}
+        </optgroup>
+      )}
+    </>
+  )
+}
+
 export function BirdNamesSettings({ isAdmin }) {
   const [s, setS] = useSettings()
   const [langs, setLangs] = useState([])
@@ -33,7 +49,7 @@ export function BirdNamesSettings({ isAdmin }) {
   const saveSite = async (v) => {
     setMsg(null)
     try {
-      const out = await api.settings.update({ species_language: v || null })
+      const out = await api.settings.update({ species_language: v || '' })
       setS(out); window.dispatchEvent(new Event('chirp-settings-saved'))
       if (v) { setMsg('Loading names…'); await api.species.names(v); setMsg('Saved.') } else setMsg('Saved.')
     } catch (e) { setMsg(e.message) }
@@ -41,11 +57,11 @@ export function BirdNamesSettings({ isAdmin }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2 text-sm text-gray-300"><Languages size={14}/> Bird names</div>
-      <p className="text-xs text-gray-500">Common names in {langs.length - 1 || 'over 40'} languages, from eBird. English names stay in tooltips, searches and exports.</p>
+      <p className="text-xs text-gray-500">Common names from eBird. {langs.filter(l => l.code && l.full).length || 24} languages name nearly every species; the partial ones mostly cover their own region’s birds, and the rest stay in English. English names stay in tooltips, searches and exports.</p>
       {isAdmin && (
         <label className="block text-xs text-gray-400">For everyone on this site
           <select className="input w-full mt-1" value={s?.species_language || ''} onChange={e => saveSite(e.target.value)}>
-            {langs.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}
+            <LangOptions langs={langs}/>
           </select>
         </label>
       )}
@@ -53,7 +69,7 @@ export function BirdNamesSettings({ isAdmin }) {
         <select className="input w-full mt-1" value={device === null ? '__site' : device}
                 onChange={e => { const v = e.target.value === '__site' ? null : e.target.value; setDevice(v); setDeviceBirdLang(v) }}>
           <option value="__site">Same as the site</option>
-          {langs.map(l => <option key={l.code || 'en'} value={l.code}>{l.name}</option>)}
+          <LangOptions langs={langs.filter(l => l.code)} english/>
         </select>
       </label>
       {msg && <p className="text-xs text-gray-500">{msg}</p>}

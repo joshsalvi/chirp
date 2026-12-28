@@ -25,6 +25,17 @@ LANGUAGES = {
     "ro": "Română", "ru": "Русский", "sk": "Slovenčina", "sl": "Slovenščina", "sq": "Shqip", "sr": "Srpski",
     "sv": "Svenska", "tr": "Türkçe", "uk": "Українська", "zh_SIM": "中文（简体）",
 }
+# Species with a name in each language, measured against eBird's ~11,200
+# (Dec 2026). Under FULL_AT the language mostly covers that region's birds.
+COVERAGE = {
+    "ar": 572, "bg": 11134, "ca": 11187, "cs": 11201, "cy": 656, "da": 11113, "de": 11146, "el": 1025,
+    "es": 11185, "es_MX": 11179, "et": 8402, "eu": 1670, "fa": 581, "fi": 11096, "fr": 11201, "fr_CA": 11201,
+    "gl": 712, "he": 1246, "hr": 10513, "hu": 1090, "hy": 376, "is": 2783, "it": 737, "ja": 10607, "ko": 629,
+    "lt": 901, "lv": 2034, "mn": 541, "nl": 11171, "no": 11153, "pl": 11201, "pt_BR": 11201, "pt_PT": 11101,
+    "ro": 927, "ru": 10340, "sk": 11201, "sl": 1377, "sq": 372, "sr": 11191, "sv": 11201, "tr": 11184,
+    "uk": 10857, "zh_SIM": 11201,
+}
+FULL_AT = 10000
 _lock = threading.Lock()
 _mem: Dict[str, dict] = {}
 

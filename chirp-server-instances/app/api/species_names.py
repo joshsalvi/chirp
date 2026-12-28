@@ -10,7 +10,10 @@ router = APIRouter()
 
 @router.get("/languages")
 def languages():
-    return [{"code": "", "name": "English"}] + [{"code": k, "name": v} for k, v in sn.LANGUAGES.items()]
+    """Each language with how many species it names; full=False means mostly that region's birds."""
+    return [{"code": "", "name": "English", "species": None, "full": True}] + [
+        {"code": k, "name": v, "species": sn.COVERAGE.get(k), "full": sn.COVERAGE.get(k, 0) >= sn.FULL_AT}
+        for k, v in sn.LANGUAGES.items()]
 
 
 @router.get("/names")

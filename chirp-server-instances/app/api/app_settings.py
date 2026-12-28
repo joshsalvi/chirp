@@ -535,6 +535,12 @@ def get_settings(db: Session = Depends(get_db)):
 def update_settings(body: SettingsIn, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     s = _get_or_create(db)
     data = body.model_dump(exclude_none=True)
+    # "" clears the site's bird-name language (English); None means "not sent".
+    if body.species_language is not None:
+        from ..services.species_names import LANGUAGES as _LANGS
+        if body.species_language and body.species_language not in _LANGS:
+            raise HTTPException(status_code=422, detail="Unsupported language")
+        data["species_language"] = body.species_language or None
     # Don't overwrite smtp_password if the client sent back a masked value
     if "smtp_password" in data and data["smtp_password"] and "*" in str(data["smtp_password"]):
         del data["smtp_password"]

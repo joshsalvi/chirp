@@ -1,3 +1,8 @@
+## 0.6.7.e — 2026-12-28 — BUGFIX — Bird name language
+
+- Choosing English for the site now sticks (it was dropped as an empty value); unknown languages are refused.
+- The language list splits full languages (24, nearly every species) from partial ones, with how many species each names.
+
 ## 0.6.7.d — 2026-12-28 — ENHANCEMENT — Language in Appearance
 
 - Bird name language moved to Settings → Appearance → Language (device for everyone, site default for admins); search finds it by "language".

@@ -16,7 +16,9 @@ def test_languages_and_names(client, monkeypatch, tmp_path):
            "de": [{"speciesCode": "norcar", "comName": "Rotkardinal"}, {"speciesCode": "eurrob1", "comName": "Rotkehlchen"}]}
     monkeypatch.setattr(sn.httpx, "get", lambda url, params, headers, timeout: calls.append(params["locale"]) or R(tax[params["locale"]]))
     langs = client.get("/api/v1/species/languages").json()
-    assert langs[0] == {"code": "", "name": "English"} and len(langs) > 40
+    assert langs[0]["code"] == "" and langs[0]["name"] == "English" and len(langs) > 40
+    hu = next(l for l in langs if l["code"] == "hu"); de = next(l for l in langs if l["code"] == "de")
+    assert hu["full"] is False and hu["species"] < 2000 and de["full"] is True
     r = client.get("/api/v1/species/names", params={"locale": "de"})
     assert r.status_code == 200 and r.json()["names"] == {"Northern Cardinal": "Rotkardinal", "European Robin": "Rotkehlchen"}
     assert "max-age" in r.headers["cache-control"]
@@ -25,4 +27,6 @@ def test_languages_and_names(client, monkeypatch, tmp_path):
     assert calls == ["en", "de"]                                   # second time from the cache file
     assert client.get("/api/v1/species/names", params={"locale": "xx"}).status_code == 400
     assert client.put("/api/v1/settings", json={"species_language": "de"}).json()["species_language"] == "de"
-    client.put("/api/v1/settings", json={"species_language": None})
+    # Back to English: "" clears it (None alone means "not sent")
+    assert client.put("/api/v1/settings", json={"species_language": ""}).json()["species_language"] is None
+    assert client.put("/api/v1/settings", json={"species_language": "xx"}).status_code == 422

@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.6.7.d',
+  version: '0.6.7.e',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.6.7.a',
@@ -41,6 +41,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.6.7.e', summary: 'Bird names can switch back to English; the language list shows which languages name every species and which mostly cover local birds.' },
     { version: '0.6.7.d', summary: 'Bird name language moved to Settings → Appearance → Language.' },
     { version: '0.6.7.c', summary: 'Fixes a server start-up error in Help & Support on Python 3.11.' },
     { version: '0.6.7.b', summary: 'The new-site location prompt loads only when needed, keeping the first page load small.' },
