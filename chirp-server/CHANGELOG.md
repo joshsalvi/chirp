@@ -1,3 +1,7 @@
+## 0.6.7.d — 2026-12-28 — ENHANCEMENT — Language in Appearance
+
+- Bird name language moved to Settings → Appearance → Language (device for everyone, site default for admins); search finds it by "language".
+
 ## 0.6.7.c — 2026-12-28 — CRITICAL — Server start-up fix
 
 - Help & Support code used syntax Python 3.11 rejects, so 0.6.7.b's server didn't start; fixed, and a test now compiles the app with Python 3.11.

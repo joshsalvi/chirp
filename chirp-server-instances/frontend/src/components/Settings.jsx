@@ -9,8 +9,7 @@ import {
   ChevronDown, Brain, Lock, HardDrive, Sliders, Clock, FlaskConical,
   Palette, CheckCircle, Mail, Send, Smartphone, GripVertical, Stethoscope,
   Download, AlertCircle, CheckCircle2, XCircle, Server, Database, Cpu, Zap, Mic, Activity,
-  Plug, Radio, LayoutDashboard, Sparkles, X, Search, ChevronRight, ChevronLeft, Volume2, AudioLines, Moon, Globe, Calendar, Cloud, Share2
-} from 'lucide-react'
+  Plug, Radio, LayoutDashboard, Sparkles, X, Search, ChevronRight, ChevronLeft, Volume2, AudioLines, Moon, Globe, Calendar, Cloud, Share2, Languages } from 'lucide-react'
 import { api, clearApiCache } from '../lib/api'
 import { saveUrl } from '../lib/download'
 import { PALETTES, DEFAULT_PALETTE } from '../lib/detectionColors'
@@ -2501,7 +2500,7 @@ function HaikuboxStatusPanel() {
 // home list (phones) and under the tab title.
 const SETTINGS_TABS = [
   { id: 'mine',         label: 'My Notifications',  icon: Bell,         anchor: 'settings-my-notifications',   blurb: 'Your push and email alerts, journals, watched birds and shared links', adminOnly: false },
-  { id: 'appearance',   label: 'Appearance',        icon: Palette,      anchor: 'settings-appearance',         blurb: 'Theme, dashboard style, card layout and installing the app', adminOnly: false },
+  { id: 'appearance',   label: 'Appearance',        icon: Palette,      anchor: 'settings-appearance',         blurb: 'Theme, language, dashboard style, card layout and installing the app', adminOnly: false },
   { id: 'site',         label: 'General',           icon: MapPin,       anchor: 'settings-site-group',         blurb: 'Location, time zone, web address and what everyone sees', adminOnly: true },
   { id: 'detection',    label: 'Detection',         icon: Brain,        anchor: 'settings-detection-group',    blurb: 'BirdNET model and thresholds, night callers, server analysis and recording limits', adminOnly: true },
   { id: 'bats',         label: 'Bats',              icon: Moon,         anchor: 'settings-bats-group',         blurb: 'Bat echolocation detection, its microphone and filters', adminOnly: true },
@@ -2528,6 +2527,7 @@ const CARD_KEYWORDS = {
   'settings-ai': 'AI, Anthropic, Claude, OpenAI, Gemini, Ollama, API key, daily journal, weekly journal, profile summaries, AI Second Opinion, photo ID, AI Enhance, tone, token usage, web search',
   'settings-experimental': 'experimental, Nighthawk, night flight calls, range maps, heatmap',
   'settings-appearance-theme': 'theme, colors, dark mode, light mode, custom theme',
+  'settings-appearance-language': 'language, bird names, translation, español, français, deutsch, 日本語, species names',
   'settings-appearance-icon': 'app icon, home screen icon, icon color',
   'settings-appearance-dashboard': 'dashboard style, standard, advanced, simplified, detailed',
   'settings-appearance-dashboard-sections': 'dashboard sections, cards shown',
@@ -3598,6 +3598,9 @@ export default function SettingsPage({ currentUser } = {}) {
 
       <GroupHeader id="settings-appearance"/>
       <ThemeSection />
+      <Section icon={Languages} title="Language" id="settings-appearance-language">
+        <BirdNamesSettings isAdmin={isAdmin}/>
+      </Section>
       <AppIconSection />
       <DashboardStyleSection />
 
@@ -3777,7 +3780,6 @@ Installed, Chirp opens faster, runs full screen and sits on your home screen or 
       </Section>
       <Section icon={Eye} title="What Everyone Sees" id="settings-site-display">
         <div className="space-y-4">
-          <BirdNamesSettings isAdmin/>
           <Slider label="Min. Confidence to Display"
                   hint="Detections below this threshold are hidden in the UI. Takes effect immediately after saving."
                   min={0.01} max={1} step={0.01}

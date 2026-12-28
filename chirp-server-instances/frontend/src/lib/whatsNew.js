@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.6.7.c',
+  version: '0.6.7.d',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.6.7.a',
@@ -28,7 +28,7 @@ export const WHATS_NEW = {
     sections: [
       {
         heading: '🌐 Bird names in 43 languages',
-        body: 'Pick a language for the whole site in Settings → What Everyone Sees, or just for this device. Time zone and °C/°F follow your location anywhere in the world.',
+        body: 'Settings → Appearance → Language: for this device, or for the whole site if you’re an admin. Time zone and °C/°F follow your location anywhere in the world.',
       },
       {
         heading: '🏠 Home Assistant, Grafana and OBS',
@@ -41,6 +41,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.6.7.d', summary: 'Bird name language moved to Settings → Appearance → Language.' },
     { version: '0.6.7.c', summary: 'Fixes a server start-up error in Help & Support on Python 3.11.' },
     { version: '0.6.7.b', summary: 'The new-site location prompt loads only when needed, keeping the first page load small.' },
     { version: '0.6.7.a', summary: 'Does all BirdNET-Go does: MQTT and Home Assistant, Prometheus, OBS overlay, detection log and 43 languages; worldwide time zones and units; a location prompt for new sites; Help & Support chat; one-container Unraid images.' },
