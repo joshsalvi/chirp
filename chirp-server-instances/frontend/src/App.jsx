@@ -23,7 +23,7 @@ import { accountLabel, useAccountLabel } from './lib/accountLabel'
 import { WHATS_NEW } from './lib/whatsNew'
 import ScrollToTop from './components/ScrollToTop'
 import TVLinkPage from './components/TVLink'
-import LocationRequired from './components/LocationRequired'
+const LocationRequired = lazy(() => import('./components/LocationRequired'))
 import { BirdNamesProvider } from './lib/birdNames'
 // lazy() that can be loaded ahead of time: once preload() has finished, the
 // page renders straight away instead of flashing the Suspense fallback.
@@ -906,7 +906,7 @@ export default function App() {
             {refreshing && <span className="sr-only">Refreshing</span>}
           </div>
         )}
-        {!isDemo && authChecked && <LocationRequired isAdmin={!requiresAuth || currentUser?.role === 'admin'}/>}
+        {!isDemo && authChecked && <Suspense fallback={null}><LocationRequired isAdmin={!requiresAuth || currentUser?.role === 'admin'}/></Suspense>}
         <main ref={mainRef} className="flex-1 overflow-y-auto main-clear-nav md:pb-0" key={`${location.pathname}:${refreshCount}`}
               style={{ overscrollBehavior: 'contain', paddingTop: refreshing ? REFRESH_BAND : 0, transform: shift ? `translateY(${shift}px)` : undefined,
                        transition: shift ? 'none' : 'padding-top .25s ease, transform .25s ease' }}>

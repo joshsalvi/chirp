@@ -1,3 +1,7 @@
+## 0.6.7.b — 2026-12-28 — BUGFIX — First-load size
+
+- The new-site location prompt loads only when needed; app first load back within its size budget (0.6.7.a's image build stopped on it).
+
 ## 0.6.7.a — 2026-12-28 — FEATURE — BirdNET-Go parity, worldwide, support chat
 
 - MQTT output with Home Assistant discovery (last bird, confidence, species today, detections today); test button; private addresses refused on shared servers.
