@@ -691,7 +691,7 @@ async def lifespan(app: FastAPI):
     _stop_ld_cleanup = _threading.Event()
 
     def _live_detect_cleanup_loop():
-        while not _stop_ld_cleanup.wait(3600):  # once per hour
+        while not _stop_ld_cleanup.wait(900):  # every 15 minutes
             from .instance_registry import iter_instance_sessions
             from .services.live_detect_cleanup import cleanup_orphaned_live_detect_clips
             from .config import settings as _cfg_ld
@@ -701,7 +701,7 @@ async def lifespan(app: FastAPI):
                         _db_ld, _cfg_ld.recordings_dir, _cfg_ld.spectrograms_dir, _cfg_ld.clips_dir,
                     )
                     if removed:
-                        logger.info("Live Detect cleanup removed %d orphaned clip(s) for instance %s", removed, _instance_ld.name)
+                        logger.info("Live Detect: kept %d unsaved clip(s) as recordings for %s", removed, _instance_ld.name)
                 except Exception as _le:
                     logger.warning("Live Detect cleanup failed for instance %s: %s", _instance_ld.name, _le)
 

@@ -1,3 +1,9 @@
+## 0.6.7.g — 2026-12-28 — BUGFIX — Live Detect birds kept
+
+- Live Detect clips (each one heard a bird) that nobody saved into a session were deleted after 24 h; after an hour without activity they now become normal recordings. Save still merges them later.
+- The save prompt's "Discard" button is now "Keep separate", and its text says the birds stay in Recordings either way.
+- Global Admin usage and the Prometheus recording count leave out deleted recordings and unsaved Live Detect clips, matching what each site lists.
+
 ## 0.6.7.f — 2026-12-28 — BUGFIX — Grafana and all-in-one images
 
 - chirp-grafana: the six number tiles showed "No data"; they now use instant queries and full Grafana 12 settings.

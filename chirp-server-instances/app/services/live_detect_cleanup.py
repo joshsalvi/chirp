@@ -1,51 +1,35 @@
 """
-Cleanup for orphaned Live Detect poll clips — the individual, few-
-second recordings a single poll creates while a session is in
-progress (see live_detect.py's own analyze endpoint and its
-is_live_detect_clip flag). These are meant to be transient: consumed
-by save_session() when a person explicitly saves what they heard, or
-otherwise left behind if they just stop listening without saving.
+Live Detect clips that were never saved into a session.
 
-Added directly after a real report: leaving a Live Detect page open
-for a couple of minutes created hundreds of these, and — before the
-is_live_detect_clip flag existed — every one of them stayed in the
-main Recordings list and dashboard counts permanently, with nothing
-to ever clean them up. Hiding them from the list (see recordings.py's
-own is_live_detect_clip exclusion) solves the visibility problem; this
-module solves the other half — the rows and their audio files
-shouldn't just sit there forever, either.
+Live Detect stores a short clip only when it hears a bird (live_detect.py
+deletes clips with nothing in them straight away). Saving a session merges
+its clips into one recording. People often just lock the phone or close the
+page instead, so clips nobody saved become normal recordings after an hour
+without activity: the Save prompt promises the detections stay in history
+either way. Save still works afterwards; it finds the clips by id.
+
+Until Dec 2026 these clips were deleted after 24 hours, which threw away
+real detections.
 """
 import logging
 from datetime import datetime, timedelta
 
 logger = logging.getLogger(__name__)
 
-# Generous on purpose: long enough that a real, still-in-progress
-# session (someone on an hours-long birding walk, phone screen off
-# part of the time) is never mistaken for an abandoned one, short
-# enough that orphaned clips don't linger for days before being swept.
-ORPHAN_AGE_HOURS = 24
+# Long enough that a session still running keeps its clips together;
+# short enough that birds show up in Recordings the same day.
+KEEP_AFTER_MINUTES = 60
 
 
-def cleanup_orphaned_live_detect_clips(db, recordings_dir: str, spectrograms_dir: str, clips_dir: str) -> int:
-    """
-    Deletes every is_live_detect_clip=True Recording (and its files)
-    older than ORPHAN_AGE_HOURS in the given session's own database.
-    Returns the number removed. Safe to call repeatedly — there's
-    nothing left to find once a session's own save (or a previous
-    sweep) has already cleared them.
-    """
+def cleanup_orphaned_live_detect_clips(db, recordings_dir: str = "", spectrograms_dir: str = "", clips_dir: str = "") -> int:
+    """Turns unsaved Live Detect clips older than KEEP_AFTER_MINUTES into
+    normal recordings. Returns how many. Safe to call repeatedly."""
     from ..models import Recording
-    from .file_cleanup import delete_recordings
-
-    cutoff = datetime.utcnow() - timedelta(hours=ORPHAN_AGE_HOURS)
-    orphans = (
-        db.query(Recording)
-        .filter(Recording.is_live_detect_clip.is_(True))
-        .filter(Recording.trigger_timestamp < cutoff)
-        .all()
-    )
-    removed = delete_recordings(db, orphans)["purged"] if orphans else 0
-    if removed:
-        logger.info("Removed %d orphaned Live Detect clip(s) older than %dh", removed, ORPHAN_AGE_HOURS)
-    return removed
+    cutoff = datetime.utcnow() - timedelta(minutes=KEEP_AFTER_MINUTES)
+    n = (db.query(Recording)
+         .filter(Recording.is_live_detect_clip.is_(True), Recording.trigger_timestamp < cutoff)
+         .update({Recording.is_live_detect_clip: False}, synchronize_session=False))
+    db.commit()
+    if n:
+        logger.info("Kept %d unsaved Live Detect clip(s) as recordings", n)
+    return n

@@ -43,9 +43,12 @@ def activity(db) -> dict:
     s = db.query(AppSettings).first()
     now = datetime.utcnow()
     since = {"today": _site_midnight_utc(s), "d7": now - timedelta(days=7), "d30": now - timedelta(days=30)}
-    rec = {k: db.query(func.count(Recording.id)).filter(Recording.trigger_timestamp >= t).scalar() or 0 for k, t in since.items()}
-    rec["total"] = db.query(func.count(Recording.id)).scalar() or 0
-    last = db.query(func.max(Recording.trigger_timestamp)).scalar()
+    # Same recordings the site itself lists: no deleted ones, no temporary
+    # Live Detect clips (swept after 24 h unless saved).
+    kept = (Recording.deleted_at.is_(None), Recording.is_live_detect_clip.isnot(True))
+    rec = {k: db.query(func.count(Recording.id)).filter(*kept, Recording.trigger_timestamp >= t).scalar() or 0 for k, t in since.items()}
+    rec["total"] = db.query(func.count(Recording.id)).filter(*kept).scalar() or 0
+    last = db.query(func.max(Recording.trigger_timestamp)).filter(*kept).scalar()
     min_conf = float(getattr(s, "min_confidence_display", 0.0) or 0.0) if s else 0.0
 
     def shown(q, t):

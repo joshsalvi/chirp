@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.6.7.f',
+  version: '0.6.7.g',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.6.7.a',
@@ -41,6 +41,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.6.7.g', summary: 'Birds heard in Live Detect stay in Recordings even if you don’t save the session.' },
     { version: '0.6.7.f', summary: 'Grafana dashboard tiles show their numbers; the all-in-one images load the dashboard and retry downloads.' },
     { version: '0.6.7.e', summary: 'Bird names can switch back to English; the language list shows which languages name every species and which mostly cover local birds.' },
     { version: '0.6.7.d', summary: 'Bird name language moved to Settings → Appearance → Language.' },

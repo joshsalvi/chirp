@@ -206,7 +206,7 @@ def render_metrics(db, s) -> str:
     except OSError:
         ver = "unknown"
     g("chirp_info", "Chirp server version.", "gauge", [({"version": ver}, 1)])
-    g("chirp_recordings_total", "Recordings stored.", "counter", [({}, db.query(func.count(Recording.id)).scalar() or 0)])
+    g("chirp_recordings_total", "Recordings stored.", "counter", [({}, db.query(func.count(Recording.id)).filter(Recording.deleted_at.is_(None), Recording.is_live_detect_clip.isnot(True)).scalar() or 0)])
     g("chirp_detections_total", "Detections stored.", "counter", [({}, db.query(func.count(Detection.id)).scalar() or 0)])
     today = db.query(Detection).join(Recording, Recording.id == Detection.recording_id).filter(Recording.created_at >= day)
     g("chirp_detections_today", "Detections since midnight UTC.", "gauge", [({}, today.count())])

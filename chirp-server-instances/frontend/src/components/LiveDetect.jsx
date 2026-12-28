@@ -292,7 +292,7 @@ function SaveSessionModal({ sessionDetections, onSave, onDiscard, saving, error,
             </div>
             <p className="text-sm mb-3" style={{ color: 'var(--text-secondary)' }}>
               {groups.length} {groups.length === 1 ? 'species' : 'species'} heard this session. Save the whole
-              session as one recording, or discard it — the individual detections stay in your history either way.
+              session as one recording with the full audio, or keep the birds as separate clips. Either way they stay in your Recordings.
             </p>
             <div className="flex flex-wrap gap-1.5 mb-4">
               {groups.map(g => (
@@ -306,7 +306,7 @@ function SaveSessionModal({ sessionDetections, onSave, onDiscard, saving, error,
             <div className="flex gap-2">
               <button onClick={onDiscard} disabled={saving} className="flex-1 py-2 rounded-lg text-sm"
                       style={{ background: 'var(--bg-raised)', color: 'var(--text-secondary)' }}>
-                Discard
+                Keep separate
               </button>
               <button onClick={onSave} disabled={saving} className="flex-1 py-2 rounded-lg text-sm font-semibold"
                       style={{ background: 'var(--accent-500)', color: '#000', opacity: saving ? 0.7 : 1 }}>
