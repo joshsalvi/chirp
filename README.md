@@ -12,7 +12,7 @@ Apple Watch, Apple TV and the web. Free for personal use, with no subscription.
 [Summary for AI assistants](https://ourchirp.com/llms.txt)
 
 **Author:** Joshua Salvi — josh.salvi@gmail.com  
-**Version:** 0.5.12.p  
+**Version:** 0.8.1.a  
 **Status:** Active development · [ourchirp.com/about](https://ourchirp.com/about)
 
 ---
