@@ -314,30 +314,15 @@ def _process_live_session_bg(rec_id: str):
         rec.processing_status = "processing"
         db.commit()
         try:
-            from .recordings import processor
+            from .recordings import draw_view_spectrogram, processor
             from ..models import AppSettings
             _live_settings = db.query(AppSettings).filter(AppSettings.id == 1).first()
-            _live_palette = getattr(_live_settings, "detection_color_palette", None) or "vivid"
-            dets_as_dicts = [
-                {"common_name": d.common_name, "confidence": d.confidence,
-                 "start_time": d.start_time, "end_time": d.end_time}
-                for d in rec.detections
-            ]
-            spec_path = processor.generate_spectrogram(
-                rec.wav_path, settings.spectrograms_dir, rec_id,
-                detections=dets_as_dicts or None,
-                color_palette=_live_palette,
-            )
-            rec.spectrogram_path = spec_path
+            rec.spectrogram_path = draw_view_spectrogram(rec, _live_settings)
             # Ready to view now; the thumbnail and enhanced audio follow.
             rec.processing_status = "done"
             db.commit()
             try:
-                processor.generate_spectrogram(
-                    rec.wav_path, settings.spectrograms_dir, rec_id,
-                    detections=dets_as_dicts or None, thumb=True,
-                    color_palette=_live_palette,
-                )
+                draw_view_spectrogram(rec, _live_settings, thumb=True)
             except Exception as e_thumb:
                 logger.warning("Live session thumbnail spectrogram failed for %s: %s", rec_id, e_thumb)
             # Pre-generates the same enhanced (bandpass + noise-reduced)

@@ -18,29 +18,30 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.6.7.h',
+  version: '0.7.0.a',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
-  popup: '0.6.7.a',
+  popup: '0.7.0.a',
   title: "What's new in Chirp",
   latest: {
-    intro: 'Chirp speaks your language and talks to your other gear.',
+    intro: 'Version 0.7: more ways to listen, in more places, and faster pages.',
     sections: [
       {
-        heading: '🌐 Bird names in 43 languages',
-        body: 'Settings → Appearance → Language: for this device, or for the whole site if you’re an admin. Time zone and °C/°F follow your location anywhere in the world.',
+        heading: '📷 Cameras as stations',
+        body: 'Turn a home camera or network microphone into a Chirp station: Devices → Add a station. Clips with people talking keep the bird and lose the audio.',
       },
       {
-        heading: '🏠 Home Assistant, Grafana and OBS',
-        body: 'Send detections over MQTT (Home Assistant finds the sensors itself), chart them in Grafana, keep a detection log, or overlay the latest bird on a stream.',
+        heading: '⚡ Recordings open faster',
+        body: 'Spectrograms are ready before you open a recording, and re-analysis always shows the new detections.',
       },
       {
-        heading: '💬 Help & Support',
-        body: 'Message the Chirp team from Account → Help & Support, attach a screenshot or log, and read replies there.',
+        heading: '🌐 Your language, your gear',
+        body: 'Bird names in 43 languages (Settings → Appearance), plus Home Assistant, Grafana and OBS under Settings → Integrations.',
       },
     ],
   },
   recent: [
+    { version: '0.7.0.a', summary: 'Recordings open faster, re-analysis always shows the new detections, and renamed feeders keep their names.' },
     { version: '0.6.7.h', summary: 'New Features and Compare pages on ourchirp.com; tech docs for a DIY weatherproof station and for integrations.' },
     { version: '0.6.7.g', summary: 'Birds heard in Live Detect stay in Recordings even if you don’t save the session.' },
     { version: '0.6.7.f', summary: 'Grafana dashboard tiles show their numbers; the all-in-one images load the dashboard and retry downloads.' },
@@ -128,6 +129,7 @@ export const WHATS_NEW = {
 }
 
 export const ERA_SUMMARIES = {
+  '0.7': 'Cameras and mics as stations, worldwide use, outputs to other apps, and faster recordings.',
   '0.6': 'Virtual Stations: home cameras and network microphones as Chirp stations.',
   '0.5': 'Hosted sites at ourchirp.com, the iPhone app, Live Detect, AI second opinions and a tuned night pipeline.',
   '0.4': 'Bluetooth device setup, bat echolocation and native iPhone push.',
@@ -138,6 +140,7 @@ export const ERA_SUMMARIES = {
 }
 
 export const GROUP_SUMMARIES = {
+  '0.7.0': 'Faster recordings, re-analysis fixes, and feeder names that stay.',
   '0.6.7': 'BirdNET-Go parity and more: MQTT, Prometheus, OBS overlay, 43 languages, worldwide locale, support chat, all-in-one images.',
   '0.6.6': 'Bridge web page: pair once, manage every camera from one place.',
   '0.6.5': 'Bridge: wider camera discovery, Home Assistant add-on, lossless FLAC uploads.',

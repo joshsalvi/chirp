@@ -728,25 +728,22 @@ def _regenerate_spectrograms_bg(new_threshold: float) -> None:
     correctness fallback for anything this misses.
     """
     import logging as _logging
+    import os
     from ..database import SessionLocal
     from ..models import Recording
-    from ..config import settings as _cfg
-    from ..services.audio_processor import AudioProcessor
 
     logger = _logging.getLogger("chirp.spectrogram_regen")
-    _processor = AudioProcessor()
     conf_key = str(int(round(new_threshold * 100)))
     db = SessionLocal()
     regenerated, skipped, failed = 0, 0, 0
     try:
         from ..models import AppSettings
         _regen_settings = db.query(AppSettings).filter(AppSettings.id == 1).first()
-        _regen_palette = getattr(_regen_settings, "detection_color_palette", None) or "vivid"
         # Newest recordings only: the rest regenerate when someone opens
         # them. Warming every recording wrote two files per recording per
         # threshold change (a server with 24k recordings had 470k cached
         # spectrograms) for pages nobody visits.
-        from ..services.audio_processor import spectrogram_filename
+        from .recordings import _view_spectrogram, draw_view_spectrogram
         recordings = (
             db.query(Recording)
             .filter(Recording.deleted_at.is_(None))
@@ -760,43 +757,15 @@ def _regenerate_spectrograms_bg(new_threshold: float) -> None:
         logger.info("Spectrogram regen: starting for %d recordings at threshold %s",
                     len(recordings), conf_key)
         for rec in recordings:
-            import os as _os
-            spec_path = _os.path.join(_cfg.spectrograms_dir, spectrogram_filename(rec.id, conf_key, False, _regen_palette))
-            if _os.path.exists(spec_path):
-                skipped += 1
-                continue
-            if not rec.wav_path or not _os.path.exists(rec.wav_path):
+            view = _view_spectrogram(rec, _regen_settings)["path"]
+            if os.path.exists(view) or not rec.wav_path or not os.path.exists(rec.wav_path):
                 skipped += 1
                 continue
             try:
-                visible_dets = [
-                    {"common_name": d.common_name, "confidence": d.confidence,
-                     "start_time": d.start_time, "end_time": d.end_time}
-                    for d in rec.detections
-                    if d.confidence >= new_threshold
-                ]
-                generated = _processor.generate_spectrogram(
-                    rec.wav_path, _cfg.spectrograms_dir, rec.id,
-                    detections=visible_dets or None, conf_key=conf_key,
-                    color_palette=_regen_palette,
-                )
-                if conf_key == "0":
-                    rec.spectrogram_path = generated
-                    db.commit()
-                # Same threshold change invalidates the thumbnail cache key
-                # too (the detection-box overlay differs) — regenerate it
-                # alongside the full-resolution version rather than leaving
-                # it to a separate lazy on-demand path.
-                thumb_path = _os.path.join(_cfg.spectrograms_dir, spectrogram_filename(rec.id, conf_key, True, _regen_palette))
-                if not _os.path.exists(thumb_path):
-                    try:
-                        _processor.generate_spectrogram(
-                            rec.wav_path, _cfg.spectrograms_dir, rec.id,
-                            detections=visible_dets or None, conf_key=conf_key, thumb=True,
-                            color_palette=_regen_palette,
-                        )
-                    except Exception as e_thumb:
-                        logger.debug("Thumbnail regen failed for %s: %s", rec.id, e_thumb)
+                rec.spectrogram_path = draw_view_spectrogram(rec, _regen_settings)
+                db.commit()
+                if not os.path.exists(_view_spectrogram(rec, _regen_settings, thumb=True)["path"]):
+                    draw_view_spectrogram(rec, _regen_settings, thumb=True)
                 regenerated += 1
             except Exception as e:
                 failed += 1
@@ -1628,7 +1597,11 @@ def trigger_haikubox_sync(request: Request, db: Session = Depends(get_db)):
     import threading
     result = {"status": "started", "serial": serial[:8] + "…"}
     # Run in background so the response returns immediately
-    t = threading.Thread(target=get_sync_service()._run_sync, daemon=True, name="haikubox-manual-sync")
+    # A new thread starts without the request's site; copy it over, or the
+    # sync would open the server's unused default database.
+    import contextvars
+    t = threading.Thread(target=contextvars.copy_context().run, args=(get_sync_service()._run_sync,),
+                         daemon=True, name="haikubox-manual-sync")
     t.start()
     return result
 

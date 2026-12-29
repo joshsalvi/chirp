@@ -30,3 +30,26 @@ def test_pause_and_resume_third_party_devices(client):
         for d in (bb, hb, pi):
             db.delete(db.merge(d))
         db.commit(); db.close()
+
+
+def test_renamed_devices_keep_their_name(client):
+    from app.database import SessionLocal
+    from app.models import AppSettings, Device
+    from app.services.bird_buddy_sync import BirdBuddySyncService
+    from app.services.haikubox_sync import HaikuboxSyncService
+    db = SessionLocal()
+    tag = uuid.uuid4().hex[:8]
+    bb = BirdBuddySyncService._ensure_virtual_device(BirdBuddySyncService(), db, f"feeder-{tag}", "Feeder")
+    hb = HaikuboxSyncService._ensure_virtual_device(HaikuboxSyncService(), db, f"SER{tag}", "Haikubox")
+    db.commit()
+    try:
+        for d in (bb, hb):
+            assert client.patch(f"/api/v1/devices/{d.id}", json={"name": "Back fence"}).status_code == 200
+        db.expire_all()
+        BirdBuddySyncService()._ensure_virtual_device(db, f"feeder-{tag}", "Feeder")
+        HaikuboxSyncService()._ensure_virtual_device(db, f"SER{tag}", "Haikubox")
+        db.commit()
+        assert (bb.name, hb.name) == ("Back fence", "Back fence")
+    finally:
+        db.query(AppSettings).filter(AppSettings.id == 1).first().haikubox_device_id = None
+        db.delete(bb); db.delete(hb); db.commit(); db.close()

@@ -342,6 +342,53 @@ def _low_suffix(path: str, low: bool) -> str:
     return path[:-4] + "_low.png" if low else path
 
 
+def _view_spectrogram(rec, app_s, thumb: bool = False, scale: str = "auto") -> dict:
+    """The image the app asks for (display threshold, frequency spacing,
+    palette): its cache path plus the generator arguments that draw it."""
+    from ..services.audio_processor import spectrogram_filename
+    min_conf = float(getattr(app_s, "min_confidence_display", 0.0) or 0.0) if app_s else 0.0
+    palette = getattr(app_s, "detection_color_palette", None) or "vivid"
+    low = _low_pitch_view(rec, scale)
+    key = str(int(round(min_conf * 100))) + ("_low" if low else "")
+    dets = [{"common_name": d.common_name, "confidence": d.confidence,
+             "start_time": d.start_time, "end_time": d.end_time}
+            for d in rec.detections if d.confidence >= min_conf]
+    return {"path": os.path.join(settings.spectrograms_dir, spectrogram_filename(rec.id, key, thumb, palette)),
+            "args": {"detections": dets or None, "conf_key": key, "thumb": thumb,
+                     "low_pitch": low, "color_palette": palette}}
+
+
+def draw_view_spectrogram(rec, app_s, thumb: bool = False) -> str:
+    """Draws the image the app will ask for, so opening the recording (or a
+    grid of new ones) reads a file. Replaces one drawn from older detections."""
+    return processor.generate_spectrogram(rec.wav_path, settings.spectrograms_dir, rec.id,
+                                          **_view_spectrogram(rec, app_s, thumb)["args"])
+
+
+def _drop_drawn_spectrograms(rec) -> None:
+    """Deletes every cached image with this recording's detection boxes drawn
+    in: all thresholds, spacings and palettes, and the enhanced variants.
+    Checks the possible names; listing the folder takes seconds on a large server."""
+    from ..services.audio_processor import _DETECTION_PALETTES, spectrogram_filename
+    from ..services import ai_enhance
+    base = settings.spectrograms_dir
+    paths = {rec.spectrogram_path} if rec.spectrogram_path else set()
+    for pal in {"vivid", *_DETECTION_PALETTES}:
+        for k in range(101):
+            for low in ("", "_low"):
+                for thumb in (False, True):
+                    paths.add(os.path.join(base, spectrogram_filename(rec.id, f"{k}{low}", thumb, pal)))
+    for kind in (f"enhanced_{DSP_VERSION}", f"rumbleremoved_{DSP_VERSION}",
+                 f"rumbleremovedenhanced_{DSP_VERSION}", f"aienhanced_{ai_enhance.AI_ENHANCE_VERSION}"):
+        for low in ("", "_low"):
+            paths.add(os.path.join(base, f"{rec.id}_spectrogram_{kind}{low}.png"))
+    for p in paths:
+        try:
+            os.remove(p)
+        except OSError:
+            pass
+
+
 def _enhanced_spec_path(recording_id: str) -> str:
     return os.path.join(settings.spectrograms_dir,
                         f"{recording_id}_spectrogram_enhanced_{DSP_VERSION}.png")
@@ -514,7 +561,8 @@ def recording_to_out(rec: Recording, db=None, _app_settings=None, _profile_map: 
     detections_out.sort(key=lambda x: x.confidence, reverse=True)
 
     spectrogram_url = None
-    if rec.spectrogram_path and os.path.exists(rec.spectrogram_path):
+    if rec.spectrogram_path and (os.path.exists(rec.spectrogram_path)
+                                 or (rec.wav_path and os.path.exists(rec.wav_path))):
         spectrogram_url = f"/api/v1/recordings/{rec.id}/spectrogram"
 
     return RecordingOut(
@@ -1164,36 +1212,11 @@ def process_recording_bg(rec_id: str):
 
 
         try:
-            # Apply display threshold so cached spectrogram matches what the user sees
             _spec_s = db.query(AppSettings).filter(AppSettings.id == 1).first()
-            _spec_min_conf = float(getattr(_spec_s, 'min_confidence_display', 0.0) or 0.0) if _spec_s else 0.0
-            _spec_palette = getattr(_spec_s, 'detection_color_palette', None) or 'vivid'
-            dets_as_dicts = [
-                {"common_name": d.common_name, "confidence": d.confidence,
-                 "start_time": d.start_time, "end_time": d.end_time}
-                for d in rec.detections
-                if d.confidence >= _spec_min_conf
-            ]
-            spec_path = processor.generate_spectrogram(
-                rec.wav_path,
-                settings.spectrograms_dir,
-                rec_id,
-                detections=dets_as_dicts or None,
-                color_palette=_spec_palette,
-            )
-            rec.spectrogram_path = spec_path
-            # Also pre-build the thumbnail variant now, at upload time —
-            # the recordings list grid view should never need to generate
-            # one lazily on first view.
+            rec.spectrogram_path = draw_view_spectrogram(rec, _spec_s)
+            # The recordings grid's thumbnail too, so it never waits for one.
             try:
-                processor.generate_spectrogram(
-                    rec.wav_path,
-                    settings.spectrograms_dir,
-                    rec_id,
-                    detections=dets_as_dicts or None,
-                    thumb=True,
-                    color_palette=_spec_palette,
-                )
+                draw_view_spectrogram(rec, _spec_s, thumb=True)
             except Exception as e_thumb:
                 logger.warning("Thumbnail spectrogram failed for %s: %s", rec_id, e_thumb)
         except Exception as e:
@@ -4255,17 +4278,13 @@ def _process_manual_upload(rec_id: str, label: Optional[str] = None, use_ai_enha
 
         # ── Step 4: Spectrogram + clips ──────────────────────────────────────
         try:
-            dets_as_dicts = [
-                {"common_name": d.common_name, "confidence": d.confidence,
-                 "start_time": d.start_time, "end_time": d.end_time}
-                for d in rec.detections
-            ]
-            spec_path = processor.generate_spectrogram(
-                rec.wav_path, settings.spectrograms_dir, rec_id,
-                detections=dets_as_dicts or None,
-                color_palette=getattr(app_s_bn, "detection_color_palette", None) or "vivid",
-            )
-            rec.spectrogram_path = spec_path
+            if run_id:
+                _drop_drawn_spectrograms(rec)
+            rec.spectrogram_path = draw_view_spectrogram(rec, app_s_bn)
+            try:
+                draw_view_spectrogram(rec, app_s_bn, thumb=True)
+            except Exception as e_thumb:
+                logger.warning("Thumbnail spectrogram failed for %s: %s", rec_id, e_thumb)
         except Exception as e:
             logger.warning("Spectrogram failed for manual upload %s: %s", rec_id, e)
 
@@ -4660,31 +4679,8 @@ def _reanalyze_one(rec: Recording, db: Session, background_tasks: BackgroundTask
     rec.processing_status = "pending"
     rec.processing_error = None
 
-    # Delete cached spectrogram so it gets regenerated with new detections
-    if rec.spectrogram_path and os.path.exists(rec.spectrogram_path):
-        try:
-            os.remove(rec.spectrogram_path)
-        except OSError:
-            pass
+    # The background job replaces the cached images (old boxes drawn in).
     rec.spectrogram_path = None
-    # Reported directly: the spectrogram didn't update after a reanalyze
-    # that changed the detections — this only ever cleared the regular
-    # spectrogram cache. The Enhanced spectrogram is a separate cached
-    # file (see get_spectrogram_enhanced()'s own dumb os.path.exists()
-    # check, no regard for whether the recording's analysis changed
-    # underneath it) with detection overlays baked in just like the
-    # regular one — never cleared here, so anyone who'd ever toggled
-    # Enhanced mode for this recording would keep seeing stale overlays
-    # forever, through any number of future reanalyses. The enhanced
-    # *audio* cache is untouched on purpose — reanalysis re-classifies
-    # the same existing audio, it doesn't change it, so there's nothing
-    # wrong with that cache to invalidate.
-    enhanced_spec_path = _enhanced_spec_path(rec.id)
-    if os.path.exists(enhanced_spec_path):
-        try:
-            os.remove(enhanced_spec_path)
-        except OSError:
-            pass
     db.commit()
 
     background_tasks.add_task(_process_manual_upload, rec.id, None, use_ai_enhance,
@@ -4744,13 +4740,8 @@ def _regenerate_visuals_bg(rec_id: str):
             return
         app_s = db.query(AppSettings).filter(AppSettings.id == 1).first()
         try:
-            rec.spectrogram_path = processor.generate_spectrogram(
-                rec.wav_path, settings.spectrograms_dir, rec_id,
-                detections=[{"common_name": d.common_name, "confidence": d.confidence,
-                             "start_time": d.start_time, "end_time": d.end_time}
-                            for d in rec.detections] or None,
-                color_palette=getattr(app_s, "detection_color_palette", None) or "vivid",
-            )
+            rec.spectrogram_path = draw_view_spectrogram(rec, app_s)
+            draw_view_spectrogram(rec, app_s, thumb=True)
         except Exception as e:
             logger.warning("Spectrogram failed after undo for %s: %s", rec_id, e)
         for d in rec.detections:
@@ -5375,6 +5366,11 @@ def submit_to_inaturalist(
     # attachment so it can't block or delay the HTTP response.
     if body.include_spectrogram:
         spec_path = rec.spectrogram_path
+        if not (spec_path and os.path.exists(spec_path)) and rec.wav_path and os.path.exists(rec.wav_path):
+            try:   # cleaned up after a threshold change
+                spec_path = draw_view_spectrogram(rec, db.query(AppSettings).filter(AppSettings.id == 1).first())
+            except Exception as e:
+                logger.warning("Spectrogram for iNaturalist failed for %s: %s", rec.id, e)
         if spec_path and os.path.exists(spec_path):
             background_tasks.add_task(
                 attach_photo_background,

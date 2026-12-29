@@ -1,3 +1,12 @@
+## 0.7.0.a — 2026-12-29 — MAJOR — Cameras, worldwide use, and faster recordings
+
+- Version 0.7 marks everything added since 0.6.0: cameras and network mics as stations, bird names in 43 languages, Home Assistant, Grafana and OBS outputs, support chat, and one-container installs.
+- New recordings open without a wait: their spectrograms are drawn ahead at the site's confidence setting (they were drawn at 0 % and redrawn on first view).
+- Re-analysis replaces every cached spectrogram, so old detection boxes no longer stay on sites with a confidence setting above 0 %.
+- Haikubox "Sync now" works on servers with more than one site.
+- Renamed Bird Buddy feeders and Haikuboxes keep their names after a sync.
+- Global Admin → Traffic: API answer times leave out the time a station takes to send its upload.
+
 ## 0.6.7.h — 2026-12-29 — DEVELOPER — Features, compare and docs
 
 - ourchirp.com/features: every feature with a screenshot, linked from the home page.

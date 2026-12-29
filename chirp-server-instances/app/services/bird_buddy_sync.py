@@ -330,7 +330,7 @@ class BirdBuddySyncService:
             db.flush()
             logger.info("Bird Buddy: created virtual device '%s' (id=%s)", feeder_name, device.id)
         else:
-            device.name = feeder_name
+            # The name stays as it is: it can be edited on the Devices page.
             device.last_seen = _utcnow()
             device.status = "online"
         return device

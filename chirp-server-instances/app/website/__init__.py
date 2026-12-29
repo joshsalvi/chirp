@@ -110,6 +110,25 @@ def https_redirect(headers, method: str, path: str, query: str = ""):
     return f"https://{CANONICAL_HOST}{path}" + (f"?{query}" if query else "")
 
 
+class _BodyTimer:
+    """Notes when a request's body has fully arrived, so the traffic timings
+    measure the server and not a station's upload speed."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+
+        async def timed():
+            m = await receive()
+            if m["type"] == "http.request" and not m.get("more_body"):
+                scope.setdefault("chirp_body_at", time.perf_counter())
+            return m
+        await self.app(scope, timed, send)
+
+
 def mount(app):
     """Adds the ourchirp.com-only routes and traffic counting (main.py)."""
     if not HOSTS_WEBSITE:
@@ -164,8 +183,11 @@ def mount(app):
             # audio without one isn't counted).
             size = response.headers.get("content-length")
             traffic.record(request.method, request.url.path, response.status_code, request.headers,
-                           client_address(request), ms=(time.perf_counter() - t0) * 1000,
+                           client_address(request),
+                           ms=(time.perf_counter() - max(t0, request.scope.get("chirp_body_at", t0))) * 1000,
                            nbytes=int(size) if size and size.isdigit() else None)
         except Exception:
             pass
         return response
+
+    app.add_middleware(_BodyTimer)   # last added = outermost

@@ -277,7 +277,7 @@ class HaikuboxSyncService:
             db.flush()  # get the generated id
             logger.info("Haikubox: created virtual device '%s' (id=%s)", hb_name, device.id)
         else:
-            device.name = hb_name
+            # The name stays as it is: it can be edited on the Devices page.
             device.last_seen = _utcnow()
             device.status = "online"
 
