@@ -953,7 +953,7 @@ class AppSettings(Base):
     # services/birdnet3.py and services/nighthawk_service.py).
     # BirdNET v3: shadow = also score each recording and show the result for
     # comparison; main = use it instead of BirdNET 2.4 in the server pass.
-    detection_model = Column(String, default="birdnet3")   # "birdnet3" | "birdnet24" (Settings → Detection)
+    detection_model = Column(String, default="birdnet3")   # "birdnet3" | "birdnet24" | "perch2" (Settings → Detection)
     exp_birdnet3_shadow = Column(Boolean, default=False)
     exp_birdnet3_main = Column(Boolean, default=False)
     exp_birdnet3_min_conf = Column(Float, default=0.5)

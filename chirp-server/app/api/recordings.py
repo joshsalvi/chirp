@@ -911,14 +911,26 @@ def _get_file_size(wav_path: Optional[str]) -> Optional[int]:
         return None
 
 
-def _bn3_main(app_s) -> bool:
-    """BirdNET v3 is the detection model unless Settings → Detection says 2.4."""
-    return (getattr(app_s, "detection_model", None) or "birdnet3") == "birdnet3"
+def _main_model(app_s):
+    """The service module for the site's detection model (Settings →
+    Detection): BirdNET v3, Perch v2, or None for BirdNET 2.4. While Perch
+    is still downloading, BirdNET v3 stands in."""
+    choice = getattr(app_s, "detection_model", None) or "birdnet3"
+    if choice == "birdnet24":
+        return None
+    from ..services import birdnet3
+    if choice == "perch2":
+        from ..services import perch
+        if perch.installed():
+            return perch
+        perch.ensure_downloaded()
+    return birdnet3
 
 
 def _bn3_shadow(app_s) -> bool:
     """With BirdNET 2.4 as the model, optionally also score with v3 to compare."""
-    return bool(app_s and getattr(app_s, "exp_birdnet3_shadow", False)) and not _bn3_main(app_s)
+    return bool(app_s and getattr(app_s, "exp_birdnet3_shadow", False)) \
+        and getattr(app_s, "detection_model", None) == "birdnet24"
 
 
 def _store_shadow(db, rec_id: str, wav_path: str, lat, lon, when, app_s, start_utc=None) -> int:
@@ -1028,20 +1040,20 @@ def _run_server_birdnet(rec_id: str, db, replace_device_detections: bool = True,
     try:
         raw = None
         ran_bn3 = False
-        if _bn3_main(app_s):
-            # BirdNET v3, the default model (Settings → Detection). BirdNET
-            # 2.4's owl rules and near-miss log don't apply to its scores.
+        model = _main_model(app_s)
+        if model:
+            # BirdNET v3, the default model, or Perch v2 (Settings → Detection).
+            # BirdNET 2.4's owl rules and near-miss log don't apply to their scores.
             try:
-                from ..services import birdnet3
                 bn3_conf = float(min_confidence_override) \
                     if (min_confidence_override is not None and override_applies_to_v3) \
-                    else float(getattr(app_s, "exp_birdnet3_min_conf", None) or birdnet3.DEFAULT_MIN_CONF)
-                raw = birdnet3.analyze(wav_path, lat=lat, lon=lon, when=rec_date, min_conf=bn3_conf,
+                    else float(getattr(app_s, "exp_birdnet3_min_conf", None) or model.DEFAULT_MIN_CONF)
+                raw = model.analyze(wav_path, lat=lat, lon=lon, when=rec_date, min_conf=bn3_conf,
                                        start_utc=rec.trigger_timestamp)
                 ran_bn3 = True
-                logger.info("Server BirdNET v3 (main): %d detection(s) for %s", len(raw), rec_id)
+                logger.info("Server %s (main): %d detection(s) for %s", model.LABEL, len(raw), rec_id)
             except Exception as e:
-                logger.warning("BirdNET v3 unavailable for %s (%s) — using BirdNET 2.4", rec_id, e)
+                logger.warning("%s unavailable for %s (%s) — using BirdNET 2.4", model.LABEL, rec_id, e)
                 raw = None
         if raw is None:
             prior = (_prior_server_detections(db, rec_id)
@@ -4188,17 +4200,17 @@ def _process_manual_upload(rec_id: str, label: Optional[str] = None, use_ai_enha
 
             rec_when = rec.trigger_timestamp.date() if rec.trigger_timestamp else dt_date.today()
             raw = None
-            if _bn3_main(app_s_bn):
-                # BirdNET v3, the default model (Settings → Detection), as in
+            model = _main_model(app_s_bn)
+            if model:
+                # BirdNET v3 or Perch v2 (Settings → Detection), as in
                 # _run_server_birdnet. With AI Enhance, the original is scored
                 # too and each species/window keeps its higher score.
                 try:
-                    from ..services import birdnet3
                     bn3_conf = float(min_conf_override) if min_conf_override is not None \
-                        else float(getattr(app_s_bn, "exp_birdnet3_min_conf", None) or birdnet3.DEFAULT_MIN_CONF)
+                        else float(getattr(app_s_bn, "exp_birdnet3_min_conf", None) or model.DEFAULT_MIN_CONF)
                     best = {}
                     for src in dict.fromkeys([analysis_source, rec.wav_path]):
-                        for d in birdnet3.analyze(src, lat=rec_lat, lon=rec_lon, when=rec_when, min_conf=bn3_conf,
+                        for d in model.analyze(src, lat=rec_lat, lon=rec_lon, when=rec_when, min_conf=bn3_conf,
                                                   start_utc=rec.trigger_timestamp):
                             k = (d["label"], round(float(d["start_time"]), 1))
                             if k not in best or d["confidence"] > best[k]["confidence"]:
@@ -4206,9 +4218,9 @@ def _process_manual_upload(rec_id: str, label: Optional[str] = None, use_ai_enha
                     raw = sorted(best.values(), key=lambda d: (d["start_time"], -d["confidence"]))
                     birdnet_min_conf = bn3_conf
                     used_bn3 = True
-                    logger.info("BirdNET v3 (main) returned %d detections for %s", len(raw), rec_id)
+                    logger.info("%s (main) returned %d detections for %s", model.LABEL, len(raw), rec_id)
                 except Exception as e:
-                    logger.warning("BirdNET v3 unavailable for %s (%s) — using BirdNET 2.4", rec_id, e)
+                    logger.warning("%s unavailable for %s (%s) — using BirdNET 2.4", model.LABEL, rec_id, e)
                     raw = None
             if raw is None:
                 raw = _run_birdnet_pass(
@@ -4300,7 +4312,7 @@ def _process_manual_upload(rec_id: str, label: Optional[str] = None, use_ai_enha
                 _run.summary = (f"BirdNET error: {analysis_error}"[:250] if analysis_error else
                                 f"{n['added']} added, {n['removed']} removed, {n['hidden']} now hidden"
                                 + (" (AI-Enhanced + original)" if use_ai_enhance else "")
-                                + (" (BirdNET v3)" if used_bn3 else ""))
+                                + (f" ({model.LABEL})" if used_bn3 else ""))
                 db.commit()
 
         # ── Step 4: Spectrogram + clips ──────────────────────────────────────

@@ -19,7 +19,7 @@ V = open(os.path.join(ROOT, "chirp-server-instances", "VERSION")).read().strip()
 FEATURES = [
     ("listen", "Listening", "Hears birds day and night", [
         ("24/7 listening stations", "A Raspberry Pi and a USB microphone in your yard listen around the clock and send each bird call to your Chirp server. Google Coral is optional for faster on-device naming.", "15-devices", "Devices page listing stations online"),
-        ("11,560 species with BirdNET v3", "Every recording gets a second, more careful look on the server with BirdNET v3, using your location and the date, so names are right more often.", "17-recording-top", "A recording with its detected birds"),
+        ("6,500+ species, and a choice of AI models", "Every recording gets a second, more careful look on the server with BirdNET v3, using your location and the date, so names are right more often. Prefer another model? Switch to Google Perch v2 or BirdNET 2.4.", "17-recording-top", "A recording with its detected birds"),
         ("Night flight calls", "Migrating birds call as they fly over at night. Chirp's Nighthawk option finds those short calls and names 82 species or their group.", "9-night-flight", "Night flight calls page"),
         ("Owls and low calls", "Deep hoots and drumming show up clearly, with a low-pitch view made for owls, grouse and woodpeckers.", "16-owl-low-pitch", "Low-pitch spectrogram of an owl"),
         ("Live Detect on your phone", "Hold up your phone and Chirp names birds as they sing. Birds it hears are kept in Recordings.", "8-live-detect", "Live Detect naming birds as they sing"),
@@ -73,6 +73,7 @@ FEATURES = [
 
 # Comparison: Chirp first. Cells: (text, kind) kind in yes/no/part/num/text
 Y, N, P = "yes", "no", "part"
+CHIRP_COL = ' class="chirp"'
 COMPARE_COLS = ["Chirp", "BirdNET-Pi", "BirdWeather PUC", "BirdNET-Go", "Haikubox"]
 BEST_FOR = [
     "Everyone from tinkerers to birders who wants one private system for the yard, walks, cameras and many sites",
@@ -89,7 +90,8 @@ COMPARE = [
         ("No subscription needed for full features", [("", Y), ("", Y), ("", Y), ("", Y), ("", N)]),
     ]),
     ("What it hears", [
-        ("Species it can name", [("11,560", "num"), ("6,522", "text"), ("6,522", "text"), ("6,522 · 14,795 with optional Perch", "text"), ("6,000+", "text")]),
+        ("Species it can name", [("6,500+", "num"), ("6,522", "text"), ("6,522", "text"), ("6,522 · 14,795 with optional Perch", "text"), ("6,000+", "text")]),
+        ("AI models for birds", [("BirdNET v3 · BirdNET 2.4 · Perch v2 · Nighthawk", "text"), ("BirdNET 2.4", "text"), ("—", "text"), ("BirdNET 2.4 · optional BirdNET v3 (preview) and Perch v2", "text"), ("—", "text")]),
         ("Night flight call species", [("82", "num"), ("0", "text"), ("0", "text"), ("0", "text"), ("0", "text")]),
         ("Bats", [("", Y), ("", N), ("$499 Bat Edition", Y), ("", Y), ("Bird + bat model", Y)]),
         ("24/7 station listening", [("", Y), ("", Y), ("", Y), ("", Y), ("", Y)]),
@@ -103,30 +105,30 @@ COMPARE = [
         ("Apple Watch app", [("", Y), ("", N), ("", N), ("", N), ("", N)]),
         ("Apple TV app", [("", Y), ("", N), ("", N), ("", N), ("", N)]),
         ("Web app", [("", Y), ("", Y), ("", Y), ("", Y), ("", Y)]),
-        ("Bird-name languages", [("43", "num"), ("Not stated", "text"), ("Not stated", "text"), ("40+", "text"), ("10", "text")]),
+        ("Bird-name languages", [("43", "num"), ("—", "text"), ("—", "text"), ("40+", "text"), ("10", "text")]),
         ("Easy guided setup", [("", Y), ("", N), ("", Y), ("Wizard", P), ("", Y)]),
     ]),
     ("Your birds", [
-        ("Spectrograms", [("", Y), ("", Y), ("", Y), ("", Y), ("Not stated", "text")]),
+        ("Spectrograms", [("", Y), ("", Y), ("", Y), ("", Y), ("—", "text")]),
         ("Bird profiles: photos, songs, range maps, facts", [("", Y), ("", P), ("", Y), ("", P), ("", P)]),
-        ("Life list with new-species alerts", [("", Y), ("", P), ("Not stated", "text"), ("", Y), ("", Y)]),
+        ("Life list with new-species alerts", [("", Y), ("", P), ("—", "text"), ("", Y), ("", Y)]),
         ("Field guide of expected birds by month", [("", Y), ("", N), ("", N), ("", N), ("", N)]),
         ("Daily journal and digest", [("", Y), ("Charts", P), ("", P), ("", N), ("Summaries", Y)]),
-        ("Phone and email alerts", [("", Y), ("", Y), ("Not stated", "text"), ("", Y), ("Paid plan", Y)]),
+        ("Phone and email alerts", [("", Y), ("", Y), ("—", "text"), ("", Y), ("Paid plan", Y)]),
     ]),
     ("Share and connect", [
         ("iNaturalist submission", [("", Y), ("", N), ("", N), ("", N), ("", N)]),
-        ("eBird export", [("", Y), ("", N), ("Not stated", "text"), ("", N), ("", N)]),
+        ("eBird export", [("", Y), ("", N), ("—", "text"), ("", N), ("", N)]),
         ("BirdWeather sharing", [("", Y), ("", Y), ("", Y), ("", Y), ("", N)]),
         ("Bird Buddy feeder", [("", Y), ("", N), ("", N), ("", N), ("", N)]),
         ("Haikubox import", [("", Y), ("", N), ("", N), ("", N), ("—", "text")]),
         ("Home Assistant (MQTT auto-discovery)", [("", Y), ("Add-on", P), ("", P), ("", Y), ("", N)]),
         ("Prometheus and Grafana", [("Dashboard included", Y), ("", N), ("", N), ("Prometheus", Y), ("", N)]),
         ("OBS stream overlay", [("", Y), ("", N), ("", N), ("", Y), ("", N)]),
-        ("Data export: CSV and audio", [("", Y), ("", Y), ("API", Y), ("", Y), ("Not stated", "text")]),
+        ("Data export: CSV and audio", [("", Y), ("", Y), ("API", Y), ("", Y), ("—", "text")]),
     ]),
     ("Scale", [
-        ("Many stations in one view", [("", Y), ("", N), ("", Y), ("", P), ("Not stated", "text")]),
+        ("Many stations in one view", [("", Y), ("", N), ("", Y), ("", P), ("—", "text")]),
         ("Many sites and people with roles", [("", Y), ("", N), ("", P), ("", N), ("Share link", P)]),
         ("Stations away from home", [("", Y), ("", N), ("Cellular", Y), ("", N), ("", N)]),
         ("Backup and restore", [("", Y), ("", P), ("Cloud", "text"), ("", Y), ("Cloud", "text")]),
@@ -188,6 +190,9 @@ STYLE = """
   .legend { font-size: 13px; color: var(--ink3); margin: 10px 2px 0; }
   footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 22px 0 40px; font-size: 14px; color: var(--ink3); }
   footer .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+  /* Same heading typeface as the rest of the site (about.html --serif). */
+  h1, h2, h3, .top .brand { font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 600; letter-spacing: -.01em; }
+  .top .brand { font-size: 21px; }
 """
 
 
@@ -237,7 +242,7 @@ def img_tag(stem, alt):
 
 def features_page():
     out = [head("Chirp features: everything it does, with screenshots",
-                "Every Chirp feature with a screenshot: 24/7 stations, 11,560 species, night flight calls, life list, bird profiles, iPhone, Watch and TV apps, Home Assistant, Grafana and more.",
+                "Every Chirp feature with a screenshot: 24/7 stations, 6,500+ species, night flight calls, life list, bird profiles, iPhone, Watch and TV apps, Home Assistant, Grafana and more.",
                 "features.html", "")]
     n = sum(len(g[3]) for g in FEATURES)
     out.append(f"""  <header>
@@ -297,10 +302,10 @@ def compare_page():
     <div class="tablewrap">
     <table class="cmp">
       <thead><tr><th scope="col"></th>""")
-    out.append("".join(f'<th scope="col"{" class=\"chirp\"" if i == 0 else ""}>{html.escape(c)}</th>' for i, c in enumerate(COMPARE_COLS)))
+    out.append("".join(f'<th scope="col"{CHIRP_COL if i == 0 else ""}>{html.escape(c)}</th>' for i, c in enumerate(COMPARE_COLS)))
     out.append("</tr></thead>\n      <tbody>\n")
     out.append('        <tr class="best"><td><b>Best for</b></td>' + "".join(
-        f'<td{" class=\"chirp\"" if i == 0 else ""}>{html.escape(b)}</td>' for i, b in enumerate(BEST_FOR)) + "</tr>\n")
+        f'<td{CHIRP_COL if i == 0 else ""}>{html.escape(b)}</td>' for i, b in enumerate(BEST_FOR)) + "</tr>\n")
     for grp, rows in COMPARE:
         out.append(f'        <tr class="grp"><td colspan="1">{html.escape(grp)}</td><td class="chirp"></td><td colspan="4"></td></tr>\n')
         for label, cells in rows:
@@ -309,7 +314,7 @@ def compare_page():
     </table>
     </div>
     <p class="legend"><span class="y">✓</span> yes &nbsp; <span class="p">◐</span> partly &nbsp; <span class="n">✕</span> no</p>
-    <p class="legend">Other products' features as of December 2026, from their own websites and documentation. Species counts are what each model can name; BirdNET v3 and Perch also cover some frogs, insects and mammals. Tell us if something has changed: <a href="support.html">support</a>.</p>
+    <p class="legend">Other products' features as of December 2026, from their own websites and documentation. A dash means the maker doesn't say. Chirp's species count is what the app can name; the others' are the counts they publish. Tell us if something has changed: <a href="support.html">support</a>.</p>
   </section>
   <section>
     <div class="cta"><a class="btn btn-primary" href="features.html">See every Chirp feature</a><a class="btn btn-ghost" href="/demo">Try the demo</a></div>

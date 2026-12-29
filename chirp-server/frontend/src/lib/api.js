@@ -773,6 +773,7 @@ export const api = {
   nightCalls: {
     status: () => request('/night-calls/status'),
     downloadBirdnet3: () => request('/night-calls/birdnet3/download', { method: 'POST' }),
+    downloadPerch2: () => request('/night-calls/perch2/download', { method: 'POST' }),
     nights: (limit = 60) => request(`/night-calls/nights?limit=${limit}`),
     list: (night, includeUnnarrowed = false) => request(`/night-calls?night=${encodeURIComponent(night)}${includeUnnarrowed ? '&include_unnarrowed=true' : ''}`),
     // opts: levels (array of species/group/family/order), minProb (0-1), q, limit

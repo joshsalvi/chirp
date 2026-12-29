@@ -60,7 +60,7 @@ PAGES = {
     "features.html": dict(
         url=f"{SITE}/features.html",
         title="Chirp features: everything it does, with screenshots",
-        desc="Every Chirp feature with a screenshot: 24/7 stations, 11,560 species, night flight calls, bird profiles, "
+        desc="Every Chirp feature with a screenshot: 24/7 stations, 6,500+ species, night flight calls, bird profiles, "
              "iPhone, Watch and TV apps, Home Assistant, Grafana and more.",
         image=f"{SITE}/about-img/0-dashboard.jpg", crumb="Features"),
     "compare.html": dict(
@@ -164,13 +164,27 @@ LLMS_INTRO = """# Chirp
 """
 
 
+# The same facts as features.html and compare.html (scripts/feature-pages.py).
+LLMS_FACTS = """## Key facts
+
+- Cost: free for personal use, plus the parts for a do-it-yourself station. No subscription.
+- Hears: 6,500+ species by name, 82 kinds of night flight call, and bats with an ultrasonic microphone.
+- AI models: BirdNET v3 (default), BirdNET 2.4 or Google Perch v2 for birds; Nighthawk for night flight calls.
+- Listens with: a Raspberry Pi 5 and a USB microphone, home cameras and network microphones, or the phone in your hand (Chirp Live).
+- Apps: iPhone, iPad, Apple Watch, Apple TV and any web browser. There is no Android app; Android phones use the web app.
+- Server: Docker images joshsalvi/chirp, joshsalvi/chirp-aio (with the camera bridge) and joshsalvi/chirp-aio-full (also Grafana, Prometheus and remote access), all in Unraid Community Apps. Or ask for a hosted site at ourchirp.com.
+- Connects to: Home Assistant (MQTT discovery), Prometheus and Grafana, OBS, BirdWeather, eBird, iNaturalist, Bird Buddy and Haikubox.
+- Similar projects: BirdNET-Pi, BirdNET-Go, BirdWeather PUC and Haikubox. Side by side: https://ourchirp.com/compare.html
+"""
+
+
 def write_llms(folder):
     """llms.txt (the site in brief, for AI assistants) and llms-full.txt
     (every public page's text), from the same pages as the sitemap."""
     order = ["about.html", "features.html", "compare.html", "apps.html", "setup.html", "guide.html", "troubleshooting.html",
              "testflight.html", "nest.html", "support.html", "privacy.html"]
-    short = [LLMS_INTRO.format(**STORE), "## Pages", ""]
-    full = [LLMS_INTRO.format(**STORE)]
+    short = [LLMS_INTRO.format(**STORE), LLMS_FACTS, "## Pages", ""]
+    full = [LLMS_INTRO.format(**STORE), LLMS_FACTS]
     for name in order:
         page = PAGES.get(name)
         if not page:

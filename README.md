@@ -1,11 +1,18 @@
 # <img src="chirp-server/chirp-logo.svg" width="36" height="36" align="absmiddle" alt="Chirp logo"/> Chirp — Automated Bird Call Detection System
 
-**Chirp** is an end-to-end, edge AI–powered system for automated bird call detection,
-identification, and archival. It runs entirely on your own hardware — no cloud
-subscriptions, no data sharing.
+**Chirp** is a self-hosted bird-sound monitoring system for your yard. A Raspberry Pi
+station (or a home camera) listens around the clock, BirdNET names each bird, and the
+server keeps recordings, spectrograms and your life list, with apps for iPhone, iPad,
+Apple Watch, Apple TV and the web. Free for personal use, with no subscription.
+
+[Features](https://ourchirp.com/features.html) ·
+[Compared with BirdNET-Pi, BirdNET-Go, BirdWeather PUC and Haikubox](https://ourchirp.com/compare.html) ·
+[Setup](https://ourchirp.com/setup.html) ·
+[Demo](https://ourchirp.com/demo) ·
+[Summary for AI assistants](https://ourchirp.com/llms.txt)
 
 **Author:** Joshua Salvi — josh.salvi@gmail.com  
-**Version:** 0.7.0.a  
+**Version:** 0.5.12.p  
 **Status:** Active development · [ourchirp.com/about](https://ourchirp.com/about)
 
 ---

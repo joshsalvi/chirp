@@ -1,3 +1,14 @@
+## 0.7.1.a — 2026-12-29 — FEATURE — Google Perch v2
+
+- Settings → Detection: Google Perch v2 is a third choice of detection model, next to BirdNET v3 (still the default) and BirdNET 2.4. It downloads when chosen (413 MB).
+- Species counts corrected to 6,500+, the number Chirp can name; 11,560 was the size of BirdNET v3's own list.
+- ourchirp.com/compare: a row for AI models, and a dash where a maker doesn't say.
+- The ourchirp.com home page describes Chirp and links its pages for AI assistants and browsers without JavaScript; before, they saw only the name.
+- llms.txt lists key facts: cost, species, hardware, apps, Docker images, integrations and similar projects.
+- Global Admin → Traffic names the AI assistants that read the site and the pages they read.
+- ourchirp.com: headings use one typeface on every page, and the About page links to the comparison at the top.
+- The GitHub README opens with what Chirp does and links to the features, comparison and demo.
+
 ## 0.7.0.a — 2026-12-29 — MAJOR — Cameras, worldwide use, and faster recordings
 
 - Version 0.7 marks everything added since 0.6.0: cameras and network mics as stations, bird names in 43 languages, Home Assistant, Grafana and OBS outputs, support chat, and one-container installs.

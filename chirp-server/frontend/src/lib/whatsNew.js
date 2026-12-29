@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.7.0.a',
+  version: '0.7.1.a',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.7.0.a',
@@ -41,6 +41,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.7.1.a', summary: 'Google Perch v2 joins BirdNET v3 and BirdNET 2.4 in Settings → Detection.' },
     { version: '0.7.0.a', summary: 'Recordings open faster, re-analysis always shows the new detections, and renamed feeders keep their names.' },
     { version: '0.6.7.h', summary: 'New Features and Compare pages on ourchirp.com; tech docs for a DIY weatherproof station and for integrations.' },
     { version: '0.6.7.g', summary: 'Birds heard in Live Detect stay in Recordings even if you don’t save the session.' },
@@ -140,6 +141,7 @@ export const ERA_SUMMARIES = {
 }
 
 export const GROUP_SUMMARIES = {
+  '0.7.1': 'Google Perch v2 as a choice of detection model, and corrected species counts.',
   '0.7.0': 'Faster recordings, re-analysis fixes, and feeder names that stay.',
   '0.6.7': 'BirdNET-Go parity and more: MQTT, Prometheus, OBS overlay, 43 languages, worldwide locale, support chat, all-in-one images.',
   '0.6.6': 'Bridge web page: pair once, manage every camera from one place.',

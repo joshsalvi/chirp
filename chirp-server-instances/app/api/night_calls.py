@@ -214,12 +214,13 @@ def list_calls(night: Optional[str] = None, start: Optional[str] = None, end: Op
 def experimental_status(db: Session = Depends(get_db)):
     """Experimental models: BirdNET v3 download state, Nighthawk availability
     and the night-audio queue."""
-    from ..services import birdnet3
+    from ..services import birdnet3, perch
     s = db.query(AppSettings).filter(AppSettings.id == 1).first()
     chunks = db.query(NightChunk).order_by(NightChunk.created_at.desc()).limit(200).all()
     last = next((c for c in chunks if c.status == "done"), None)
     return {
         "birdnet3": birdnet3.status(),
+        "perch2": perch.status(),
         "nighthawk": {
             "available": nh.available() is None,
             "why": nh.available(),
@@ -236,6 +237,12 @@ def experimental_status(db: Session = Depends(get_db)):
 def birdnet3_download():
     from ..services import birdnet3
     return birdnet3.ensure_downloaded()
+
+
+@router.post("/perch2/download")
+def perch2_download():
+    from ..services import perch
+    return perch.ensure_downloaded()
 
 
 _render_lock = threading.Semaphore(2)    # on-demand spectrograms for older calls

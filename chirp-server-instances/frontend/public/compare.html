@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="favicon.ico?v=0.7.0.a" sizes="16x16 32x32 48x48">
-<link rel="icon" href="favicon.svg?v=0.7.0.a" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=0.7.0.a">
+<link rel="icon" href="favicon.ico?v=0.7.1.a" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg?v=0.7.1.a" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=0.7.1.a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chirp vs BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox</title>
 <!-- seo (scripts/seo-pages.py) -->
@@ -80,8 +80,11 @@
   .legend { font-size: 13px; color: var(--ink3); margin: 10px 2px 0; }
   footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 22px 0 40px; font-size: 14px; color: var(--ink3); }
   footer .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+  /* Same heading typeface as the rest of the site (about.html --serif). */
+  h1, h2, h3, .top .brand { font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 600; letter-spacing: -.01em; }
+  .top .brand { font-size: 21px; }
 </style>
-<script src="site.js?v=0.7.0.a"></script>
+<script src="site.js?v=0.7.1.a"></script>
 </head>
 <body>
 <div class="wrap">
@@ -106,7 +109,8 @@
         <tr><td>Self-hosted or managed for you</td><td class="chirp"><span class="num">Both</span></td><td>Self-host</td><td>Managed</td><td>Self-host</td><td>Managed</td></tr>
         <tr><td>No subscription needed for full features</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
         <tr class="grp"><td colspan="1">What it hears</td><td class="chirp"></td><td colspan="4"></td></tr>
-        <tr><td>Species it can name</td><td class="chirp"><span class="num">11,560</span></td><td>6,522</td><td>6,522</td><td>6,522 · 14,795 with optional Perch</td><td>6,000+</td></tr>
+        <tr><td>Species it can name</td><td class="chirp"><span class="num">6,500+</span></td><td>6,522</td><td>6,522</td><td>6,522 · 14,795 with optional Perch</td><td>6,000+</td></tr>
+        <tr><td>AI models for birds</td><td class="chirp">BirdNET v3 · BirdNET 2.4 · Perch v2 · Nighthawk</td><td>BirdNET 2.4</td><td>—</td><td>BirdNET 2.4 · optional BirdNET v3 (preview) and Perch v2</td><td>—</td></tr>
         <tr><td>Night flight call species</td><td class="chirp"><span class="num">82</span></td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
         <tr><td>Bats</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">$499 Bat Edition</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">Bird + bat model</span></td></tr>
         <tr><td>24/7 station listening</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td></tr>
@@ -119,27 +123,27 @@
         <tr><td>Apple Watch app</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
         <tr><td>Apple TV app</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
         <tr><td>Web app</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td></tr>
-        <tr><td>Bird-name languages</td><td class="chirp"><span class="num">43</span></td><td>Not stated</td><td>Not stated</td><td>40+</td><td>10</td></tr>
+        <tr><td>Bird-name languages</td><td class="chirp"><span class="num">43</span></td><td>—</td><td>—</td><td>40+</td><td>10</td></tr>
         <tr><td>Easy guided setup</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span><span class="sub">Wizard</span></td><td><span class="y" aria-label="Yes">✓</span></td></tr>
         <tr class="grp"><td colspan="1">Your birds</td><td class="chirp"></td><td colspan="4"></td></tr>
-        <tr><td>Spectrograms</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td>Not stated</td></tr>
+        <tr><td>Spectrograms</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td>—</td></tr>
         <tr><td>Bird profiles: photos, songs, range maps, facts</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span></td><td><span class="p" aria-label="Partly">◐</span></td></tr>
-        <tr><td>Life list with new-species alerts</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span></td><td>Not stated</td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td></tr>
+        <tr><td>Life list with new-species alerts</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span></td><td>—</td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td></tr>
         <tr><td>Field guide of expected birds by month</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
         <tr><td>Daily journal and digest</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span><span class="sub">Charts</span></td><td><span class="p" aria-label="Partly">◐</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">Summaries</span></td></tr>
-        <tr><td>Phone and email alerts</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td>Not stated</td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">Paid plan</span></td></tr>
+        <tr><td>Phone and email alerts</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td>—</td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">Paid plan</span></td></tr>
         <tr class="grp"><td colspan="1">Share and connect</td><td class="chirp"></td><td colspan="4"></td></tr>
         <tr><td>iNaturalist submission</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
-        <tr><td>eBird export</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td>Not stated</td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>eBird export</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td>—</td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
         <tr><td>BirdWeather sharing</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
         <tr><td>Bird Buddy feeder</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
         <tr><td>Haikubox import</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td>—</td></tr>
         <tr><td>Home Assistant (MQTT auto-discovery)</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span><span class="sub">Add-on</span></td><td><span class="p" aria-label="Partly">◐</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
         <tr><td>Prometheus and Grafana</td><td class="chirp"><span class="y" aria-label="Yes">✓</span><span class="sub">Dashboard included</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">Prometheus</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
         <tr><td>OBS stream overlay</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
-        <tr><td>Data export: CSV and audio</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">API</span></td><td><span class="y" aria-label="Yes">✓</span></td><td>Not stated</td></tr>
+        <tr><td>Data export: CSV and audio</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">API</span></td><td><span class="y" aria-label="Yes">✓</span></td><td>—</td></tr>
         <tr class="grp"><td colspan="1">Scale</td><td class="chirp"></td><td colspan="4"></td></tr>
-        <tr><td>Many stations in one view</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span></td><td>Not stated</td></tr>
+        <tr><td>Many stations in one view</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span></td><td>—</td></tr>
         <tr><td>Many sites and people with roles</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="p" aria-label="Partly">◐</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="p" aria-label="Partly">◐</span><span class="sub">Share link</span></td></tr>
         <tr><td>Stations away from home</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">Cellular</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
         <tr><td>Backup and restore</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span></td><td>Cloud</td><td><span class="y" aria-label="Yes">✓</span></td><td>Cloud</td></tr>
@@ -147,7 +151,7 @@
     </table>
     </div>
     <p class="legend"><span class="y">✓</span> yes &nbsp; <span class="p">◐</span> partly &nbsp; <span class="n">✕</span> no</p>
-    <p class="legend">Other products' features as of December 2026, from their own websites and documentation. Species counts are what each model can name; BirdNET v3 and Perch also cover some frogs, insects and mammals. Tell us if something has changed: <a href="support.html">support</a>.</p>
+    <p class="legend">Other products' features as of December 2026, from their own websites and documentation. A dash means the maker doesn't say. Chirp's species count is what the app can name; the others' are the counts they publish. Tell us if something has changed: <a href="support.html">support</a>.</p>
   </section>
   <section>
     <div class="cta"><a class="btn btn-primary" href="features.html">See every Chirp feature</a><a class="btn btn-ghost" href="/demo">Try the demo</a></div>

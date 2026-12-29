@@ -88,3 +88,15 @@ def test_robots_allows_indexnow_key(monkeypatch):
     from app.website.indexnow import KEY
     monkeypatch.setattr(website, "HOSTS_WEBSITE", True)
     assert f"Allow: /{KEY}.txt" in main._crawler_file("robots.txt").body.decode()
+
+
+def test_home_page_says_what_chirp_is_without_javascript(tmp_path):
+    import re
+    from app import website as w
+    f = tmp_path / "index.html"
+    f.write_text('<html><head><title>x</title></head><body><div id="root"></div></body></html>')
+    html = w.root_page(f)
+    text = re.search(r"<noscript>(.*?)</noscript>", html, re.S).group(1)
+    assert "bird-sound monitoring" in text and html.count('<div id="root">') == 1
+    pages = {p.strip("/") for p in re.findall(r'href="(/[^"]*)"', text)}
+    assert pages - {"llms.txt"} <= set(w.SITEMAP_PAGES)

@@ -61,7 +61,7 @@ def test_owl_check(tmp_path):
     assert diag["owls_dropped"]["Great Horned Owl"] == "no hoot at its pitch"
 
 
-def test_detection_model_setting():
+def test_detection_model_setting(monkeypatch):
     from fastapi import FastAPI
     from fastapi.testclient import TestClient
     from app.api import app_settings, recordings
@@ -70,9 +70,18 @@ def test_detection_model_setting():
     init_db()
     db = SessionLocal()
     s = db.query(AppSettings).filter(AppSettings.id == 1).first()
-    assert recordings._bn3_main(s) == (getattr(s, "detection_model", None) in (None, "", "birdnet3"))
-    assert recordings._bn3_main(type("S", (), {"detection_model": None})()) is True
-    assert recordings._bn3_main(type("S", (), {"detection_model": "birdnet24"})()) is False
+    from app.services import birdnet3, perch
+    pick = lambda m: recordings._main_model(type("S", (), {"detection_model": m})())
+    assert pick(None) is birdnet3 and pick("birdnet3") is birdnet3 and pick("birdnet24") is None
+    shadow = lambda m: recordings._bn3_shadow(type("S", (), {"detection_model": m, "exp_birdnet3_shadow": True})())
+    assert shadow("birdnet24") and not shadow("birdnet3") and not shadow("perch2")
+    # Perch: BirdNET v3 stands in until the download is done.
+    started = []
+    monkeypatch.setattr(perch, "ensure_downloaded", lambda: started.append(1))
+    monkeypatch.setattr(perch, "installed", lambda: False)
+    assert pick("perch2") is birdnet3 and started
+    monkeypatch.setattr(perch, "installed", lambda: True)
+    assert pick("perch2") is perch
     db.close()
     app = FastAPI(); app.include_router(app_settings.router, prefix="/api/v1/settings")
     c = TestClient(app)

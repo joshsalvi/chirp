@@ -32,7 +32,7 @@ A bridge camera is a normal station: it pairs with its own station key and uploa
    | Opus 32k | 4% | 54% | 41 / 5 | 0.336 |
 
    Decision: FLAC. Opus changes what BirdNET hears even at 128k.
-4. Perch v2 worker and a calibrated BirdNET + Perch consensus.
+4. **Done (0.7.1.a):** Perch v2 as a choice of detection model, inside the server. Still open: a BirdNET + Perch consensus.
 
 ## 0.6.6: bridge web page
 

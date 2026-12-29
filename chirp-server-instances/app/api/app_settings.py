@@ -588,8 +588,8 @@ def update_settings(body: SettingsIn, background_tasks: BackgroundTasks, db: Ses
     if "share_default_days" in data:
         # 0 = links never expire; otherwise 1 day to 5 years.
         data["share_default_days"] = int(min(1825, max(0, int(data["share_default_days"]))))
-    if "detection_model" in data and data["detection_model"] not in ("birdnet3", "birdnet24"):
-        raise HTTPException(status_code=422, detail="detection_model must be birdnet3 or birdnet24")
+    if "detection_model" in data and data["detection_model"] not in ("birdnet3", "birdnet24", "perch2"):
+        raise HTTPException(status_code=422, detail="detection_model must be birdnet3, birdnet24 or perch2")
     if data.get("exp_birdnet3_min_conf") is not None:
         data["exp_birdnet3_min_conf"] = min(0.99, max(0.05, float(data["exp_birdnet3_min_conf"])))
     if data.get("exp_nighthawk_threshold") is not None:
@@ -607,6 +607,9 @@ def update_settings(body: SettingsIn, background_tasks: BackgroundTasks, db: Ses
             birdnet3.ensure_downloaded()
         except Exception as e:
             logger.warning("BirdNET v3 download couldn't start: %s", e)
+    if data.get("detection_model") == "perch2":
+        from ..services import perch
+        perch.ensure_downloaded()
     # A new location sets the time zone, unless this save chooses one or the
     # site already picked one other than the old default.
     if ("latitude" in data or "longitude" in data) and "timezone" not in data:

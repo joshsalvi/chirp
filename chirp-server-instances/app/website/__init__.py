@@ -56,6 +56,23 @@ ROOT_HEAD = (
     '  <meta name="twitter:card" content="summary_large_image" />\n'
     '  <meta name="apple-itunes-app" content="app-id=6820995435" />\n'
 )
+# Read by anything that doesn't run JavaScript, most AI assistants included:
+# without it the page is only the word "Chirp". Browsers never show it.
+ROOT_TEXT = """<noscript><main style="position:relative;z-index:10000;max-width:640px;margin:0 auto;padding:24px;background:#0a160c;color:#f5efe6">
+<h1>Chirp: know every bird in your yard by its song</h1>
+<p>Chirp is a bird-sound monitoring system for your yard. A small listening station (a Raspberry Pi with a USB microphone) records bird calls around the clock, BirdNET names each bird, and the Chirp apps for iPhone, iPad, Apple Watch, Apple TV and the web show what was heard. Run your own server with Docker or Unraid, or use a hosted site. Free for personal use.</p>
+<ul>
+<li><a href="/about">About Chirp</a></li>
+<li><a href="/features.html">Features, with screenshots</a></li>
+<li><a href="/compare.html">Chirp next to BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox</a></li>
+<li><a href="/setup.html">Setup: station, server and app</a></li>
+<li><a href="/apps">Apps</a></li>
+<li><a href="/llms.txt">Site summary for AI assistants</a></li>
+<li><a href="https://github.com/joshsalvi/chirp">Code on GitHub</a></li>
+</ul>
+<p>The app itself needs JavaScript.</p>
+</main></noscript>
+"""
 _root_page = {}
 
 
@@ -66,7 +83,8 @@ def root_page(index_path) -> str:
     if key not in _root_page:
         html = open(index_path, encoding="utf-8").read()
         _root_page.clear()
-        _root_page[key] = html.replace("</title>", "</title>\n  " + ROOT_HEAD.rstrip("\n"), 1)
+        html = html.replace("</title>", "</title>\n  " + ROOT_HEAD.rstrip("\n"), 1)
+        _root_page[key] = html.replace('<div id="root">', ROOT_TEXT + '<div id="root">', 1)
     return _root_page[key]
 
 
