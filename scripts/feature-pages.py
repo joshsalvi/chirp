@@ -19,7 +19,7 @@ V = open(os.path.join(ROOT, "chirp-server-instances", "VERSION")).read().strip()
 FEATURES = [
     ("listen", "Listening", "Hears birds day and night", [
         ("24/7 listening stations", "A Raspberry Pi and a USB microphone in your yard listen around the clock and send each bird call to your Chirp server. Google Coral is optional for faster on-device naming.", "15-devices", "Devices page listing stations online"),
-        ("6,500+ species, and a choice of AI models", "Every recording gets a second, more careful look on the server with BirdNET v3, using your location and the date, so names are right more often. Prefer another model? Switch to Google Perch v2 or BirdNET 2.4.", "17-recording-top", "A recording with its detected birds"),
+        ("9,500+ species, and a choice of AI models", "Every recording gets a second, more careful look on the server with BirdNET v3, using your location and the date, so names are right more often. Prefer another model? Switch to Google Perch v2 or BirdNET 2.4.", "17-recording-top", "A recording with its detected birds"),
         ("Night flight calls", "Migrating birds call as they fly over at night. Chirp's Nighthawk option finds those short calls and names 82 species or their group.", "9-night-flight", "Night flight calls page"),
         ("Owls and low calls", "Deep hoots and drumming show up clearly, with a low-pitch view made for owls, grouse and woodpeckers.", "16-owl-low-pitch", "Low-pitch spectrogram of an owl"),
         ("Live Detect on your phone", "Hold up your phone and Chirp names birds as they sing. Birds it hears are kept in Recordings.", "8-live-detect", "Live Detect naming birds as they sing"),
@@ -90,8 +90,8 @@ COMPARE = [
         ("No subscription needed for full features", [("", Y), ("", Y), ("", Y), ("", Y), ("", N)]),
     ]),
     ("What it hears", [
-        ("Species it can name", [("6,500+", "num"), ("6,522", "text"), ("6,522", "text"), ("6,522 · 14,795 with optional Perch", "text"), ("6,000+", "text")]),
-        ("AI models for birds", [("BirdNET v3 · BirdNET 2.4 · Perch v2 · Nighthawk", "text"), ("BirdNET 2.4", "text"), ("—", "text"), ("BirdNET 2.4 · optional BirdNET v3 (preview) and Perch v2", "text"), ("—", "text")]),
+        ("Species it can name, default model", [("9,500+", "num"), ("6,522", "text"), ("6,522", "text"), ("6,522", "text"), ("6,000+", "text")]),
+        ("AI models for birds", [("BirdNET v3|BirdNET 2.4|Perch v2|Nighthawk", "list"), ("BirdNET 2.4", "text"), ("—", "text"), ("BirdNET 2.4|BirdNET v3|Perch v2", "list"), ("—", "text")]),
         ("Night flight call species", [("82", "num"), ("0", "text"), ("0", "text"), ("0", "text"), ("0", "text")]),
         ("Bats", [("", Y), ("", N), ("$499 Bat Edition", Y), ("", Y), ("Bird + bat model", Y)]),
         ("24/7 station listening", [("", Y), ("", Y), ("", Y), ("", Y), ("", Y)]),
@@ -186,6 +186,8 @@ STYLE = """
   .n { background: rgba(248,113,113,.14); color: var(--red); }
   .p { background: rgba(251,191,36,.16); color: var(--amber); }
   .num { font-weight: 800; color: var(--amber); font-size: 16px; }
+  ul.models { display: inline-block; margin: 0; padding-left: 18px; text-align: left; line-height: 1.55; vertical-align: top; }
+  ul.models li { color: inherit; }
   .sub { display: block; font-size: 12.5px; color: var(--ink3); margin-top: 2px; }
   .legend { font-size: 13px; color: var(--ink3); margin: 10px 2px 0; }
   footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 22px 0 40px; font-size: 14px; color: var(--ink3); }
@@ -242,7 +244,7 @@ def img_tag(stem, alt):
 
 def features_page():
     out = [head("Chirp features: everything it does, with screenshots",
-                "Every Chirp feature with a screenshot: 24/7 stations, 6,500+ species, night flight calls, life list, bird profiles, iPhone, Watch and TV apps, Home Assistant, Grafana and more.",
+                "Every Chirp feature with a screenshot: 24/7 stations, 9,500+ species, night flight calls, life list, bird profiles, iPhone, Watch and TV apps, Home Assistant, Grafana and more.",
                 "features.html", "")]
     n = sum(len(g[3]) for g in FEATURES)
     out.append(f"""  <header>
@@ -280,6 +282,8 @@ def cell(text, kind, chirp):
         body = '<span class="n" aria-label="No">✕</span>'
     elif kind == "part":
         body = '<span class="p" aria-label="Partly">◐</span>'
+    elif kind == "list":
+        return f'<td{cls}><ul class="models">' + "".join(f"<li>{html.escape(x)}</li>" for x in text.split("|")) + "</ul></td>"
     elif kind == "num":
         return f'<td{cls}><span class="num">{t}</span></td>'
     else:
@@ -314,7 +318,7 @@ def compare_page():
     </table>
     </div>
     <p class="legend"><span class="y">✓</span> yes &nbsp; <span class="p">◐</span> partly &nbsp; <span class="n">✕</span> no</p>
-    <p class="legend">Other products' features as of December 2026, from their own websites and documentation. A dash means the maker doesn't say. Chirp's species count is what the app can name; the others' are the counts they publish. Tell us if something has changed: <a href="support.html">support</a>.</p>
+    <p class="legend">Other products' features as of December 2026, from their own websites and documentation. A dash means the maker doesn't say. AI models: the default is listed first; Chirp's Nighthawk is for night flight calls. Species counts are for the default model: what the app can name for Chirp, the published count for the others. Tell us if something has changed: <a href="support.html">support</a>.</p>
   </section>
   <section>
     <div class="cta"><a class="btn btn-primary" href="features.html">See every Chirp feature</a><a class="btn btn-ghost" href="/demo">Try the demo</a></div>

@@ -311,6 +311,9 @@ async def lifespan(app: FastAPI):
     try:
         from .services import birdnet3 as _bn3
         _bn3.ensure_downloaded()
+        # Ranges for the birds BirdNET 2.4 doesn't know (15.5 MB, once).
+        from .services import more_species as _more
+        _more.ensure_downloaded()
     except Exception as _e:
         logger.warning("BirdNET v3 download not started: %s", _e)
 

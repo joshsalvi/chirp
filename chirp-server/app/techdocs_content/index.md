@@ -50,7 +50,7 @@ distinguish it from simpler "always run the full classifier" approaches.
 | Pre-roll capture | 5-second circular buffer — never miss a call onset |
 | Dual-path audio | Separate detection path (primary mic) and recording path (SNR-weighted mix) |
 | Spectrograms | Mel-scale with per-species detection overlays |
-| Server re-analysis | Second-opinion pass with BirdNET v3, Google Perch v2 or BirdNET 2.4 (6,500+ species), with location + date filtering |
+| Server re-analysis | Second-opinion pass with BirdNET v3 (9,500+ species), Google Perch v2 or BirdNET 2.4, with location + date filtering |
 | Night flight calls | Nighthawk (82 species and sound groups), off by default |
 | Live Detect | Phone or remote-station live listening; unsaved clips with birds are kept as recordings after an hour |
 | AI Features (optional) | Daily Journal, profile summaries, spectrogram re-analysis — Anthropic/OpenAI/Gemini/Ollama, off by default |

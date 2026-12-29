@@ -2,23 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="favicon.ico?v=0.7.1.a" sizes="16x16 32x32 48x48">
-<link rel="icon" href="favicon.svg?v=0.7.1.a" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=0.7.1.a">
+<link rel="icon" href="favicon.ico?v=0.8.0.a" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg?v=0.8.0.a" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=0.8.0.a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chirp vs BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox</title>
 <!-- seo (scripts/seo-pages.py) -->
-<meta name="description" content="Compare Chirp with BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox: species, night calls, apps, Home Assistant, iNaturalist, eBird, cost and who controls your data.">
+<meta name="description" content="Compare Chirp with BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox: species, night calls, apps, Home Assistant, iNaturalist, eBird, cost and data control.">
 <link rel="canonical" href="https://ourchirp.com/compare.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Chirp">
 <meta property="og:url" content="https://ourchirp.com/compare.html">
 <meta property="og:title" content="Chirp vs BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox">
-<meta property="og:description" content="Compare Chirp with BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox: species, night calls, apps, Home Assistant, iNaturalist, eBird, cost and who controls your data.">
+<meta property="og:description" content="Compare Chirp with BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox: species, night calls, apps, Home Assistant, iNaturalist, eBird, cost and data control.">
 <meta property="og:image" content="https://ourchirp.com/about-img/18-standard.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Chirp vs BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox">
-<meta name="twitter:description" content="Compare Chirp with BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox: species, night calls, apps, Home Assistant, iNaturalist, eBird, cost and who controls your data.">
+<meta name="twitter:description" content="Compare Chirp with BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox: species, night calls, apps, Home Assistant, iNaturalist, eBird, cost and data control.">
 <meta name="twitter:image" content="https://ourchirp.com/about-img/18-standard.jpg">
 <meta name="apple-itunes-app" content="app-id=6820995435">
 <style>:where(img[width][height]){height:auto}</style>
@@ -76,6 +76,8 @@
   .n { background: rgba(248,113,113,.14); color: var(--red); }
   .p { background: rgba(251,191,36,.16); color: var(--amber); }
   .num { font-weight: 800; color: var(--amber); font-size: 16px; }
+  ul.models { display: inline-block; margin: 0; padding-left: 18px; text-align: left; line-height: 1.55; vertical-align: top; }
+  ul.models li { color: inherit; }
   .sub { display: block; font-size: 12.5px; color: var(--ink3); margin-top: 2px; }
   .legend { font-size: 13px; color: var(--ink3); margin: 10px 2px 0; }
   footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 22px 0 40px; font-size: 14px; color: var(--ink3); }
@@ -84,7 +86,7 @@
   h1, h2, h3, .top .brand { font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 600; letter-spacing: -.01em; }
   .top .brand { font-size: 21px; }
 </style>
-<script src="site.js?v=0.7.1.a"></script>
+<script src="site.js?v=0.8.0.a"></script>
 </head>
 <body>
 <div class="wrap">
@@ -109,8 +111,8 @@
         <tr><td>Self-hosted or managed for you</td><td class="chirp"><span class="num">Both</span></td><td>Self-host</td><td>Managed</td><td>Self-host</td><td>Managed</td></tr>
         <tr><td>No subscription needed for full features</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
         <tr class="grp"><td colspan="1">What it hears</td><td class="chirp"></td><td colspan="4"></td></tr>
-        <tr><td>Species it can name</td><td class="chirp"><span class="num">6,500+</span></td><td>6,522</td><td>6,522</td><td>6,522 · 14,795 with optional Perch</td><td>6,000+</td></tr>
-        <tr><td>AI models for birds</td><td class="chirp">BirdNET v3 · BirdNET 2.4 · Perch v2 · Nighthawk</td><td>BirdNET 2.4</td><td>—</td><td>BirdNET 2.4 · optional BirdNET v3 (preview) and Perch v2</td><td>—</td></tr>
+        <tr><td>Species it can name, default model</td><td class="chirp"><span class="num">9,500+</span></td><td>6,522</td><td>6,522</td><td>6,522</td><td>6,000+</td></tr>
+        <tr><td>AI models for birds</td><td class="chirp"><ul class="models"><li>BirdNET v3</li><li>BirdNET 2.4</li><li>Perch v2</li><li>Nighthawk</li></ul></td><td>BirdNET 2.4</td><td>—</td><td><ul class="models"><li>BirdNET 2.4</li><li>BirdNET v3</li><li>Perch v2</li></ul></td><td>—</td></tr>
         <tr><td>Night flight call species</td><td class="chirp"><span class="num">82</span></td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
         <tr><td>Bats</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">$499 Bat Edition</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">Bird + bat model</span></td></tr>
         <tr><td>24/7 station listening</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td></tr>
@@ -151,7 +153,7 @@
     </table>
     </div>
     <p class="legend"><span class="y">✓</span> yes &nbsp; <span class="p">◐</span> partly &nbsp; <span class="n">✕</span> no</p>
-    <p class="legend">Other products' features as of December 2026, from their own websites and documentation. A dash means the maker doesn't say. Chirp's species count is what the app can name; the others' are the counts they publish. Tell us if something has changed: <a href="support.html">support</a>.</p>
+    <p class="legend">Other products' features as of December 2026, from their own websites and documentation. A dash means the maker doesn't say. AI models: the default is listed first; Chirp's Nighthawk is for night flight calls. Species counts are for the default model: what the app can name for Chirp, the published count for the others. Tell us if something has changed: <a href="support.html">support</a>.</p>
   </section>
   <section>
     <div class="cta"><a class="btn btn-primary" href="features.html">See every Chirp feature</a><a class="btn btn-ghost" href="/demo">Try the demo</a></div>

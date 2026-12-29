@@ -18,29 +18,30 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.7.1.a',
+  version: '0.8.0.a',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
-  popup: '0.7.0.a',
+  popup: '0.8.0.a',
   title: "What's new in Chirp",
   latest: {
-    intro: 'Version 0.7: more ways to listen, in more places, and faster pages.',
+    intro: 'Chirp knows 3,000 more birds, wherever you are.',
     sections: [
       {
-        heading: '📷 Cameras as stations',
-        body: 'Turn a home camera or network microphone into a Chirp station: Devices → Add a station. Clips with people talking keep the bird and lose the audio.',
+        heading: '🌏 9,500+ species',
+        body: 'Up from 6,500. Most of the new ones live in Africa, Asia, Australia and South America, and Chirp reports only birds expected at your location.',
       },
       {
-        heading: '⚡ Recordings open faster',
-        body: 'Spectrograms are ready before you open a recording, and re-analysis always shows the new detections.',
+        heading: '🐦 Yellow Warblers and Herring Gulls',
+        body: 'North American ones were being missed because BirdNET v3 calls them by newer names. They’re back under the names you know.',
       },
       {
-        heading: '🌐 Your language, your gear',
-        body: 'Bird names in 43 languages (Settings → Appearance), plus Home Assistant, Grafana and OBS under Settings → Integrations.',
+        heading: '🧠 Google Perch v2',
+        body: 'Another detection model to try, in Settings → Detection. BirdNET v3 is still the default.',
       },
     ],
   },
   recent: [
+    { version: '0.8.0.a', summary: 'Names 9,500+ species instead of 6,500, and hears American Yellow Warblers and Herring Gulls again.' },
     { version: '0.7.1.a', summary: 'Google Perch v2 joins BirdNET v3 and BirdNET 2.4 in Settings → Detection.' },
     { version: '0.7.0.a', summary: 'Recordings open faster, re-analysis always shows the new detections, and renamed feeders keep their names.' },
     { version: '0.6.7.h', summary: 'New Features and Compare pages on ourchirp.com; tech docs for a DIY weatherproof station and for integrations.' },
@@ -130,6 +131,7 @@ export const WHATS_NEW = {
 }
 
 export const ERA_SUMMARIES = {
+  '0.8': '9,500+ species worldwide.',
   '0.7': 'Cameras and mics as stations, worldwide use, outputs to other apps, and faster recordings.',
   '0.6': 'Virtual Stations: home cameras and network microphones as Chirp stations.',
   '0.5': 'Hosted sites at ourchirp.com, the iPhone app, Live Detect, AI second opinions and a tuned night pipeline.',
@@ -141,6 +143,7 @@ export const ERA_SUMMARIES = {
 }
 
 export const GROUP_SUMMARIES = {
+  '0.8.0': 'About 3,000 more birds, reported only where they occur.',
   '0.7.1': 'Google Perch v2 as a choice of detection model, and corrected species counts.',
   '0.7.0': 'Faster recordings, re-analysis fixes, and feeder names that stay.',
   '0.6.7': 'BirdNET-Go parity and more: MQTT, Prometheus, OBS overlay, 43 languages, worldwide locale, support chat, all-in-one images.',

@@ -39,6 +39,7 @@ function Choice({ checked, onSelect, title, badge, children }) {
 
 export default function DetectionModel({ form, setForm }) {
   const [st, setSt] = useState(null)
+  const [more, setMore] = useState(null)
   const model = form.detection_model || 'birdnet3'
   const set = k => v => setForm(f => ({ ...f, [k]: v }))
 
@@ -49,6 +50,7 @@ export default function DetectionModel({ form, setForm }) {
         if (!alive) return
         const m = model === 'perch2' ? s?.perch2 : s?.birdnet3
         setSt(m)
+        setMore(s?.more_species)
         if (m?.state === 'downloading') timer = setTimeout(load, 3000)
       })
       .catch(() => {})
@@ -73,6 +75,11 @@ export default function DetectionModel({ form, setForm }) {
         setting; it isn’t comparable to BirdNET 2.4’s minimum.
       </p>
       {st && <p className="text-xs" style={{ color: st.state === 'error' ? '#f87171' : 'var(--text-tertiary)' }}>{perch ? modelStatus(st, 'BirdNET v3', 413) : modelStatus(st, 'BirdNET 2.4', 557)}</p>}
+      {more && <p className="text-xs" style={{ color: more.state === 'error' ? '#f87171' : 'var(--text-tertiary)' }}>
+        {more.state === 'ready' ? `Names ${perch ? '10,000' : '9,500'}+ species worldwide, and reports only those expected at your location.`
+          : more.state === 'error' ? `Ranges for ${more.species?.toLocaleString()} less common birds didn't download: ${more.error}. The other 6,500 work as usual.`
+          : `Fetching ranges for ${more.species?.toLocaleString()} more birds…`}
+      </p>}
       {st && (st.state === 'error' || st.state === 'missing' || st.state === 'idle') && (
         <button className="btn-secondary text-xs px-2 py-1"
                 onClick={() => (perch ? api.nightCalls.downloadPerch2() : api.nightCalls.downloadBirdnet3()).then(setSt).catch(() => {})}>

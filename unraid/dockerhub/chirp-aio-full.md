@@ -15,7 +15,7 @@ See every feature at https://ourchirp.com/features.html and how Chirp compares w
 | | BirdNET-Go | Chirp |
 |---|:-:|:-:|
 | 24/7 realtime analysis | ✓ | ✓ every station, plus a second server pass |
-| 6,500+ species | ✓ | ✓ BirdNET v3 (11,000+) or 2.4 |
+| 6,500+ species | ✓ | ✓ 9,500+ with BirdNET v3; Perch v2 and BirdNET 2.4 optional |
 | Local processing, your data on your server | ✓ | ✓ |
 | Web UI | ✓ | ✓ web app, PWA and iPhone app |
 | Species names in 40+ languages | ✓ | ✓ 43, per site or per device |

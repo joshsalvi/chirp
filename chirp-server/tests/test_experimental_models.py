@@ -22,9 +22,9 @@ def _db():
 
 def test_birdnet3_label_map_keeps_chirp_names():
     pytest.importorskip("birdnetlib")
-    from app.services import birdnet3
+    from app.services import birdnet3, more_species
     from app.services.birdnet_pass import labels
-    known = set(labels())
+    known = set(labels()) | set(more_species.species())
     m = dict(l.split("\t", 1) for l in birdnet3.MAP_FILE.read_text().splitlines() if "\t" in l and not l.startswith("#"))
     assert m["Dumetella carolinensis_Grey Catbird"] == "Dumetella carolinensis_Gray Catbird"
     assert m["Astur cooperii_Cooper's Hawk"] == "Accipiter cooperii_Cooper's Hawk"

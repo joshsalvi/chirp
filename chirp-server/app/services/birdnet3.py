@@ -18,15 +18,16 @@ insects, mammals). Downloaded on first use to ai_models_dir/birdnet3 and
 checked against the repository's SHA256SUMS. CC BY-SA 4.0; the model's
 terms bar poaching and military use (TERMS_OF_USE.txt is saved with it).
 
-Names: every BirdNET v3 label is mapped to the BirdNET 2.4 label Chirp
-already uses (data/birdnet3_labels_to_v24.tsv: by scientific name, then
-common name, then eBird's current names). "Grey Catbird" stays "Gray
-Catbird", so profiles and the life list don't split. Labels with no
-BirdNET 2.4 match (non-birds, a few island species) are dropped, which
-also limits results to birds.
+Names (data/birdnet3_labels_to_v24.tsv): a species BirdNET 2.4 knows keeps
+the label Chirp already uses, renamed and split species included ("Grey
+Catbird" is "Gray Catbird", "American Yellow Warbler" is "Yellow Warbler"),
+so profiles and the life list don't split. About 3,000 other birds use their
+eBird names (more_species.py). The remaining labels, mostly insects, frogs
+and mammals, are dropped.
 
 Location: the same list as the BirdNET 2.4 pass (birdnet_pass.allowed_labels,
-including its night-caller allowance), so both models are filtered alike.
+including its night-caller allowance) for species 2.4 knows, and the BirdNET
+Geomodel for the others.
 
 Evaluation (docs/model-evaluation-2026-10.md): on 9.3 h of labeled
 soundscapes it found about twice as many species as BirdNET 2.4 at the
@@ -172,15 +173,17 @@ def onnx_session(model: Path):
 
 
 def label_index(model_labels: list, map_file: Path) -> tuple:
-    """(indices into the model's output, their BirdNET 2.4 labels) for the
-    labels map_file maps to a species Chirp knows."""
+    """(indices into the model's output, their Chirp names) for the labels
+    map_file maps to a species Chirp knows: BirdNET 2.4's, or one of
+    more_species."""
     mapping = {}
     for line in map_file.read_text(encoding="utf-8").splitlines():
         if line and not line.startswith("#") and "\t" in line:
             a, b = line.split("\t", 1)
             mapping[a] = b
+    from . import more_species
     from .birdnet_pass import labels as v24_labels
-    known = set(v24_labels())
+    known = set(v24_labels()) | set(more_species.species())
     idx, labs = [], []
     for i, l in enumerate(model_labels):
         t = mapping.get(l)
@@ -236,15 +239,22 @@ def window_scores(session, idx, y: np.ndarray, output: Optional[str] = None) -> 
 def to_detections(starts, S, labs: list, dur: float, lat, lon, when, min_conf: float) -> list:
     """Detection dicts for scores at or above min_conf, species expected at
     the location only, by start time."""
+    from . import more_species
+    more, here = more_species.species(), more_species.expected(lat, lon, when)
     allowed = None
     if lat is not None and lon is not None:
         from .birdnet_pass import allowed_labels
         allowed = allowed_labels(lat, lon, when)
-    out = []
+    # A model can have two labels for one Chirp name (a split species):
+    # one detection per name and window, at the higher score.
+    cols = {}
     for j, lbl in enumerate(labs):
-        if allowed is not None and lbl not in allowed:
+        if (lbl not in here) if lbl in more else (allowed is not None and lbl not in allowed):
             continue
-        col = S[:, j]
+        cols.setdefault(lbl, []).append(j)
+    out = []
+    for lbl, js in cols.items():
+        col = S[:, js].max(axis=1)
         for i in np.where(col >= min_conf)[0]:
             sci, com = lbl.split("_", 1)
             out.append({"label": lbl, "common_name": com, "scientific_name": sci,

@@ -1,3 +1,11 @@
+## 0.8.0.a — 2026-12-29 — MAJOR — 9,500+ species
+
+- Chirp names 9,500+ species with BirdNET v3 (was 6,500) and 10,000+ with Google Perch v2; the new ones are reported only where the BirdNET Geomodel expects them.
+- American Yellow Warblers and American Herring Gulls are detected again; BirdNET v3's newer names for them had been dropped since it became the default.
+- Other renamed or split species keep the name already on your life list.
+- The geomodel (15.5 MB) downloads once at start-up. The new birds need a site location.
+- Compare page: species counts for each product's default model, and AI models as lists. Global Admin → Traffic: clearer names for visits from AI answers and visits by AI bots.
+
 ## 0.7.1.a — 2026-12-29 — FEATURE — Google Perch v2
 
 - Settings → Detection: Google Perch v2 is a third choice of detection model, next to BirdNET v3 (still the default) and BirdNET 2.4. It downloads when chosen (413 MB).

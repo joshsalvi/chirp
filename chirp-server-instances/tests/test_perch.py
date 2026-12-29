@@ -16,8 +16,9 @@ def _map():
 
 def test_label_map_keeps_chirp_names():
     pytest.importorskip("birdnetlib")
+    from app.services import more_species
     from app.services.birdnet_pass import labels
-    m, known = _map(), set(labels())
+    m, known = _map(), set(labels()) | set(more_species.species())
     assert len(m) > 6400 and all(v in known for v in m.values())
     assert m["Dumetella carolinensis"] == "Dumetella carolinensis_Gray Catbird"
     assert m["Cyanocitta cristata"] == "Cyanocitta cristata_Blue Jay"

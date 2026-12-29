@@ -60,14 +60,13 @@ PAGES = {
     "features.html": dict(
         url=f"{SITE}/features.html",
         title="Chirp features: everything it does, with screenshots",
-        desc="Every Chirp feature with a screenshot: 24/7 stations, 6,500+ species, night flight calls, bird profiles, "
+        desc="Every Chirp feature with a screenshot: 24/7 stations, 9,500+ species, night flight calls, bird profiles, "
              "iPhone, Watch and TV apps, Home Assistant, Grafana and more.",
         image=f"{SITE}/about-img/0-dashboard.jpg", crumb="Features"),
     "compare.html": dict(
         url=f"{SITE}/compare.html",
         title="Chirp vs BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox",
-        desc="Compare Chirp with BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox: species, night calls, apps, "
-             "Home Assistant, iNaturalist, eBird, cost and who controls your data.",
+        desc="Compare Chirp with BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox: species, night calls, apps, Home Assistant, iNaturalist, eBird, cost and data control.",
         image=SHARE_IMG, crumb="Compare"),
     "nest.html": dict(
         url=f"{SITE}/nest.html",
@@ -168,7 +167,7 @@ LLMS_INTRO = """# Chirp
 LLMS_FACTS = """## Key facts
 
 - Cost: free for personal use, plus the parts for a do-it-yourself station. No subscription.
-- Hears: 6,500+ species by name, 82 kinds of night flight call, and bats with an ultrasonic microphone.
+- Hears: 9,500+ species by name (10,000+ with Perch), reported only where they occur, 82 kinds of night flight call, and bats with an ultrasonic microphone.
 - AI models: BirdNET v3 (default), BirdNET 2.4 or Google Perch v2 for birds; Nighthawk for night flight calls.
 - Listens with: a Raspberry Pi 5 and a USB microphone, home cameras and network microphones, or the phone in your hand (Chirp Live).
 - Apps: iPhone, iPad, Apple Watch, Apple TV and any web browser. There is no Android app; Android phones use the web app.

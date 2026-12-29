@@ -9,9 +9,9 @@ Model: ONNX, 5 s of 32 kHz mono in, 14,795 raw scores out (about 10,300 are
 birds). 413 MB, downloaded when chosen to ai_models_dir/perch2 and checked
 against the repository's SHA256SUMS. Apache 2.0.
 
-Names: data/perch2_labels_to_v24.tsv maps 6,471 Perch labels to the BirdNET
-2.4 labels Chirp uses, so profiles and the life list don't split. The rest
-have no location data here and are dropped, as with BirdNET v3.
+Names: data/perch2_labels_to_v24.tsv, on the same rules as BirdNET v3's: the
+name Chirp already uses where there is one, else more_species.py. That's
+about 10,000 birds; other animals are dropped.
 
 Confidence: Perch's scores aren't probabilities. They're put on a 0-1 scale
 where 0.5 is a raw score of 10, the 90% precision point on the evaluation
