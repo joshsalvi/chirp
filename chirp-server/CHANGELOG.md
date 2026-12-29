@@ -1,3 +1,7 @@
+## 0.8.0.b — 2026-12-29 — BUGFIX — First-load size
+
+- The What's New popup lists recent releases only; older ones are in the changelog. 0.8.0.a could fail to build from source: its first page load was at the size limit.
+
 ## 0.8.0.a — 2026-12-29 — MAJOR — 9,500+ species
 
 - Chirp names 9,500+ species with BirdNET v3 (was 6,500) and 10,000+ with Google Perch v2; the new ones are reported only where the BirdNET Geomodel expects them.
