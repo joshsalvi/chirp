@@ -20,9 +20,9 @@ import time
 HOSTS_WEBSITE = os.environ.get("CHIRP_WEBSITE", "0") == "1"
 WEBSITE_URL = "https://ourchirp.com"
 # Public pages, in sitemap order (sitemap.xml, robots.txt, IndexNow).
-SITEMAP_PAGES = ["about", "apps", "setup.html", "guide.html", "troubleshooting.html", "support.html",
+SITEMAP_PAGES = ["about", "features.html", "compare.html", "apps", "setup.html", "guide.html", "troubleshooting.html", "support.html",
                  "testflight.html", "nest.html", "privacy.html"]
-WEBSITE_PAGES = {"about", "about.html", "apps", "apps.html", "setup.html", "guide.html", "troubleshooting.html", "support.html", "testflight.html",
+WEBSITE_PAGES = {"about", "about.html", "apps", "apps.html", "features.html", "compare.html", "setup.html", "guide.html", "troubleshooting.html", "support.html", "testflight.html",
                  "privacy.html", "nest.html", "docs.css", "site.js"}
 
 
@@ -32,7 +32,7 @@ def website_page(path: str) -> bool:
 
 
 # Short addresses people type or link to: one permanent address per page.
-PRETTY = {"setup", "guide", "troubleshooting", "support", "testflight", "privacy", "nest"}
+PRETTY = {"features", "compare", "setup", "guide", "troubleshooting", "support", "testflight", "privacy", "nest"}
 
 
 def pretty_redirect(path: str):

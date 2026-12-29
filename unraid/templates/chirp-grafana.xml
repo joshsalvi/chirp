@@ -8,7 +8,9 @@
   <Privileged>false</Privileged>
   <Support>https://forums.unraid.net/topic/201069-support-joshsalvi-chirp-bird-and-bat-call-detection/</Support>
   <Project>https://github.com/joshsalvi/chirp</Project>
-  <Overview>Grafana with a ready-made Chirp dashboard: detections per hour, species today, top species over 30 days, station status and server load. Prometheus is built in and keeps 90 days of history. Point it at your Chirp metrics link and open the page.</Overview>
+  <Overview>Grafana with a ready-made Chirp dashboard: detections per hour, species today, top species over 30 days, station status and server load. Prometheus is built in and keeps 90 days of history. Point it at your Chirp metrics link and open the page.
+
+How Chirp compares: https://ourchirp.com/compare.html</Overview>
   <Description>In Chirp: Settings → MQTT, Home Assistant, OBS and Prometheus → Make link, then paste it below. Sign in as admin / admin the first time and change the password. Works with any Chirp server you can reach, including ourchirp.com.</Description>
   <Category>HomeAutomation:Tools:Utilities</Category>
   <TemplateURL>https://raw.githubusercontent.com/joshsalvi/unraid-templates/main/templates/chirp-grafana.xml</TemplateURL>

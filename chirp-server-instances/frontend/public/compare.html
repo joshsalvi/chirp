@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico?v=0.6.7.h" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg?v=0.6.7.h" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=0.6.7.h">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chirp vs BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox</title>
+<!-- seo (scripts/seo-pages.py) -->
+<meta name="description" content="Compare Chirp with BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox: species, night calls, apps, Home Assistant, iNaturalist, eBird, cost and who controls your data.">
+<link rel="canonical" href="https://ourchirp.com/compare.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chirp">
+<meta property="og:url" content="https://ourchirp.com/compare.html">
+<meta property="og:title" content="Chirp vs BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox">
+<meta property="og:description" content="Compare Chirp with BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox: species, night calls, apps, Home Assistant, iNaturalist, eBird, cost and who controls your data.">
+<meta property="og:image" content="https://ourchirp.com/about-img/18-standard.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chirp vs BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox">
+<meta name="twitter:description" content="Compare Chirp with BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox: species, night calls, apps, Home Assistant, iNaturalist, eBird, cost and who controls your data.">
+<meta name="twitter:image" content="https://ourchirp.com/about-img/18-standard.jpg">
+<meta name="apple-itunes-app" content="app-id=6820995435">
+<style>:where(img[width][height]){height:auto}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Chirp","item":"https://ourchirp.com/about"},{"@type":"ListItem","position":2,"name":"Compare","item":"https://ourchirp.com/compare.html"}]}</script>
+<!-- /seo -->
+<style>:where(img[width][height]){height:auto}</style>
+<style>
+  :root { color-scheme: dark; --bg: #0a160c; --panel: #13261a; --line: rgba(245,239,230,.1); --ink: #f5efe6; --ink2: #d8d1c5; --ink3: #9fb0a2;
+          --amber: #fbbf24; --orange: #fb923c; --leaf: #4ade80; --red: #f87171; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+  a { color: var(--orange); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 18px 0; font-size: 14px; }
+  .top .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 18px; text-decoration: none; margin-right: auto; }
+  .top .brand img { width: 30px; height: 30px; }
+  .top a.on { color: var(--amber); }
+  header { padding: 28px 0 8px; text-align: center; }
+  h1 { font-size: clamp(32px, 6vw, 50px); line-height: 1.08; margin: 12px 0; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--amber); }
+  .lede { max-width: 720px; margin: 0 auto; color: var(--ink2); font-size: 18px; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 22px 0 6px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn-primary { background: var(--amber); color: #1a1405; }
+  .btn-ghost { border: 1px solid var(--line); color: var(--ink); }
+  .jump { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 18px 0 0; }
+  .jump a { font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink2); text-decoration: none; }
+  section { padding: 40px 0 8px; }
+  .eyebrow { color: var(--amber); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  h2 { font-size: clamp(24px, 3.6vw, 32px); margin: 6px 0 14px; letter-spacing: -.01em; }
+  p, li { color: var(--ink2); }
+  .feats { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+  .feat { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+  .feat .pic { height: 230px; overflow: hidden; background: #07110a; border-bottom: 1px solid var(--line); }
+  .feat .pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .feat .pic.wide img { object-fit: contain; object-position: center; }
+  .feat .body { padding: 14px 16px 16px; }
+  .feat h3 { margin: 0 0 4px; font-size: 17px; color: var(--ink); }
+  .feat p { margin: 0; font-size: 14.5px; }
+  .feat.text { justify-content: center; border-style: dashed; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; }
+  table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14.5px; min-width: 860px; }
+  table.cmp th, table.cmp td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+  table.cmp th:first-child, table.cmp td:first-child { text-align: left; color: var(--ink); position: sticky; left: 0; background: var(--bg); z-index: 1; min-width: 190px; }
+  table.cmp thead th { font-size: 15px; color: var(--ink); background: var(--bg); }
+  table.cmp .chirp { background: rgba(251,191,36,.09); border-left: 2px solid var(--amber); border-right: 2px solid var(--amber); }
+  table.cmp thead .chirp { color: var(--amber); font-size: 17px; border-top: 2px solid var(--amber); border-radius: 12px 12px 0 0; }
+  table.cmp tbody tr:last-child .chirp { border-bottom: 2px solid var(--amber); }
+  table.cmp tr.best td { font-size: 13.5px; color: var(--ink2); text-align: left; vertical-align: top; line-height: 1.45; }
+  table.cmp tr.best td.chirp { color: var(--ink); }
+  table.cmp tr.grp td { background: var(--panel); color: var(--amber); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; text-align: left; }
+  table.cmp tr.grp td.chirp { background: rgba(251,191,36,.14); }
+  .y, .n, .p { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+  .y { background: rgba(74,222,128,.18); color: var(--leaf); }
+  .n { background: rgba(248,113,113,.14); color: var(--red); }
+  .p { background: rgba(251,191,36,.16); color: var(--amber); }
+  .num { font-weight: 800; color: var(--amber); font-size: 16px; }
+  .sub { display: block; font-size: 12.5px; color: var(--ink3); margin-top: 2px; }
+  .legend { font-size: 13px; color: var(--ink3); margin: 10px 2px 0; }
+  footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 22px 0 40px; font-size: 14px; color: var(--ink3); }
+  footer .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+</style>
+<script src="site.js?v=0.6.7.h"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <a class="brand" href="about"><img width="100" height="100" src="logo.svg" alt="">Chirp</a>
+    <a href="about">About</a><a href="features.html">Features</a><a href="compare.html" class="on">Compare</a><a href="apps.html">Apps</a><a href="setup.html">Build a station</a><a href="/demo">Demo</a>
+  </nav>
+  <header>
+    <div class="eyebrow">Compare</div>
+    <h1>How Chirp <em>compares</em>.</h1>
+    <p class="lede">Chirp, BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox all name birds by sound. Here's what each one does, side by side.</p>
+  </header>
+  <section id="table">
+    <div class="tablewrap">
+    <table class="cmp">
+      <thead><tr><th scope="col"></th><th scope="col" class="chirp">Chirp</th><th scope="col">BirdNET-Pi</th><th scope="col">BirdWeather PUC</th><th scope="col">BirdNET-Go</th><th scope="col">Haikubox</th></tr></thead>
+      <tbody>
+        <tr class="best"><td><b>Best for</b></td><td class="chirp">Everyone from tinkerers to birders who wants one private system for the yard, walks, cameras and many sites</td><td>Tinkerers with a spare Raspberry Pi who want a free, open-source yard station</td><td>A ready-made weatherproof station that feeds a public world map</td><td>Technical users who want one fast program with deep home-automation hooks</td><td>Plug-and-play backyard birding, with the cloud and a yearly plan for full features</td></tr>
+        <tr class="grp"><td colspan="1">Cost and control</td><td class="chirp"></td><td colspan="4"></td></tr>
+        <tr><td>Base cost</td><td class="chirp"><span class="num">$0 + a DIY station</span></td><td>$0 + a Pi</td><td>$399 · $499 with bats</td><td>$0 + hardware</td><td>$199–299 + $59/yr for full features</td></tr>
+        <tr><td>Your data under your control</td><td class="chirp"><span class="y" aria-label="Yes">✓</span><span class="sub">Self-host, or hosted with export anytime</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span><span class="sub">Cloud</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span><span class="sub">Cloud</span></td></tr>
+        <tr><td>Self-hosted or managed for you</td><td class="chirp"><span class="num">Both</span></td><td>Self-host</td><td>Managed</td><td>Self-host</td><td>Managed</td></tr>
+        <tr><td>No subscription needed for full features</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr class="grp"><td colspan="1">What it hears</td><td class="chirp"></td><td colspan="4"></td></tr>
+        <tr><td>Species it can name</td><td class="chirp"><span class="num">11,560</span></td><td>6,522</td><td>6,522</td><td>6,522 · 14,795 with optional Perch</td><td>6,000+</td></tr>
+        <tr><td>Night flight call species</td><td class="chirp"><span class="num">82</span></td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td>Bats</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">$499 Bat Edition</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">Bird + bat model</span></td></tr>
+        <tr><td>24/7 station listening</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td></tr>
+        <tr><td>Identify birds with your phone</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>Live listening through a remote station</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>Home cameras and network mics as stations</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">RTSP</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">RTSP</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>Weatherproof station</td><td class="chirp"><span class="y" aria-label="Yes">✓</span><span class="sub">DIY build guide</span></td><td><span class="n" aria-label="No">✕</span><span class="sub">DIY</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="p" aria-label="Partly">◐</span><span class="sub">Needs a covered outlet</span></td></tr>
+        <tr class="grp"><td colspan="1">Apps</td><td class="chirp"></td><td colspan="4"></td></tr>
+        <tr><td>Native apps</td><td class="chirp"><span class="num">iPhone · iPad · Watch · TV</span></td><td><span class="n" aria-label="No">✕</span></td><td>iOS · Android</td><td><span class="n" aria-label="No">✕</span></td><td>iOS · Android</td></tr>
+        <tr><td>Apple Watch app</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>Apple TV app</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>Web app</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td></tr>
+        <tr><td>Bird-name languages</td><td class="chirp"><span class="num">43</span></td><td>Not stated</td><td>Not stated</td><td>40+</td><td>10</td></tr>
+        <tr><td>Easy guided setup</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span><span class="sub">Wizard</span></td><td><span class="y" aria-label="Yes">✓</span></td></tr>
+        <tr class="grp"><td colspan="1">Your birds</td><td class="chirp"></td><td colspan="4"></td></tr>
+        <tr><td>Spectrograms</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td>Not stated</td></tr>
+        <tr><td>Bird profiles: photos, songs, range maps, facts</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span></td><td><span class="p" aria-label="Partly">◐</span></td></tr>
+        <tr><td>Life list with new-species alerts</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span></td><td>Not stated</td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td></tr>
+        <tr><td>Field guide of expected birds by month</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>Daily journal and digest</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span><span class="sub">Charts</span></td><td><span class="p" aria-label="Partly">◐</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">Summaries</span></td></tr>
+        <tr><td>Phone and email alerts</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td>Not stated</td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">Paid plan</span></td></tr>
+        <tr class="grp"><td colspan="1">Share and connect</td><td class="chirp"></td><td colspan="4"></td></tr>
+        <tr><td>iNaturalist submission</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>eBird export</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td>Not stated</td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>BirdWeather sharing</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>Bird Buddy feeder</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>Haikubox import</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td>—</td></tr>
+        <tr><td>Home Assistant (MQTT auto-discovery)</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span><span class="sub">Add-on</span></td><td><span class="p" aria-label="Partly">◐</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>Prometheus and Grafana</td><td class="chirp"><span class="y" aria-label="Yes">✓</span><span class="sub">Dashboard included</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">Prometheus</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>OBS stream overlay</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>Data export: CSV and audio</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">API</span></td><td><span class="y" aria-label="Yes">✓</span></td><td>Not stated</td></tr>
+        <tr class="grp"><td colspan="1">Scale</td><td class="chirp"></td><td colspan="4"></td></tr>
+        <tr><td>Many stations in one view</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span></td><td>Not stated</td></tr>
+        <tr><td>Many sites and people with roles</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="p" aria-label="Partly">◐</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="p" aria-label="Partly">◐</span><span class="sub">Share link</span></td></tr>
+        <tr><td>Stations away from home</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="y" aria-label="Yes">✓</span><span class="sub">Cellular</span></td><td><span class="n" aria-label="No">✕</span></td><td><span class="n" aria-label="No">✕</span></td></tr>
+        <tr><td>Backup and restore</td><td class="chirp"><span class="y" aria-label="Yes">✓</span></td><td><span class="p" aria-label="Partly">◐</span></td><td>Cloud</td><td><span class="y" aria-label="Yes">✓</span></td><td>Cloud</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="legend"><span class="y">✓</span> yes &nbsp; <span class="p">◐</span> partly &nbsp; <span class="n">✕</span> no</p>
+    <p class="legend">Other products' features as of December 2026, from their own websites and documentation. Species counts are what each model can name; BirdNET v3 and Perch also cover some frogs, insects and mammals. Tell us if something has changed: <a href="support.html">support</a>.</p>
+  </section>
+  <section>
+    <div class="cta"><a class="btn btn-primary" href="features.html">See every Chirp feature</a><a class="btn btn-ghost" href="/demo">Try the demo</a></div>
+  </section>
+
+  <footer>
+    <div>Chirp · bird and bat call detection that runs on your own hardware.</div>
+    <div class="links"><a href="about">About</a><a href="features.html">Features</a><a href="compare.html">Compare</a><a href="apps.html">Apps</a><a href="setup.html">Setup guide</a><a href="guide.html">User guide</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></div>
+  </footer>
+</div>
+</body>
+</html>

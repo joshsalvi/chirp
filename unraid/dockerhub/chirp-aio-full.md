@@ -7,6 +7,9 @@ The whole Chirp stack in one container:
 - **Grafana + Prometheus**: a ready-made Chirp dashboard with 90 days of history (port 3000)
 - **Headscale + Caddy**: stations anywhere in the world reach your server (only when you set a domain)
 
+
+See every feature at https://ourchirp.com/features.html and how Chirp compares with BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox at https://ourchirp.com/compare.html.
+
 ## Everything BirdNET-Go does, and more
 
 | | BirdNET-Go | Chirp |

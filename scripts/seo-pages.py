@@ -57,6 +57,18 @@ PAGES = {
         title="Chirp support: questions, problems and ideas",
         desc="Get help with Chirp: ask a question, report a problem or suggest an idea for the Chirp apps and stations.",
         image=SHARE_IMG, crumb="Support"),
+    "features.html": dict(
+        url=f"{SITE}/features.html",
+        title="Chirp features: everything it does, with screenshots",
+        desc="Every Chirp feature with a screenshot: 24/7 stations, 11,560 species, night flight calls, bird profiles, "
+             "iPhone, Watch and TV apps, Home Assistant, Grafana and more.",
+        image=f"{SITE}/about-img/0-dashboard.jpg", crumb="Features"),
+    "compare.html": dict(
+        url=f"{SITE}/compare.html",
+        title="Chirp vs BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox",
+        desc="Compare Chirp with BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox: species, night calls, apps, "
+             "Home Assistant, iNaturalist, eBird, cost and who controls your data.",
+        image=SHARE_IMG, crumb="Compare"),
     "nest.html": dict(
         url=f"{SITE}/nest.html",
         title="Chirp Nest: an all-in-one outdoor listening station (coming soon)",
@@ -155,7 +167,7 @@ LLMS_INTRO = """# Chirp
 def write_llms(folder):
     """llms.txt (the site in brief, for AI assistants) and llms-full.txt
     (every public page's text), from the same pages as the sitemap."""
-    order = ["about.html", "apps.html", "setup.html", "guide.html", "troubleshooting.html",
+    order = ["about.html", "features.html", "compare.html", "apps.html", "setup.html", "guide.html", "troubleshooting.html",
              "testflight.html", "nest.html", "support.html", "privacy.html"]
     short = [LLMS_INTRO.format(**STORE), "## Pages", ""]
     full = [LLMS_INTRO.format(**STORE)]

@@ -8,6 +8,9 @@ Bird and bat call detection for your yard. Raspberry Pi stations listen and iden
 - **AI (optional):** second opinions on calls, journals and summaries with your own Anthropic, OpenAI, Gemini or local Ollama key
 - **Many sites:** one server can host several sites, each with its own users and database
 
+
+See every feature at https://ourchirp.com/features.html and how Chirp compares with BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox at https://ourchirp.com/compare.html.
+
 ## Everything BirdNET-Go does, and more
 
 | | BirdNET-Go | Chirp |

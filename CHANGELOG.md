@@ -1,3 +1,11 @@
+## 0.6.7.h — 2026-12-29 — DEVELOPER — Features, compare and docs
+
+- ourchirp.com/features: every feature with a screenshot, linked from the home page.
+- ourchirp.com/compare: Chirp next to BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox.
+- Tech docs: Build a Weatherproof Station (DIY, two-box, year-round) and Integrations & Outputs; Overview and Server Deployment updated for 0.6.7.
+- Unraid and Docker Hub descriptions list every feature and link to the comparison.
+- Image builds retry the speech-model download; aio-full loads its Grafana dashboard.
+
 ## 0.6.7.g — 2026-12-28 — BUGFIX — Live Detect birds kept
 
 - Live Detect clips (each one heard a bird) that nobody saved into a session were deleted after 24 h; after an hour without activity they now become normal recordings. Save still merges them later.

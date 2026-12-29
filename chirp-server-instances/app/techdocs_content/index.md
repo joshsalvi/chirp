@@ -33,9 +33,11 @@ distinguish it from simpler "always run the full classifier" approaches.
 | [Species Enrichment](enrichment.md) | How a raw species name becomes a full profile — photos, calls, range maps, descriptions |
 | [Hardware & Edge Device](hardware.md) | What the edge device is, configuration parameters, microphone handling, OLED status display |
 | [Microphones](microphones.md) | Model recommendations, ReSpeaker-specific setup, running a bird mic alongside a bat-detection mic |
+| [Build a Weatherproof Station](outdoor-station.md) | DIY year-round outdoor station: EM272 bird mic, optional AudioMoth, two-box layout, mains power |
 | [Device Setup Guide](device-setup.md) | Step-by-step build: OS flashing, case assembly (Argon ONE optional), Coral install, OLED, Zigbee, systemd, troubleshooting, bill of materials |
 | [Server Deployment](deployment.md) | Docker-based deployment, environment variables, volumes |
 | [Configuration Reference](configuration.md) | Every currently-used configuration knob, drawn directly from the config files |
+| [Integrations & Outputs](integrations.md) | MQTT and Home Assistant, detection log, OBS overlay, Prometheus and Grafana, languages, BirdWeather, iNaturalist, eBird, Help & Support |
 | [AI Features](ai-features.md) | Optional LLM-powered features (Daily Journal, profile summaries, call re-analysis) and Ollama setup |
 | [API Reference](api.md) | Key REST/WebSocket endpoints |
 | [FAQ / Troubleshooting](faq.md) | Common issues and how they were diagnosed and fixed |
@@ -48,7 +50,9 @@ distinguish it from simpler "always run the full classifier" approaches.
 | Pre-roll capture | 5-second circular buffer — never miss a call onset |
 | Dual-path audio | Separate detection path (primary mic) and recording path (SNR-weighted mix) |
 | Spectrograms | Mel-scale with per-species detection overlays |
-| Server re-analysis | Second-opinion BirdNET pass with location + date filtering |
+| Server re-analysis | Second-opinion pass with BirdNET v3 (11,560 species) or 2.4, with location + date filtering |
+| Night flight calls | Nighthawk (82 species and sound groups), off by default |
+| Live Detect | Phone or remote-station live listening; unsaved clips with birds are kept as recordings after an hour |
 | AI Features (optional) | Daily Journal, profile summaries, spectrogram re-analysis — Anthropic/OpenAI/Gemini/Ollama, off by default |
 | Species enrichment | Auto-pulls eBird, Xeno-canto, iNaturalist, Wikipedia, BirdLife |
 | Range maps | Three sources — All About Birds, iNat Geomodel, BirdLife — with per-source toggle |
@@ -58,7 +62,16 @@ distinguish it from simpler "always run the full classifier" approaches.
 | eBird export | Download life list as importable CSV |
 | Backup & restore | One-click database backup / restore |
 | SSH terminal | In-browser terminal to any paired Pi |
-| PWA | Installable on iOS, Android, desktop |
+| Apps | Native iPhone, iPad, Apple Watch and Apple TV apps; Chirp Lite; Chirp Live; PWA on any browser |
+| Home Assistant / MQTT | Detections to any broker with Home Assistant auto-discovery |
+| Prometheus / Grafana | Private metrics link; Chirp-Grafana image with a ready dashboard |
+| OBS overlay, detection log | Latest bird on a stream; one line per detection |
+| Languages | Bird names in 43 languages, per site or per device |
+| Worldwide | Time zone and units from the site's location; a new site asks for a location first |
+| Cameras and network mics | Chirp-Bridge turns RTSP cameras and mics into stations |
+| Bird Buddy, Haikubox, BirdWeather | Feeder photos, Haikubox import, BirdWeather upload and import |
+| Many sites | One server hosts many sites with their own users; remote stations over Headscale |
+| Help & Support | In-app messages to the Chirp team with attachments |
 | Auth | Optional login — admin / submitter / viewer roles |
 
 ## User roles

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="favicon.ico?v=0.6.7.h" sizes="16x16 32x32 48x48">
+<link rel="icon" href="favicon.svg?v=0.6.7.h" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=0.6.7.h">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chirp features: everything it does, with screenshots</title>
+<!-- seo (scripts/seo-pages.py) -->
+<meta name="description" content="Every Chirp feature with a screenshot: 24/7 stations, 11,560 species, night flight calls, bird profiles, iPhone, Watch and TV apps, Home Assistant, Grafana and more.">
+<link rel="canonical" href="https://ourchirp.com/features.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Chirp">
+<meta property="og:url" content="https://ourchirp.com/features.html">
+<meta property="og:title" content="Chirp features: everything it does, with screenshots">
+<meta property="og:description" content="Every Chirp feature with a screenshot: 24/7 stations, 11,560 species, night flight calls, bird profiles, iPhone, Watch and TV apps, Home Assistant, Grafana and more.">
+<meta property="og:image" content="https://ourchirp.com/about-img/0-dashboard.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Chirp features: everything it does, with screenshots">
+<meta name="twitter:description" content="Every Chirp feature with a screenshot: 24/7 stations, 11,560 species, night flight calls, bird profiles, iPhone, Watch and TV apps, Home Assistant, Grafana and more.">
+<meta name="twitter:image" content="https://ourchirp.com/about-img/0-dashboard.jpg">
+<meta name="apple-itunes-app" content="app-id=6820995435">
+<style>:where(img[width][height]){height:auto}</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Chirp","item":"https://ourchirp.com/about"},{"@type":"ListItem","position":2,"name":"Features","item":"https://ourchirp.com/features.html"}]}</script>
+<!-- /seo -->
+<style>:where(img[width][height]){height:auto}</style>
+<style>
+  :root { color-scheme: dark; --bg: #0a160c; --panel: #13261a; --line: rgba(245,239,230,.1); --ink: #f5efe6; --ink2: #d8d1c5; --ink3: #9fb0a2;
+          --amber: #fbbf24; --orange: #fb923c; --leaf: #4ade80; --red: #f87171; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  html { scroll-behavior: smooth; scroll-padding-top: 20px; }
+  a { color: var(--orange); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 18px 0; font-size: 14px; }
+  .top .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 18px; text-decoration: none; margin-right: auto; }
+  .top .brand img { width: 30px; height: 30px; }
+  .top a.on { color: var(--amber); }
+  header { padding: 28px 0 8px; text-align: center; }
+  h1 { font-size: clamp(32px, 6vw, 50px); line-height: 1.08; margin: 12px 0; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--amber); }
+  .lede { max-width: 720px; margin: 0 auto; color: var(--ink2); font-size: 18px; }
+  .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 22px 0 6px; }
+  .btn { display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn-primary { background: var(--amber); color: #1a1405; }
+  .btn-ghost { border: 1px solid var(--line); color: var(--ink); }
+  .jump { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 18px 0 0; }
+  .jump a { font-size: 14px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink2); text-decoration: none; }
+  section { padding: 40px 0 8px; }
+  .eyebrow { color: var(--amber); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  h2 { font-size: clamp(24px, 3.6vw, 32px); margin: 6px 0 14px; letter-spacing: -.01em; }
+  p, li { color: var(--ink2); }
+  .feats { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+  .feat { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
+  .feat .pic { height: 230px; overflow: hidden; background: #07110a; border-bottom: 1px solid var(--line); }
+  .feat .pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .feat .pic.wide img { object-fit: contain; object-position: center; }
+  .feat .body { padding: 14px 16px 16px; }
+  .feat h3 { margin: 0 0 4px; font-size: 17px; color: var(--ink); }
+  .feat p { margin: 0; font-size: 14.5px; }
+  .feat.text { justify-content: center; border-style: dashed; }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; }
+  table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14.5px; min-width: 860px; }
+  table.cmp th, table.cmp td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
+  table.cmp th:first-child, table.cmp td:first-child { text-align: left; color: var(--ink); position: sticky; left: 0; background: var(--bg); z-index: 1; min-width: 190px; }
+  table.cmp thead th { font-size: 15px; color: var(--ink); background: var(--bg); }
+  table.cmp .chirp { background: rgba(251,191,36,.09); border-left: 2px solid var(--amber); border-right: 2px solid var(--amber); }
+  table.cmp thead .chirp { color: var(--amber); font-size: 17px; border-top: 2px solid var(--amber); border-radius: 12px 12px 0 0; }
+  table.cmp tbody tr:last-child .chirp { border-bottom: 2px solid var(--amber); }
+  table.cmp tr.best td { font-size: 13.5px; color: var(--ink2); text-align: left; vertical-align: top; line-height: 1.45; }
+  table.cmp tr.best td.chirp { color: var(--ink); }
+  table.cmp tr.grp td { background: var(--panel); color: var(--amber); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; text-align: left; }
+  table.cmp tr.grp td.chirp { background: rgba(251,191,36,.14); }
+  .y, .n, .p { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+  .y { background: rgba(74,222,128,.18); color: var(--leaf); }
+  .n { background: rgba(248,113,113,.14); color: var(--red); }
+  .p { background: rgba(251,191,36,.16); color: var(--amber); }
+  .num { font-weight: 800; color: var(--amber); font-size: 16px; }
+  .sub { display: block; font-size: 12.5px; color: var(--ink3); margin-top: 2px; }
+  .legend { font-size: 13px; color: var(--ink3); margin: 10px 2px 0; }
+  footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 22px 0 40px; font-size: 14px; color: var(--ink3); }
+  footer .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+</style>
+<script src="site.js?v=0.6.7.h"></script>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <a class="brand" href="about"><img width="100" height="100" src="logo.svg" alt="">Chirp</a>
+    <a href="about">About</a><a href="features.html" class="on">Features</a><a href="compare.html">Compare</a><a href="apps.html">Apps</a><a href="setup.html">Build a station</a><a href="/demo">Demo</a>
+  </nav>
+  <header>
+    <div class="eyebrow">Features</div>
+    <h1>Everything Chirp does, <em>in one place</em>.</h1>
+    <p class="lede">40 features, from a station in the yard to the app on your wrist. Built for everyone from tinkerers to birders, and your data stays under your control.</p>
+    <div class="cta"><a class="btn btn-primary" href="/demo">Try the demo</a><a class="btn btn-ghost" href="compare.html">Compare with others</a></div>
+    <div class="jump"><a href="#listen">Listening</a><a href="#birds">Your birds</a><a href="#share">Share and contribute</a><a href="#apps">Apps</a><a href="#connect">Integrations</a><a href="#run">Run it your way</a></div>
+  </header>
+  <section id="listen">
+    <div class="eyebrow">Listening</div>
+    <h2>Hears birds day and night</h2>
+    <div class="feats">
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/15-devices.webp?v=0.6.7.h" alt="Devices page listing stations online" loading="lazy" decoding="async"></div><div class="body"><h3>24/7 listening stations</h3><p>A Raspberry Pi and a USB microphone in your yard listen around the clock and send each bird call to your Chirp server. Google Coral is optional for faster on-device naming.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/17-recording-top.webp?v=0.6.7.h" alt="A recording with its detected birds" loading="lazy" decoding="async"></div><div class="body"><h3>11,560 species with BirdNET v3</h3><p>Every recording gets a second, more careful look on the server with BirdNET v3, using your location and the date, so names are right more often.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/9-night-flight.webp?v=0.6.7.h" alt="Night flight calls page" loading="lazy" decoding="async"></div><div class="body"><h3>Night flight calls</h3><p>Migrating birds call as they fly over at night. Chirp&#x27;s Nighthawk option finds those short calls and names 82 species or their group.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/16-owl-low-pitch.webp?v=0.6.7.h" alt="Low-pitch spectrogram of an owl" loading="lazy" decoding="async"></div><div class="body"><h3>Owls and low calls</h3><p>Deep hoots and drumming show up clearly, with a low-pitch view made for owls, grouse and woodpeckers.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/8-live-detect.webp?v=0.6.7.h" alt="Live Detect naming birds as they sing" loading="lazy" decoding="async"></div><div class="body"><h3>Live Detect on your phone</h3><p>Hold up your phone and Chirp names birds as they sing. Birds it hears are kept in Recordings.</p></div></div>
+      <div class="feat"><div class="pic"><img width="560" height="1242" src="about-img/live-listen.webp?v=0.6.7.h" alt="Live listening through a station" loading="lazy" decoding="async"></div><div class="body"><h3>Listen live through any station</h3><p>Hear what a station hears right now, from anywhere, and watch names appear as birds call.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/live-sessions.webp?v=0.6.7.h" alt="Chirp Live sessions list" loading="lazy" decoding="async"></div><div class="body"><h3>Chirp Live for walks</h3><p>A separate iPhone app for walks and trips: it names birds on the phone, anywhere in the world, and saves each walk as a session.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/12-spectrogram.webp?v=0.6.7.h" alt="A spectrogram in Chirp" loading="lazy" decoding="async"></div><div class="body"><h3>Bats (experimental)</h3><p>With an ultrasonic microphone, Chirp records bat echolocation and can suggest a species.</p></div></div>
+    </div>
+  </section>
+  <section id="birds">
+    <div class="eyebrow">Your birds</div>
+    <h2>Everything it heard, organized</h2>
+    <div class="feats">
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/0-dashboard.webp?v=0.6.7.h" alt="Chirp dashboard" loading="lazy" decoding="async"></div><div class="body"><h3>A dashboard for today</h3><p>Who&#x27;s singing now, today&#x27;s species, busy hours and the latest recordings, in three styles you can switch between.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/12-spectrogram.webp?v=0.6.7.h" alt="Spectrogram with bird markers" loading="lazy" decoding="async"></div><div class="body"><h3>Recordings with spectrograms</h3><p>Every call is saved with its audio and a spectrogram you can scrub through, with each bird marked where it sings.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/13-recordings.webp?v=0.6.7.h" alt="Recordings list" loading="lazy" decoding="async"></div><div class="body"><h3>Recordings you can filter</h3><p>Search by bird, station, date or confidence, and add notes and labels.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/3-life-list-v2.webp?v=0.6.7.h" alt="Life list" loading="lazy" decoding="async"></div><div class="body"><h3>Life list</h3><p>Every species your stations have heard, with first and last dates and counts.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/4-bird-profile.webp?v=0.6.7.h" alt="A bird profile page" loading="lazy" decoding="async"></div><div class="body"><h3>Bird profiles</h3><p>Photos, songs from Xeno-canto, facts from Wikipedia, eBird frequency for your area and range maps from three sources.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1254" src="about-img/feat-field-guide.webp?v=0.6.7.h" alt="Field Guide for a town" loading="lazy" decoding="async"></div><div class="body"><h3>Field Guide for your area</h3><p>The birds expected where you live, month by month from eBird, marked with which ones your stations have already heard.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="14614" src="about-img/statistics-v2.webp?v=0.6.7.h" alt="Statistics page" loading="lazy" decoding="async"></div><div class="body"><h3>Statistics and diversity</h3><p>Activity by hour and month, species trends and diversity over time.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/10-journal.webp?v=0.6.7.h" alt="Daily journal entry" loading="lazy" decoding="async"></div><div class="body"><h3>A daily journal</h3><p>A short written summary of each day in your yard, with the weather and the birds that stood out.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1254" src="about-img/feat-digest.webp?v=0.6.7.h" alt="Daily digest" loading="lazy" decoding="async"></div><div class="body"><h3>Daily digest</h3><p>Every species heard yesterday with counts, a best recording to play and activity by hour.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/6-notifications.webp?v=0.6.7.h" alt="Notification settings" loading="lazy" decoding="async"></div><div class="body"><h3>Alerts that matter</h3><p>Push and email alerts for new species or birds you watch.</p></div></div>
+    </div>
+  </section>
+  <section id="share">
+    <div class="eyebrow">Share and contribute</div>
+    <h2>Send your birds where they count</h2>
+    <div class="feats">
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/2-recording-v2.webp?v=0.6.7.h" alt="Recording detail with share options" loading="lazy" decoding="async"></div><div class="body"><h3>iNaturalist in one tap</h3><p>Submit a recording as a sound observation, with location and date filled in.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/3-life-list-v2.webp?v=0.6.7.h" alt="Life list ready for export" loading="lazy" decoding="async"></div><div class="body"><h3>eBird export</h3><p>Download your life list as a CSV that eBird imports.</p></div></div>
+      <div class="feat text"><div class="body"><h3>BirdWeather</h3><p>Upload your detections to BirdWeather&#x27;s public map, or bring a BirdWeather station&#x27;s detections into Chirp.</p></div></div>
+      <div class="feat text"><div class="body"><h3>Bird Buddy and Haikubox</h3><p>Photos and sightings from a Bird Buddy feeder, and detections from a Haikubox, appear next to your own.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/7-my-notifications.webp?v=0.6.7.h" alt="Sharing settings" loading="lazy" decoding="async"></div><div class="body"><h3>Shared links</h3><p>Send anyone a link to a recording or your yard&#x27;s birds, no account needed.</p></div></div>
+    </div>
+  </section>
+  <section id="apps">
+    <div class="eyebrow">Apps</div>
+    <h2>On every screen you own</h2>
+    <div class="feats">
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/19-standard-birds.webp?v=0.6.7.h" alt="Chirp on iPhone" loading="lazy" decoding="async"></div><div class="body"><h3>iPhone and iPad</h3><p>A native app with alerts, signed in to your own server or ourchirp.com.</p></div></div>
+      <div class="feat"><div class="pic"><img width="396" height="484" src="about-img/watch-heard.webp?v=0.6.7.h" alt="Chirp on Apple Watch" loading="lazy" decoding="async"></div><div class="body"><h3>Apple Watch</h3><p>The latest bird on your wrist, with a tap to hear it.</p></div></div>
+      <div class="feat"><div class="pic wide"><img width="1280" height="720" src="about-img/tv-today.webp?v=0.6.7.h" alt="Chirp on Apple TV" loading="lazy" decoding="async"></div><div class="body"><h3>Apple TV</h3><p>Today&#x27;s birds on the big screen, with photos and songs.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/lite-today.webp?v=0.6.7.h" alt="Chirp Lite today view" loading="lazy" decoding="async"></div><div class="body"><h3>Chirp Lite for the family</h3><p>A simpler app with big photos and the birds of the day, made for everyone in the house.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/18-standard.webp?v=0.6.7.h" alt="Chirp in a browser" loading="lazy" decoding="async"></div><div class="body"><h3>Web app on anything</h3><p>Works in any browser and installs as an app on Android, Windows, Mac and Linux.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1385" src="about-img/feat-language.webp?v=0.6.7.h" alt="Language settings" loading="lazy" decoding="async"></div><div class="body"><h3>Bird names in 43 languages</h3><p>Choose a language for the whole site or just your device. 24 languages name nearly every species.</p></div></div>
+    </div>
+  </section>
+  <section id="connect">
+    <div class="eyebrow">Integrations</div>
+    <h2>Plug it into everything</h2>
+    <div class="feats">
+      <div class="feat"><div class="pic"><img width="640" height="1385" src="about-img/feat-outputs.webp?v=0.6.7.h" alt="MQTT and Home Assistant settings" loading="lazy" decoding="async"></div><div class="body"><h3>Home Assistant and MQTT</h3><p>Each detection goes to your MQTT broker, and Home Assistant finds four sensors by itself: last bird, confidence, species today and detections today.</p></div></div>
+      <div class="feat"><div class="pic wide"><img width="640" height="227" src="about-img/feat-grafana.webp?v=0.6.7.h" alt="Grafana chart of top species" loading="lazy" decoding="async"></div><div class="body"><h3>Grafana dashboard</h3><p>A ready-made Grafana dashboard with Prometheus built in: detections, species, top birds and stations.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1385" src="about-img/feat-outputs.webp?v=0.6.7.h" alt="Overlay and log settings" loading="lazy" decoding="async"></div><div class="body"><h3>OBS overlay and detection log</h3><p>Put the latest bird on a feeder livestream, or follow a plain-text log of every detection.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1390" src="about-img/15-devices.webp?v=0.6.7.h" alt="Stations including cameras" loading="lazy" decoding="async"></div><div class="body"><h3>Home cameras and network mics</h3><p>The Chirp camera bridge turns security cameras and network microphones into listening stations.</p></div></div>
+    </div>
+  </section>
+  <section id="run">
+    <div class="eyebrow">Run it your way</div>
+    <h2>Your server, your rules</h2>
+    <div class="feats">
+      <div class="feat text"><div class="body"><h3>Your data stays under your control</h3><p>Run Chirp on your own server and nothing leaves it. Or use ourchirp.com and export or delete everything whenever you like.</p></div></div>
+      <div class="feat text"><div class="body"><h3>Self-host or hosted</h3><p>One Docker container on Unraid, a NAS or any Linux box, an all-in-one image, or a free site on ourchirp.com.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1385" src="about-img/feat-location.webp?v=0.6.7.h" alt="Location setup prompt" loading="lazy" decoding="async"></div><div class="body"><h3>Works anywhere in the world</h3><p>Pick your location once; species, time zone, °C/°F and km/miles follow.</p></div></div>
+      <div class="feat text"><div class="body"><h3>Many sites, many people</h3><p>Run several yards on one server, invite family or a club, and choose who can change what.</p></div></div>
+      <div class="feat text"><div class="body"><h3>Stations away from home</h3><p>A cabin, a school or a friend&#x27;s yard can send to your server over a private network.</p></div></div>
+      <div class="feat text"><div class="body"><h3>Backup, restore and export</h3><p>One-click backups and restore, plus CSV and audio downloads of your birds.</p></div></div>
+      <div class="feat"><div class="pic"><img width="640" height="1385" src="about-img/feat-support.webp?v=0.6.7.h" alt="Help and Support" loading="lazy" decoding="async"></div><div class="body"><h3>Help when you need it</h3><p>Message the Chirp team from the app, attach a screenshot or log, and read the reply there.</p></div></div>
+    </div>
+  </section>
+  <section>
+    <div class="cta"><a class="btn btn-primary" href="setup.html">Build a station</a><a class="btn btn-ghost" href="compare.html">See how Chirp compares</a></div>
+  </section>
+
+  <footer>
+    <div>Chirp · bird and bat call detection that runs on your own hardware.</div>
+    <div class="links"><a href="about">About</a><a href="features.html">Features</a><a href="compare.html">Compare</a><a href="apps.html">Apps</a><a href="setup.html">Setup guide</a><a href="guide.html">User guide</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a></div>
+  </footer>
+</div>
+</body>
+</html>

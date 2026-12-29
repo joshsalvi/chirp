@@ -13,6 +13,16 @@ docker-compose up -d --build
 # API docs: http://YOUR_IP:8765/api/docs
 ```
 
+## Install options
+
+| Option | Image | What's inside |
+|---|---|---|
+| Modular (recommended if you already run some parts) | `joshsalvi/chirp`, plus `chirp-bridge`, `chirp-grafana`, `chirp-headscale`, `chirp-caddy` as needed | One part per container |
+| All-in-one | `joshsalvi/chirp-aio` | Chirp + camera bridge (port 8095) |
+| All-in-one full | `joshsalvi/chirp-aio-full` | Chirp + bridge + Grafana/Prometheus (3000) + Headscale/Caddy (when `HEADSCALE_DOMAIN` is set), run by supervisord |
+
+All are in Unraid Community Apps. Use the all-in-one images *instead of* the modular ones, not alongside.
+
 ## Environment variables
 
 | Variable | Required | Description |
@@ -23,6 +33,11 @@ docker-compose up -d --build
 | `CHIRP_AUTH_ENABLED` | No | Set `true` to require login for dashboard access |
 | `CHIRP_ADMIN_PASSWORD` | No | Initial admin password (default: `chirp-admin` if unset) |
 | `CHIRP_API_DOCS` | No | `1` serves `/api/docs` and `/openapi.json`; on by default, off on ourchirp.com |
+| `CHIRP_ALLOW_PRIVATE_TARGETS` | No | `1` lets MQTT reach private addresses on a server hosting several sites (always allowed on single-site servers) |
+| `CHIRP_SUPPORT_HUB` | No | Where Help & Support messages go (default `https://ourchirp.com`) |
+| `CHIRP_AIO_BRIDGE`, `BRIDGE_UI_PORT` | No | All-in-one images: `0` turns the bridge off; bridge page port (8095) |
+| `CHIRP_METRICS_URL`, `AIO_GRAFANA` | No | chirp-grafana / aio-full: Chirp metrics link; `false` skips Grafana |
+| `HEADSCALE_DOMAIN`, `CF_API_TOKEN`, `CADDY_HTTPS_PORT` | No | aio-full: remote-station network and its HTTPS certificate (Caddy on 8443 by default) |
 | `CHIRP_MONITOR_URLS` | No | ourchirp.com only: more addresses for the reachability checks, comma-separated `name=url` |
 
 ## Volume paths

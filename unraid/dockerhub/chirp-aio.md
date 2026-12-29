@@ -2,6 +2,9 @@
 
 [Chirp](https://hub.docker.com/r/joshsalvi/chirp) and the [Chirp Network Bridge](https://hub.docker.com/r/joshsalvi/chirp-bridge) in one container. Home cameras and network mics become stations next to your Raspberry Pis, with no second container to set up. The bridge pairs with this Chirp by itself.
 
+
+See every feature at https://ourchirp.com/features.html and how Chirp compares with BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox at https://ourchirp.com/compare.html.
+
 ## Everything BirdNET-Go does, and more
 
 | | BirdNET-Go | Chirp |

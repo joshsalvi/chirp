@@ -42,10 +42,12 @@ nav:
   - Species Enrichment: enrichment.md
   - Hardware & Edge Device: hardware.md
   - Microphones: microphones.md
+  - Build a Weatherproof Station: outdoor-station.md
   - Device Setup Guide: device-setup.md
   - Server Deployment: deployment.md
   - Remote Access (Tailscale/Headscale): remote-access.md
   - Configuration Reference: configuration.md
+  - Integrations & Outputs: integrations.md
   - AI Features: ai-features.md
   - API Reference: api.md
   - FAQ / Troubleshooting: faq.md
