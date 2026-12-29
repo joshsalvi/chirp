@@ -12,7 +12,7 @@ Apple Watch, Apple TV and the web. Free for personal use, with no subscription.
 [Summary for AI assistants](https://ourchirp.com/llms.txt)
 
 **Author:** Joshua Salvi — josh.salvi@gmail.com  
-**Version:** 0.8.0.b  
+**Version:** 0.5.12.p  
 **Status:** Active development · [ourchirp.com/about](https://ourchirp.com/about)
 
 ---
@@ -438,7 +438,7 @@ industry-standard standalone option.
 | 🗺️ Range maps | Three sources — All About Birds, iNat Geomodel, BirdLife — with per-source toggle |
 | 📍 Location-aware | eBird regional species with monthly frequency data |
 | 🔔 Live notifications | WebSocket push + email for new species / daily digest |
-| 🔗 Integrations | BirdWeather stations' sound (PUC, BirdNET-Pi, BirdNET-Go), Bird Buddy feeders, Haikubox sightings |
+| 🔗 Integrations | Share to BirdWeather; bring in sound from BirdWeather stations (PUC, BirdNET-Pi) and BirdNET-Go, Bird Buddy feeders, Haikubox sightings |
 | 🌿 iNaturalist submit | One-click sound observation upload |
 | 📤 eBird export | Download life list as importable CSV |
 | 💾 Backup & restore | One-click database backup / restore |

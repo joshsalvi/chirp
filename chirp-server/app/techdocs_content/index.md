@@ -69,7 +69,7 @@ distinguish it from simpler "always run the full classifier" approaches.
 | Languages | Bird names in 43 languages, per site or per device |
 | Worldwide | Time zone and units from the site's location; a new site asks for a location first |
 | Cameras and network mics | Chirp-Bridge turns RTSP cameras and mics into stations |
-| Bird Buddy, Haikubox, BirdWeather | Feeder photos, Haikubox import, BirdWeather upload and import |
+| Bird Buddy, Haikubox, BirdWeather, BirdNET-Go | Feeder photos, Haikubox import, BirdWeather upload and import, BirdNET-Go import |
 | Many sites | One server hosts many sites with their own users; remote stations over Headscale |
 | Help & Support | In-app messages to the Chirp team with attachments |
 | Auth | Optional login — admin / submitter / viewer roles |

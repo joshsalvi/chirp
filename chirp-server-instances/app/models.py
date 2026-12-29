@@ -12,6 +12,10 @@ from sqlalchemy.orm import relationship
 from .database import Base
 
 
+# Stations Chirp reads from another service (every 5 to 15 minutes), not Chirp devices.
+POLLED_BACKENDS = ("haikubox", "bird_buddy", "birdweather", "birdnetgo")
+
+
 def new_uuid():
     return str(uuid.uuid4())
 
@@ -85,6 +89,9 @@ class Recording(Base):
     haikubox_detection_id = Column(String, nullable=True, index=True)  # Haikubox dedup key (serial:species:timestamp)
     bird_buddy_media_id = Column(String, nullable=True, index=True, unique=True)  # Bird Buddy media id — dedup key
     birdweather_soundscape_id = Column(String, nullable=True, index=True)  # BirdWeather soundscape id — dedup key (services/birdweather_sync.py)
+    birdweather_sent_at = Column(DateTime, nullable=True)   # shared to this site's BirdWeather station (services/birdweather_upload.py)
+    birdweather_sent = Column(JSON, nullable=True)          # {"soundscape": id, "birds": [names]}
+    birdnetgo_key = Column(String, nullable=True, index=True)  # BirdNET-Go detection — dedup key (services/birdnetgo_sync.py)
     bird_buddy_video_path = Column(String, nullable=True)  # original video, preserved for future photo/video support — not used for playback (wav_path holds the extracted audio)
 
     # Bat echolocation activity (see chirp-device/chirp/bat_detector.py).
@@ -562,6 +569,24 @@ class AppSettings(Base):
     birdweather_cursor_at = Column(DateTime, nullable=True)   # newest soundscape imported (UTC)
     birdweather_last_sync_at = Column(DateTime, nullable=True)
     birdweather_last_sync_error = Column(String, nullable=True)
+
+    # Sharing this site's detections to its own BirdWeather station
+    # (services/birdweather_upload.py). A different station from the one above.
+    birdweather_upload_enabled   = Column(Boolean, default=False)
+    birdweather_upload_token     = Column(String, nullable=True)
+    birdweather_upload_audio     = Column(Boolean, default=False)   # send the sound too
+    birdweather_upload_min_conf  = Column(Float, default=0.7)
+    birdweather_upload_device_id = Column(String, nullable=True)    # one station; empty = all
+    birdweather_upload_since     = Column(DateTime, nullable=True)  # when it was turned on (UTC)
+    birdweather_upload_last_at   = Column(DateTime, nullable=True)
+    birdweather_upload_last_error = Column(String, nullable=True)
+
+    # BirdNET-Go import (services/birdnetgo_sync.py)
+    birdnetgo_enabled   = Column(Boolean, default=False)
+    birdnetgo_url       = Column(String, nullable=True)
+    birdnetgo_cursor_at = Column(DateTime, nullable=True)   # newest detection handled (UTC)
+    birdnetgo_last_sync_at = Column(DateTime, nullable=True)
+    birdnetgo_last_sync_error = Column(String, nullable=True)
 
     # Experimental: bat echolocation detection (see chirp-device/chirp/bat_detector.py)
     bat_detection_enabled = Column(Boolean, default=False)
@@ -1265,7 +1290,7 @@ class Device(Base):
             return False
         now = datetime.utcnow()
         delta = (now - self.last_seen).total_seconds()
-        if self.platform in ("Haikubox", "Bird Buddy", "BirdWeather") or self.birdnet_backend in ("haikubox", "bird_buddy", "birdweather"):
+        if self.platform == "Haikubox" or self.birdnet_backend in POLLED_BACKENDS:
             # 15-minute sync interval — allow roughly 2 missed cycles
             # (30 min) before considering it actually offline, the same
             # ~4x-the-interval grace period a real Pi's 120s/30s ratio

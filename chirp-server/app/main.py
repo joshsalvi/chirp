@@ -623,6 +623,14 @@ async def lifespan(app: FastAPI):
     _bw_sync = _get_bw_sync()
     _bw_sync.start()
 
+    # BirdWeather sharing and BirdNET-Go import — every 5 min for sites that turned them on
+    from .services.birdweather_upload import get_uploader as _get_bw_upload
+    _bw_upload = _get_bw_upload()
+    _bw_upload.start()
+    from .services.birdnetgo_sync import get_sync_service as _get_bng_sync
+    _bng_sync = _get_bng_sync()
+    _bng_sync.start()
+
     # iNaturalist token auto-refresh — keeps inat_api_token fresh if enabled + credentials configured
     from .services.inat_auth import get_service as _get_inat_auth
     _inat_auth = _get_inat_auth()
@@ -632,6 +640,8 @@ async def lifespan(app: FastAPI):
     _stop_digest.set()
     _hb_sync.stop()
     _bb_sync.stop()
+    _bw_upload.stop()
+    _bng_sync.stop()
     _bw_sync.stop()
     _inat_auth.stop()
     storage_mgr.stop()

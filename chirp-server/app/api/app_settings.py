@@ -55,6 +55,13 @@ class SettingsIn(BaseModel):
     bird_buddy_selected_feeders: Optional[list] = None
     birdweather_enabled: Optional[bool] = None
     birdweather_token:   Optional[str] = None
+    birdweather_upload_enabled:   Optional[bool] = None
+    birdweather_upload_token:     Optional[str] = None
+    birdweather_upload_audio:     Optional[bool] = None
+    birdweather_upload_min_conf:  Optional[float] = None
+    birdweather_upload_device_id: Optional[str] = None
+    birdnetgo_enabled: Optional[bool] = None
+    birdnetgo_url:     Optional[str] = None
     mqtt_enabled:      Optional[bool] = None
     mqtt_host:         Optional[str] = None
     mqtt_port:         Optional[int] = None
@@ -208,6 +215,17 @@ class SettingsOut(BaseModel):
     bird_buddy_last_sync_error: Optional[str] = None
     birdweather_enabled: Optional[bool] = False
     birdweather_token:   Optional[str] = None
+    birdweather_upload_enabled:   Optional[bool] = None
+    birdweather_upload_token:     Optional[str] = None
+    birdweather_upload_audio:     Optional[bool] = None
+    birdweather_upload_min_conf:  Optional[float] = None
+    birdweather_upload_device_id: Optional[str] = None
+    birdnetgo_enabled: Optional[bool] = None
+    birdnetgo_url:     Optional[str] = None
+    birdweather_upload_last_at: Optional[datetime] = None
+    birdweather_upload_last_error: Optional[str] = None
+    birdnetgo_last_sync_at: Optional[datetime] = None
+    birdnetgo_last_sync_error: Optional[str] = None
     mqtt_enabled:      Optional[bool] = None
     mqtt_host:         Optional[str] = None
     mqtt_port:         Optional[int] = None
@@ -462,6 +480,10 @@ _MIGRATION_DEFAULTS = [
     ("haikubox_enabled", False),
     ("bird_buddy_enabled", False),
     ("birdweather_enabled", False),
+    ("birdweather_upload_enabled", False),
+    ("birdweather_upload_audio", False),
+    ("birdweather_upload_min_conf", 0.7),
+    ("birdnetgo_enabled", False),
     ("activity_log_enabled", True),
     ("activity_log_track_ip", True),
     ("activity_log_retention_days", 90),
@@ -515,6 +537,7 @@ def get_settings(db: Session = Depends(get_db)):
     out.haikubox_serial  = _mask_key(s.haikubox_serial)
     out.bird_buddy_password = _mask_key(s.bird_buddy_password)
     out.birdweather_token = _mask_key(s.birdweather_token)
+    out.birdweather_upload_token = _mask_key(s.birdweather_upload_token)
     out.mqtt_password = _mask_key(getattr(s, "mqtt_password", None))
     out.anthropic_api_key = _mask_key(s.anthropic_api_key)
     out.openai_api_key = _mask_key(s.openai_api_key)
@@ -529,6 +552,30 @@ def get_settings(db: Session = Depends(get_db)):
     hours = digest_hours(s)
     out.digest_push_hour, out.digest_email_hour = hours["push"], hours["email"]
     return out
+
+
+def _check_bird_services(s, data: dict) -> None:
+    """BirdWeather sharing and BirdNET-Go: tidy what was typed, and start counting from now."""
+    from datetime import datetime as _dt
+    for k in ("birdweather_token", "birdweather_upload_token"):
+        if k in data:
+            data[k] = data[k].strip()
+    if data.get("birdweather_upload_min_conf") is not None:
+        data["birdweather_upload_min_conf"] = min(0.99, max(0.1, float(data["birdweather_upload_min_conf"])))
+    share = data.get("birdweather_upload_token", s.birdweather_upload_token)
+    if share and share == data.get("birdweather_token", s.birdweather_token):
+        raise HTTPException(status_code=422, detail="Share to a different BirdWeather station from the one Chirp imports, "
+                                                    "or Chirp's own birds would come back.")
+    if data.get("birdweather_upload_enabled") and not s.birdweather_upload_enabled:
+        data["birdweather_upload_since"] = _dt.utcnow()       # only what's heard from now on
+    if "birdnetgo_url" in data:
+        from ..services.birdnetgo_sync import clean_url
+        try:
+            data["birdnetgo_url"] = clean_url(data["birdnetgo_url"])
+        except ValueError as e:
+            raise HTTPException(status_code=422, detail=str(e))
+        if data["birdnetgo_url"] != (s.birdnetgo_url or ""):
+            s.birdnetgo_cursor_at = s.birdnetgo_last_sync_at = s.birdnetgo_last_sync_error = None
 
 
 @router.put("", response_model=SettingsOut)
@@ -552,7 +599,7 @@ def update_settings(body: SettingsIn, background_tasks: BackgroundTasks, db: Ses
     if data.get("bird_buddy_password") == "":
         del data["bird_buddy_password"]
     # Don't overwrite masked API tokens
-    for masked_field in ("ebird_api_key", "ebird_st_api_key", "inat_api_token", "haikubox_serial", "birdweather_token", "mqtt_password", "anthropic_api_key", "openai_api_key", "gemini_api_key", "ollama_api_key", "apns_auth_key", "push_relay_token"):
+    for masked_field in ("ebird_api_key", "ebird_st_api_key", "inat_api_token", "haikubox_serial", "birdweather_token", "birdweather_upload_token", "mqtt_password", "anthropic_api_key", "openai_api_key", "gemini_api_key", "ollama_api_key", "apns_auth_key", "push_relay_token"):
         if masked_field in data and data[masked_field] and "*" in str(data[masked_field]):
             del data[masked_field]
     _json_cols = {'device_api_keys', 'range_map_sources', 'range_map_source_order', 'managed_config',
@@ -599,6 +646,7 @@ def update_settings(body: SettingsIn, background_tasks: BackgroundTasks, db: Ses
             data["device_offline_minutes"] = int(min(1440, max(5, int(data["device_offline_minutes"]))))
         except (TypeError, ValueError):
             data["device_offline_minutes"] = 15
+    _check_bird_services(s, data)
     _night_changed = any(k in data and data[k] != getattr(s, k, None)
                          for k in ("night_threshold_mode", "night_threshold_species", "birdnet_min_confidence"))
     if data.get("exp_birdnet3_shadow") or data.get("detection_model") == "birdnet3":
@@ -689,6 +737,7 @@ def update_settings(body: SettingsIn, background_tasks: BackgroundTasks, db: Ses
     out.haikubox_serial  = _mask_key(s.haikubox_serial)
     out.bird_buddy_password = _mask_key(s.bird_buddy_password)
     out.birdweather_token = _mask_key(s.birdweather_token)
+    out.birdweather_upload_token = _mask_key(s.birdweather_upload_token)
     out.mqtt_password = _mask_key(getattr(s, "mqtt_password", None))
     out.anthropic_api_key = _mask_key(s.anthropic_api_key)
     out.openai_api_key = _mask_key(s.openai_api_key)
@@ -1259,6 +1308,7 @@ def reveal_api_keys(request: Request, db: Session = Depends(get_db)):
         "ebird_st_api_key": s.ebird_st_api_key or "",
         "inat_api_token":   s.inat_api_token   or "",
         "birdweather_token": s.birdweather_token or "",
+        "birdweather_upload_token": s.birdweather_upload_token or "",
         "inat_token_set_at": s.inat_token_set_at.isoformat() if getattr(s, "inat_token_set_at", None) else None,
         "haikubox_serial":  s.haikubox_serial  or "",
         "anthropic_api_key": s.anthropic_api_key or "",
@@ -1706,6 +1756,46 @@ def test_birdweather(db: Session = Depends(get_db)):
         return get_sync_service().check(token)
     except Exception as e:
         raise HTTPException(status_code=502, detail=_describe(e))
+
+
+@router.post("/birdweather/share-test")
+def test_birdweather_sharing(db: Session = Depends(get_db)):
+    """Checks the sharing station's token by reading its totals. Sends nothing."""
+    from ..services.birdweather_upload import Refused, TryLater, get_uploader
+    token = (_get_or_create(db).birdweather_upload_token or "").strip()
+    if not token:
+        raise HTTPException(status_code=400, detail="Save the station's token first.")
+    try:
+        return get_uploader().check(token)
+    except (Refused, TryLater) as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
+
+@router.post("/birdweather/share-now")
+def share_to_birdweather_now(background_tasks: BackgroundTasks):
+    from ..services.birdweather_upload import get_uploader
+    background_tasks.add_task(get_uploader().run)
+    return {"status": "queued"}
+
+
+@router.post("/birdnetgo/test")
+def test_birdnetgo(db: Session = Depends(get_db)):
+    """Checks the saved BirdNET-Go address: its version and the last day's detections."""
+    from ..services.birdnetgo_sync import NotReachable, get_sync_service
+    url = _get_or_create(db).birdnetgo_url
+    if not url:
+        raise HTTPException(status_code=400, detail="Save BirdNET-Go's address first.")
+    try:
+        return get_sync_service().check(url)
+    except (NotReachable, ValueError) as e:
+        raise HTTPException(status_code=502, detail=str(e))
+
+
+@router.post("/birdnetgo/sync-now")
+def trigger_birdnetgo_sync(background_tasks: BackgroundTasks):
+    from ..services.birdnetgo_sync import get_sync_service
+    background_tasks.add_task(get_sync_service().run_sync)
+    return {"status": "sync_queued"}
 
 
 @router.post("/bird-buddy/sync-now")

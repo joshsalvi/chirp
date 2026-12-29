@@ -42,7 +42,8 @@ FEATURES = [
     ("share", "Share and contribute", "Send your birds where they count", [
         ("iNaturalist in one tap", "Submit a recording as a sound observation, with location and date filled in.", "2-recording-v2", "Recording detail with share options"),
         ("eBird export", "Download your life list as a CSV that eBird imports.", "3-life-list-v2", "Life list ready for export"),
-        ("BirdWeather", "Upload your detections to BirdWeather's public map, or bring a BirdWeather station's detections into Chirp.", None, ""),
+        ("BirdWeather", "Send your detections to BirdWeather's public map, or bring a BirdWeather station's sound into Chirp.", None, ""),
+        ("BirdNET-Go", "Already running BirdNET-Go? Chirp brings in its clips, with spectrograms and playback, and changes nothing there.", None, ""),
         ("Bird Buddy and Haikubox", "Photos and sightings from a Bird Buddy feeder, and detections from a Haikubox, appear next to your own.", None, ""),
         ("Shared links", "Send anyone a link to a recording or your yard's birds, no account needed.", "7-my-notifications", "Sharing settings"),
     ]),

@@ -575,7 +575,7 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
         <div className={`p-2 rounded-lg ${device.status === 'online' ? 'bg-chirp-900/40' : 'bg-surface-800'}`}>
           {device.birdnet_backend === 'bird_buddy'
             ? <BirdBuddyIcon size={16} className={device.status === 'online' ? 'text-chirp-400' : 'text-gray-600'}/>
-            : device.birdnet_backend === 'birdweather'
+            : ['birdweather', 'birdnetgo'].includes(device.birdnet_backend)
             ? <Cloud size={16} className={device.status === 'online' ? 'text-chirp-400' : 'text-gray-600'}/>
             : device.status === 'online'
             ? <Radio size={16} className="text-chirp-400"/>
@@ -1539,7 +1539,7 @@ function DevicesInner() {
           Recording.device_id, is_online(), and the dedicated panel's own
           status queries; this only changes what renders in this one list. */}
       <div className="space-y-4">
-        {devices.filter(d => d.platform !== 'Haikubox' && d.birdnet_backend !== 'haikubox' && d.birdnet_backend !== 'bird_buddy' && d.birdnet_backend !== 'birdweather' && d.birdnet_backend !== 'bridge').map(d => (
+        {devices.filter(d => d.platform !== 'Haikubox' && d.birdnet_backend !== 'haikubox' && d.birdnet_backend !== 'bird_buddy' && d.birdnet_backend !== 'birdweather' && d.birdnet_backend !== 'birdnetgo' && d.birdnet_backend !== 'bridge').map(d => (
           <DeviceCard
             key={d.id}
             device={d}
@@ -1573,6 +1573,13 @@ function DevicesInner() {
         label="BirdWeather"
         icon={Cloud}
         devices={devices.filter(d => d.birdnet_backend === 'birdweather')}
+        defaultOpen={false}
+        onUpdated={handleUpdated}
+      />
+      <ThirdPartyDeviceGroup
+        label="BirdNET-Go"
+        icon={Radio}
+        devices={devices.filter(d => d.birdnet_backend === 'birdnetgo')}
         defaultOpen={false}
         onUpdated={handleUpdated}
       />

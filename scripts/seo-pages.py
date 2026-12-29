@@ -172,7 +172,7 @@ LLMS_FACTS = """## Key facts
 - Listens with: a Raspberry Pi 5 and a USB microphone, home cameras and network microphones, or the phone in your hand (Chirp Live).
 - Apps: iPhone, iPad, Apple Watch, Apple TV and any web browser. There is no Android app; Android phones use the web app.
 - Server: Docker images joshsalvi/chirp, joshsalvi/chirp-aio (with the camera bridge) and joshsalvi/chirp-aio-full (also Grafana, Prometheus and remote access), all in Unraid Community Apps. Or ask for a hosted site at ourchirp.com.
-- Connects to: Home Assistant (MQTT discovery), Prometheus and Grafana, OBS, BirdWeather, eBird, iNaturalist, Bird Buddy and Haikubox.
+- Connects to: Home Assistant (MQTT discovery), Prometheus and Grafana, OBS, BirdWeather, BirdNET-Go, eBird, iNaturalist, Bird Buddy and Haikubox.
 - Similar projects: BirdNET-Pi, BirdNET-Go, BirdWeather PUC and Haikubox. Side by side: https://ourchirp.com/compare.html
 """
 

@@ -70,9 +70,11 @@ For a ready-made dashboard, run the **Chirp-Grafana** app (`joshsalvi/chirp-graf
 
 Names come from the eBird taxonomy and are cached in `data/species_names/`. 24 languages cover nearly every species; the rest mostly cover their own region's birds, and missing names stay in English. English names stay in tooltips, searches and exports.
 
-## BirdWeather, iNaturalist, eBird
+## BirdWeather, BirdNET-Go, iNaturalist, eBird
 
-- **BirdWeather:** upload your detections with a station token, or import from a BirdWeather station (Settings → Integrations).
+- **Share to BirdWeather:** every 5 minutes, sends new detections from this site's own stations to a BirdWeather station you add at app.birdweather.com/account/stations. Paste its token, not its number. Options: lowest confidence (70% to start with), one station or all, and the sound (off to start with, because anyone can play it; clips where people were recognized never go). Phone recordings, bats and imported clips aren't sent, and nothing from before it was turned on.
+- **Import from BirdWeather:** every 15 minutes, brings in the sound from a BirdWeather station (PUC, BirdNET-Pi, BirdNET-Go) and analyzes it. Use a different station from the one you share to.
+- **BirdNET-Go:** every 5 minutes, brings in its saved clips over its read API and analyzes them. Enter its address (`http://192.168.1.20:8080`). Each source becomes a station; what BirdNET-Go heard is kept in the notes; birds within 5 seconds of each other are one recording. A server shared by several sites can't reach home addresses, so on ourchirp.com go through BirdWeather, or set `CHIRP_ALLOW_PRIVATE_TARGETS=1` on a server where you trust every site's admins. Tested with BirdNET-Go 20260823.
 - **iNaturalist:** submit a recording as a sound observation from its page. Needs an iNaturalist token.
 - **eBird:** on the Life List, download **CSV (eBird format)** and import it into eBird.
 

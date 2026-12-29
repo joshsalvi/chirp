@@ -50,11 +50,11 @@ def shared_server() -> bool:
         return False
 
 
-def check_target(host: str) -> Optional[str]:
-    """None if this server may connect to host, else why not."""
+def check_target(host: str, what: str = "broker") -> Optional[str]:
+    """None if this server may connect to host, else why not. `what` names it in the message."""
     host = (host or "").strip()
     if not host or len(host) > 253 or not re.match(r"^[A-Za-z0-9.\-:\[\]]+$", host):
-        return "Enter the broker's host name or IP address."
+        return f"Enter the {what}'s host name or IP address." if what == "broker" else f"Enter the {what}."
     if not shared_server():
         return None
     try:
@@ -65,7 +65,7 @@ def check_target(host: str) -> Optional[str]:
         ip = ipaddress.ip_address(a.split("%")[0])
         if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified:
             return ("This server is shared, so it can't reach private network addresses. "
-                    "Use a broker reachable on the internet, or run your own Chirp server at home.")
+                    f"Use a {what} reachable on the internet, or run your own Chirp server at home.")
     return None
 
 

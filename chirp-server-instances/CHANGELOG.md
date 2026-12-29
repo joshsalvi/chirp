@@ -1,3 +1,10 @@
+## 0.8.1.a — 2026-12-29 — FEATURE — Share to BirdWeather, import from BirdNET-Go
+
+- Settings → Integrations → Share to BirdWeather: sends your stations' detections to your BirdWeather station every 5 minutes. Off until you turn it on; sending the sound is a separate choice.
+- Earlier docs and the features page said Chirp could upload to BirdWeather. It could only import; now it does both.
+- Settings → Integrations → BirdNET-Go: brings in a BirdNET-Go station's clips every 5 minutes and analyzes them like an upload. What BirdNET-Go heard is kept in the notes.
+- A server shared by several sites can't reach BirdNET-Go on a home network; go through BirdWeather there.
+
 ## 0.8.0.b — 2026-12-29 — BUGFIX — First-load size
 
 - The What's New popup lists recent releases only; older ones are in the changelog. 0.8.0.a could fail to build from source: its first page load was at the size limit.

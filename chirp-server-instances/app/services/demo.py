@@ -56,7 +56,7 @@ NOT_BIRDS = re.compile(r"human|dog|engine|siren|gun|firework|power tool|noise|en
 # Settings that never leave the source: anything that signs in somewhere,
 # sends something, or points at the source's own machines.
 _SECRET = re.compile(r"(key|token|password|secret|smtp|webhook|vapid|apns|relay|server_url|haikubox|bird_buddy|"
-                     r"birdweather|inat_|ollama|admin_email|device_api_keys)", re.I)
+                     r"birdweather|birdnetgo|inat_|ollama|admin_email|device_api_keys)", re.I)
 _KEEP = {"ebird_api_key"}          # read server-side for the field guide; never sent to viewers
 
 
@@ -113,7 +113,7 @@ def _pick(src, min_conf: float):
     usable = (Recording.deleted_at.is_(None), Recording.archived_at.is_(None), Recording.is_bat.isnot(True),
               Recording.is_live_detect_clip.isnot(True), Recording.is_live_session.isnot(True),
               Recording.haikubox_detection_id.is_(None), Recording.bird_buddy_media_id.is_(None),
-              Recording.birdweather_soundscape_id.is_(None), Recording.device_id.isnot(None))
+              Recording.birdweather_soundscape_id.is_(None), Recording.birdnetgo_key.is_(None), Recording.device_id.isnot(None))
 
     def ok(r):
         dets = [d for d in r.detections if (d.confidence or 0) >= min_conf and d.common_name]
@@ -244,7 +244,7 @@ def build(source_name: str) -> str:
                     birdnet_lon=DEMO_LON, auth_enabled=True, notifications_enabled=False, auto_backup_enabled=False,
                     allow_manual_reanalyze=False, activity_log_track_ip=False, auto_delete_recordings_days=None,
                     auto_archive_recordings_days=None, haikubox_enabled=False, bird_buddy_enabled=False,
-                    birdweather_enabled=False, inat_auto_refresh_enabled=False, ai_enhance_auto_apply=False,
+                    birdweather_enabled=False, birdweather_upload_enabled=False, birdnetgo_enabled=False, inat_auto_refresh_enabled=False, ai_enhance_auto_apply=False,
                     server_reanalyze_on_upload=False, daily_summary_text=_scrub_text(ss.daily_summary_text),
                     weekly_summary_text=_scrub_text(ss.weekly_summary_text))
         D.execute(update(AppSettings).where(AppSettings.id == 1).values(**{k: vals[k] for k in vals

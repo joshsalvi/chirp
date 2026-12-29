@@ -213,6 +213,7 @@ export default function RecordingsList() {
         setDeviceOptions((devs || []).filter(d => {
           if (d.birdnet_backend === 'haikubox') return false
           if (d.birdnet_backend === 'birdweather' && !s.birdweather_enabled) return false
+          if (d.birdnet_backend === 'birdnetgo' && !s.birdnetgo_enabled) return false
           if (d.birdnet_backend === 'bird_buddy') {
             if (!bbEnabled) return false
             if (bbSelected.length > 0 && !bbSelected.includes(d.bird_buddy_feeder_id)) return false

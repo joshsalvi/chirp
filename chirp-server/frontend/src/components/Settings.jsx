@@ -2115,7 +2115,7 @@ function BirdWeatherSection({ form, setForm, settings }) {
   }
   const err = settings?.birdweather_last_sync_error
   return (
-    <Section icon={Cloud} title="BirdWeather" id="settings-integrations-birdweather">
+    <Section icon={Cloud} title="Import from BirdWeather" id="settings-integrations-birdweather">
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-4">
           <p className="text-xs flex-1" style={{ color: 'var(--text-tertiary)' }}>
@@ -2161,6 +2161,145 @@ function BirdWeatherSection({ form, setForm, settings }) {
           </div>
         ) : (
           <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>Save a station token to test the connection.</p>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+// Last run, Test and Run now for an integration that works on a timer.
+function SyncStatus({ on, offText, neverText, lastAt, lastWord, error, test, run, runLabel }) {
+  const [busy, setBusy] = useState(null)   // 'test' | 'run'
+  const [msg, setMsg] = useState(null)
+  const go = async (what, fn) => {
+    setBusy(what); setMsg(null)
+    try { setMsg({ ok: true, text: await fn() }) }
+    catch (e) { setMsg({ ok: false, text: e.message || 'That didn\'t work' }) }
+    finally { setBusy(null) }
+  }
+  return (
+    <div className="rounded-xl border p-4 space-y-3 text-sm" style={{ background: 'var(--bg-raised)', borderColor: 'var(--border-subtle)' }}>
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="w-2 h-2 rounded-full flex-shrink-0"
+                style={{ background: on && error ? '#f87171' : on && lastAt ? '#4ade80' : '#6b7280' }}/>
+          <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
+            {!on ? offText : lastAt ? `${lastWord} ${new Date(lastAt + 'Z').toLocaleTimeString()}` : neverText}
+          </span>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => go('test', test)} disabled={!!busy} className="btn-secondary text-xs px-3 py-1 disabled:opacity-50">
+            {busy === 'test' ? 'Testing…' : 'Test'}
+          </button>
+          {on && (
+            <button onClick={() => go('run', run)} disabled={!!busy} className="btn-secondary text-xs px-3 py-1 disabled:opacity-50">
+              {busy === 'run' ? 'Starting…' : runLabel}
+            </button>
+          )}
+        </div>
+      </div>
+      {on && error && <p className="text-xs text-red-400">{error}</p>}
+      {msg && <p className="text-xs" style={{ color: msg.ok ? 'var(--text-tertiary)' : '#f87171' }}>{msg.text}</p>}
+    </div>
+  )
+}
+
+function BirdWeatherShareSection({ form, setForm, settings }) {
+  const { revealed, revealing, handleReveal } = useCardReveal()
+  const [stations, setStations] = useState([])
+  useEffect(() => {
+    api.devices.list()
+      .then(ds => setStations((ds || []).filter(d => !['haikubox', 'bird_buddy', 'birdweather', 'birdnetgo'].includes(d.birdnet_backend) && d.platform !== 'Haikubox')))
+      .catch(() => {})
+  }, [])
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
+  return (
+    <Section icon={Cloud} title="Share to BirdWeather" id="settings-integrations-birdweather-share">
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-4">
+          <p className="text-xs flex-1" style={{ color: 'var(--text-tertiary)' }}>
+            Sends the birds your stations hear to BirdWeather's public map every 5 minutes, from the moment you turn it on. Add a station
+            at <a href="https://app.birdweather.com/account/stations" target="_blank" rel="noopener noreferrer" className="underline">app.birdweather.com/account/stations</a> and
+            paste its token here. The location on the map is the one you give BirdWeather.
+          </p>
+          <input type="checkbox" checked={form.birdweather_upload_enabled ?? false}
+                 onChange={e => set('birdweather_upload_enabled', e.target.checked)}
+                 className="w-4 h-4 accent-chirp-500 flex-shrink-0 mt-0.5" aria-label="Share to BirdWeather"/>
+        </div>
+        <div className="flex items-end gap-2">
+          <div className="flex-1">
+            <MaskedField label="Station token" formKey="birdweather_upload_token" revealedKey="birdweather_upload_token"
+                         placeholder={settings?.birdweather_upload_token || 'Paste the BirdWeather station token…'}
+                         hint="Not the station number. Use a different station from the one Chirp imports."
+                         form={form} setForm={setForm} revealed={revealed}/>
+          </div>
+          <RevealButton revealed={revealed} revealing={revealing} onClick={handleReveal}/>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <Field label="Chirp station" hint="Pick one if your stations are in different places">
+            <select className="input text-xs" value={form.birdweather_upload_device_id ?? ''}
+                    onChange={e => set('birdweather_upload_device_id', e.target.value)}>
+              <option value="">All stations</option>
+              {stations.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </select>
+          </Field>
+          <Field label={`Only birds at ${Math.round((form.birdweather_upload_min_conf ?? 0.7) * 100)}% confidence or more`}>
+            <input type="range" min="0.3" max="0.95" step="0.05" value={form.birdweather_upload_min_conf ?? 0.7}
+                   onChange={e => set('birdweather_upload_min_conf', parseFloat(e.target.value))}
+                   className="w-full accent-chirp-500" aria-label="Lowest confidence to share"/>
+          </Field>
+        </div>
+        <label className="flex items-start gap-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
+          <input type="checkbox" checked={form.birdweather_upload_audio ?? false}
+                 onChange={e => set('birdweather_upload_audio', e.target.checked)}
+                 className="w-4 h-4 accent-chirp-500 flex-shrink-0"/>
+          <span>Send the sound too. Anyone can play it, and Chirp can't always tell when people are talking.</span>
+        </label>
+        {settings?.birdweather_upload_token ? (
+          <SyncStatus on={!!settings.birdweather_upload_enabled} offText="Sharing is off" neverText="Nothing sent yet"
+                      lastAt={settings.birdweather_upload_last_at} lastWord="Last checked" error={settings.birdweather_upload_last_error}
+                      test={async () => {
+                        const r = await api.settings.birdWeather.shareTest()
+                        return `Connected. The station has ${(r.detections ?? 0).toLocaleString()} detections of ${(r.species ?? 0).toLocaleString()} species.`
+                      }}
+                      run={async () => { await api.settings.birdWeather.shareNow(); return 'Started. New birds appear on BirdWeather within a few minutes.' }}
+                      runLabel="Send now"/>
+        ) : (
+          <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>Save a station token to test the connection.</p>
+        )}
+      </div>
+    </Section>
+  )
+}
+
+function BirdNETGoSection({ form, setForm, settings }) {
+  return (
+    <Section icon={Radio} title="BirdNET-Go" id="settings-integrations-birdnetgo">
+      <div className="space-y-4">
+        <div className="flex items-start justify-between gap-4">
+          <p className="text-xs flex-1" style={{ color: 'var(--text-tertiary)' }}>
+            Every 5 minutes, brings in the clips BirdNET-Go has saved and analyzes them like an upload, with spectrograms and playback. Each of its
+            sources becomes a station here, and what BirdNET-Go heard is kept in the recording's notes. It only reads; nothing in BirdNET-Go changes.
+          </p>
+          <input type="checkbox" checked={form.birdnetgo_enabled ?? false}
+                 onChange={e => setForm(f => ({ ...f, birdnetgo_enabled: e.target.checked }))}
+                 className="w-4 h-4 accent-chirp-500 flex-shrink-0 mt-0.5" aria-label="Import from BirdNET-Go"/>
+        </div>
+        <Field label="BirdNET-Go address" hint="Chirp's server must be able to reach it. On ourchirp.com, a home address won't work: send BirdNET-Go to BirdWeather and import from there.">
+          <input className="input text-xs font-mono" placeholder="http://192.168.1.20:8080" autoCapitalize="none" autoCorrect="off"
+                 value={form.birdnetgo_url ?? ''} onChange={e => setForm(f => ({ ...f, birdnetgo_url: e.target.value }))}/>
+        </Field>
+        {settings?.birdnetgo_url ? (
+          <SyncStatus on={!!settings.birdnetgo_enabled} offText="Import is off" neverText="Not synced yet"
+                      lastAt={settings.birdnetgo_last_sync_at} lastWord="Last synced" error={settings.birdnetgo_last_sync_error}
+                      test={async () => {
+                        const r = await api.settings.birdnetGo.test()
+                        return `Connected to BirdNET-Go ${r.version || ''}: ${r.detections_last_day} detections in the last day${r.sources.length ? ` from ${r.sources.join(', ')}` : ''}.`
+                      }}
+                      run={async () => { await api.settings.birdnetGo.sync(); return 'Sync started. New recordings appear within a few minutes.' }}
+                      runLabel="Sync now"/>
+        ) : (
+          <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>Save the address to test the connection.</p>
         )}
       </div>
     </Section>
@@ -2589,7 +2728,7 @@ const SETTINGS_TABS = [
   { id: 'detection',    label: 'Detection',         icon: Brain,        anchor: 'settings-detection-group',    blurb: 'BirdNET model and thresholds, night callers, server analysis and recording limits', adminOnly: true },
   { id: 'bats',         label: 'Bats',              icon: Moon,         anchor: 'settings-bats-group',         blurb: 'Bat echolocation detection, its microphone and filters', adminOnly: true },
   { id: 'notif',        label: 'Alerts & Email',    icon: Mail,         anchor: 'settings-notif-group',        blurb: 'Daily digest times, station offline alerts, the email server and iPhone push keys', adminOnly: true },
-  { id: 'integrations', label: 'Integrations',      icon: Plug,         anchor: 'settings-integrations-group', blurb: 'eBird, Haikubox, Bird Buddy, BirdWeather and iNaturalist', adminOnly: true },
+  { id: 'integrations', label: 'Integrations',      icon: Plug,         anchor: 'settings-integrations-group', blurb: 'eBird, Haikubox, Bird Buddy, BirdWeather, BirdNET-Go and iNaturalist', adminOnly: true },
   { id: 'ai',           label: 'AI Features',       icon: Sparkles,     anchor: 'settings-ai-group',           blurb: 'Journals, profile summaries, AI Second Opinion and AI Enhance', adminOnly: true },
   { id: 'storage',      label: 'Storage & Backup',  icon: HardDrive,    anchor: 'settings-storage-group',      blurb: 'Disk use, cleanup, backups and bird data refresh', adminOnly: true },
   { id: 'account',      label: 'Access & Security', icon: Lock,         anchor: 'settings-account-group',      blurb: 'Sign-in, device keys, activity log and network', adminOnly: true },
@@ -2626,7 +2765,9 @@ const CARD_KEYWORDS = {
   'settings-location': 'location, latitude, longitude, time zone, timezone, address',
   'settings-integrations-haikubox': 'Haikubox serial number',
   'settings-integrations-birdbuddy': 'Bird Buddy email, password, feeders',
-  'settings-integrations-birdweather': 'BirdWeather station token, sync',
+  'settings-integrations-birdweather': 'BirdWeather station token, import, PUC',
+  'settings-integrations-birdweather-share': 'share upload to BirdWeather map station token',
+  'settings-integrations-birdnetgo': 'BirdNET-Go address import sync',
   'settings-integrations-inat': 'iNaturalist API token, username, auto refresh, OAuth',
   'settings-digest': 'daily digest, digest time, push notification time, email time, evening, morning, test digest',
   'settings-station-offline': 'station offline, device offline, back online, alert delay, minutes, pi down',
@@ -3265,6 +3406,13 @@ export default function SettingsPage({ currentUser } = {}) {
           bird_buddy_selected_feeders: s.bird_buddy_selected_feeders ?? [],
           birdweather_enabled: s.birdweather_enabled ?? false,
           birdweather_token: '',
+          birdweather_upload_enabled: s.birdweather_upload_enabled ?? false,
+          birdweather_upload_token: '',
+          birdweather_upload_audio: s.birdweather_upload_audio ?? false,
+          birdweather_upload_min_conf: s.birdweather_upload_min_conf ?? 0.7,
+          birdweather_upload_device_id: s.birdweather_upload_device_id ?? '',
+          birdnetgo_enabled: s.birdnetgo_enabled ?? false,
+          birdnetgo_url: s.birdnetgo_url ?? '',
           inat_auto_refresh_enabled: s.inat_auto_refresh_enabled ?? false,
           inat_username: s.inat_username ?? '',
           inat_password: '',
@@ -3487,6 +3635,7 @@ export default function SettingsPage({ currentUser } = {}) {
       if (!payload.inat_api_token) delete payload.inat_api_token
       if (!payload.haikubox_serial) delete payload.haikubox_serial
       if (!payload.birdweather_token) delete payload.birdweather_token
+      if (!payload.birdweather_upload_token) delete payload.birdweather_upload_token
       if (!payload.anthropic_api_key) delete payload.anthropic_api_key
       if (!payload.openai_api_key) delete payload.openai_api_key
       if (!payload.gemini_api_key) delete payload.gemini_api_key
@@ -4510,6 +4659,8 @@ Tries to name the bat species (Little brown bat, Big brown bat…) with a classi
       <HaikuboxSection form={form} setForm={setForm} settings={settings}/>
       <BirdBuddySection form={form} setForm={setForm} settings={settings}/>
       <BirdWeatherSection form={form} setForm={setForm} settings={settings}/>
+      <BirdWeatherShareSection form={form} setForm={setForm} settings={settings}/>
+      <BirdNETGoSection form={form} setForm={setForm} settings={settings}/>
       <Section icon={Radio} title="MQTT, Home Assistant, OBS and Prometheus" id="settings-integrations-outputs">
         <OutputsSettings/>
       </Section>

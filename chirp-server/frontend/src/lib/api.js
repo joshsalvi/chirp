@@ -640,6 +640,12 @@ export const api = {
     birdWeather: {
       test: () => request('/settings/birdweather/test', { method: 'POST' }),
       sync: () => request('/settings/birdweather/sync-now', { method: 'POST' }),
+      shareTest: () => request('/settings/birdweather/share-test', { method: 'POST' }),
+      shareNow:  () => request('/settings/birdweather/share-now', { method: 'POST' }),
+    },
+    birdnetGo: {
+      test: () => request('/settings/birdnetgo/test', { method: 'POST' }),
+      sync: () => request('/settings/birdnetgo/sync-now', { method: 'POST' }),
     },
     birdBuddy: {
       feeders: () => request('/settings/bird-buddy/feeders'),

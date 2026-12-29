@@ -28,7 +28,8 @@ def offline_after(db) -> timedelta:
 
 
 def _virtual(d) -> bool:
-    return d.platform in ("Haikubox", "Bird Buddy", "BirdWeather") or d.birdnet_backend in ("haikubox", "bird_buddy", "birdweather")
+    from ..models import POLLED_BACKENDS
+    return d.platform == "Haikubox" or d.birdnet_backend in POLLED_BACKENDS
 
 
 def _wants(col):

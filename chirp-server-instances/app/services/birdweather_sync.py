@@ -19,16 +19,14 @@ isn't brought back. Recording.birdweather_soundscape_id also guards
 against importing one twice.
 """
 import hashlib
-import json
 import logging
-import os
-import subprocess
 import threading
-import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 import httpx
+
+from .clip_import import ensure_device, for_each_site, import_clip, parse_time, utcnow
 
 logger = logging.getLogger("chirp.birdweather_sync")
 
@@ -39,23 +37,6 @@ PAGE_SIZE = 100
 MAX_PAGES = 5            # up to 500 soundscapes a sync; the rest come next time
 PLATFORM = "BirdWeather"
 BACKEND = "birdweather"
-
-
-def _utcnow() -> datetime:
-    return datetime.now(timezone.utc).replace(tzinfo=None)
-
-
-def parse_time(ts: str) -> Optional[datetime]:
-    """BirdWeather timestamps carry an offset ("2026-10-28T07:12:03.000-04:00"); naive UTC out."""
-    if not ts:
-        return None
-    try:
-        t = datetime.fromisoformat(ts.replace("Z", "+00:00"))
-    except ValueError:
-        return None
-    if t.tzinfo is None:
-        return t
-    return t.astimezone(timezone.utc).replace(tzinfo=None)
 
 
 def station_key(token: str) -> str:
@@ -82,23 +63,10 @@ class BirdWeatherSyncService:
     def _loop(self):
         while not self._stop.is_set():
             try:
-                self._run_sync_all_instances()
+                for_each_site(self.run_sync, "BirdWeather sync")
             except Exception as e:
                 logger.warning("BirdWeather sync error: %s", e)
             self._stop.wait(POLL_INTERVAL_SECONDS)
-
-    def _run_sync_all_instances(self):
-        try:
-            from ..instance_registry import iter_instance_sessions
-        except ImportError:          # chirp-server: one site
-            self.run_sync()
-            return
-        for instance, db in iter_instance_sessions():
-            db.close()
-            try:
-                self.run_sync()
-            except Exception as e:
-                logger.warning("BirdWeather sync error for instance %s (%s): %s", instance.id, instance.name, e)
 
     # ── One sync ──────────────────────────────────────────────────────────
 
@@ -112,12 +80,13 @@ class BirdWeatherSyncService:
             enabled = bool(getattr(s, "birdweather_enabled", False)) if s else False
             token = (getattr(s, "birdweather_token", None) or "").strip() if s else ""
             since = getattr(s, "birdweather_cursor_at", None) if s else None
-        if not enabled or not token:
+            sharing_to = (getattr(s, "birdweather_upload_token", None) or "").strip() if s else ""
+        if not enabled or not token or token == sharing_to:   # never read back what Chirp sent
             return 0
 
         with self._lock:
             try:
-                items = self.fetch_soundscapes(token, since or _utcnow() - timedelta(hours=FIRST_SYNC_HOURS))
+                items = self.fetch_soundscapes(token, since or utcnow() - timedelta(hours=FIRST_SYNC_HOURS))
             except Exception as e:
                 logger.warning("BirdWeather: could not reach the API: %s", e)
                 self._record(error=_describe(e))
@@ -125,7 +94,7 @@ class BirdWeatherSyncService:
                 return 0
 
             with SessionLocal() as db:
-                device = self._ensure_virtual_device(db, token)
+                device = ensure_device(db, f"birdweather:{station_key(token)}", "BirdWeather station", PLATFORM, BACKEND)
                 db.commit()
                 device_id = device.id
 
@@ -170,14 +139,13 @@ class BirdWeatherSyncService:
 
     def check(self, token: str) -> dict:
         """For Settings → Test: whether the token works and how recent the last sound is."""
-        items = self.fetch_soundscapes(token.strip(), _utcnow() - timedelta(days=7))
+        items = self.fetch_soundscapes(token.strip(), utcnow() - timedelta(days=7))
         latest = max((x.get("timestamp") or "" for x in items), default=None)
         return {"ok": True, "soundscapes_last_7_days": len(items), "latest": latest}
 
     # ── Import ────────────────────────────────────────────────────────────
 
     def import_soundscape(self, sc: dict, device_id: str) -> bool:
-        from ..config import settings
         from ..database import SessionLocal
         from ..models import Recording
 
@@ -189,64 +157,13 @@ class BirdWeatherSyncService:
         with SessionLocal() as db:
             if db.query(Recording).filter(Recording.birdweather_soundscape_id == sid).first():
                 return False
-
-        rec_id = str(uuid.uuid4())
-        os.makedirs(settings.recordings_dir, exist_ok=True)
-        raw = os.path.join(settings.recordings_dir, f"{rec_id}.bw")
-        wav = os.path.join(settings.recordings_dir, f"{rec_id}.wav")
-        try:
-            with httpx.Client(timeout=60, follow_redirects=True) as c:
-                r = c.get(url)
-                r.raise_for_status()
-                with open(raw, "wb") as f:
-                    f.write(r.content)
-            res = subprocess.run(["ffmpeg", "-y", "-i", raw, "-vn", "-ar", "48000", "-ac", "1",
-                                  "-sample_fmt", "s16", "-f", "wav", wav], capture_output=True, timeout=120)
-            if res.returncode != 0:
-                raise RuntimeError("audio conversion failed: " + res.stderr.decode(errors="replace")[-200:])
-        finally:
-            try:
-                os.remove(raw)
-            except OSError:
-                pass
-
-        duration = float(sc.get("duration") or 0)
-        try:
-            probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "json", wav],
-                                   capture_output=True, timeout=30)
-            duration = float(json.loads(probe.stdout)["format"]["duration"])
-        except Exception:
-            pass
-
-        with SessionLocal() as db:
-            db.add(Recording(id=rec_id, filename=os.path.basename(wav), wav_path=wav, trigger_timestamp=ts,
-                             duration_seconds=duration, sample_rate=48000, channels=1, device_id=device_id,
-                             device_count=1, birdweather_soundscape_id=sid, processing_status="pending"))
-            db.commit()
-
-        from ..api.recordings import _process_manual_upload
-        try:
-            _process_manual_upload(rec_id)
-        except Exception as e:
-            logger.warning("BirdWeather: analysis failed for soundscape %s: %s", sid, e)
+        with httpx.Client(timeout=60, follow_redirects=True) as c:
+            r = c.get(url)
+            r.raise_for_status()
+        import_clip(r.content, ts, device_id, float(sc.get("duration") or 0), birdweather_soundscape_id=sid)
         return True
 
     # ── Device and status ─────────────────────────────────────────────────
-
-    def _ensure_virtual_device(self, db, token: str):
-        from ..models import Device
-        host = f"birdweather:{station_key(token)}"
-        device = db.query(Device).filter(Device.hostname == host).first()
-        if device is None:
-            device = Device(name="BirdWeather station", api_key_id=None, hostname=host, platform=PLATFORM,
-                            birdnet_backend=BACKEND, status="online", last_seen=_utcnow())
-            db.add(device)
-            db.flush()
-            logger.info("BirdWeather: created virtual device (id=%s)", device.id)
-        else:
-            device.last_seen = _utcnow()
-            device.status = "online"
-        return device
 
     def _set_device_status(self, token: str, online: bool):
         from ..database import SessionLocal
@@ -264,7 +181,7 @@ class BirdWeatherSyncService:
             s = db.query(AppSettings).filter(AppSettings.id == 1).first()
             if not s:
                 return
-            s.birdweather_last_sync_at = _utcnow()
+            s.birdweather_last_sync_at = utcnow()
             s.birdweather_last_sync_error = (error or None) and error[:500]
             if cursor:
                 s.birdweather_cursor_at = cursor

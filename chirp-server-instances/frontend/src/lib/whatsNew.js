@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.8.0.b',
+  version: '0.8.1.a',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.8.0.a',
@@ -41,6 +41,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.8.1.a', summary: 'Share your birds to BirdWeather, and bring in clips from BirdNET-Go (Settings → Integrations).' },
     { version: '0.8.0.b', summary: 'A smaller first page load.' },
     { version: '0.8.0.a', summary: 'Names 9,500+ species instead of 6,500, and hears American Yellow Warblers and Herring Gulls again.' },
     { version: '0.7.1.a', summary: 'Google Perch v2 joins BirdNET v3 and BirdNET 2.4 in Settings → Detection.' },
@@ -61,6 +62,7 @@ export const ERA_SUMMARIES = {
 }
 
 export const GROUP_SUMMARIES = {
+  '0.8.1': 'Sharing to BirdWeather and importing from BirdNET-Go.',
   '0.8.0': 'About 3,000 more birds, reported only where they occur.',
   '0.7.1': 'Google Perch v2 as a choice of detection model, and corrected species counts.',
   '0.7.0': 'Faster recordings, re-analysis fixes, and feeder names that stay.',
