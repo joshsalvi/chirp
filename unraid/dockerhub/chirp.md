@@ -37,14 +37,59 @@ Built for everyone from tinkerers to birders: a Raspberry Pi and a mic for one y
 
 ## Quick start
 
+<!-- install:chirp -->
+**Linux**
+
 ```bash
-docker run -d --name chirp --network host \
+docker run -d --name chirp \
+  --restart unless-stopped \
+  --network host \
   -e CHIRP_SECRET_KEY="$(openssl rand -hex 32)" \
   -e CHIRP_GLOBAL_ADMIN_USERNAME=yourname \
+  -e CHIRP_AUTH_ENABLED=true \
   -e TZ=America/New_York \
-  -v /path/to/chirp-data:/app/data \
+  -e CHIRP_PORT=8768 \
+  -v /opt/chirp-data:/app/data \
   joshsalvi/chirp:latest
 ```
+
+Open `http://localhost:8768`. From another device, use this computer's IP address in place of localhost.
+
+**macOS**
+
+```bash
+docker run -d --name chirp \
+  --restart unless-stopped \
+  -p 8768:8765 \
+  --platform linux/amd64 \
+  -e CHIRP_SECRET_KEY="$(openssl rand -hex 32)" \
+  -e CHIRP_GLOBAL_ADMIN_USERNAME=yourname \
+  -e CHIRP_AUTH_ENABLED=true \
+  -e TZ=America/New_York \
+  -v chirp-data:/app/data \
+  joshsalvi/chirp:latest
+```
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), turn on **Start Docker Desktop when you sign in** in its settings, and keep the computer from sleeping. Open `http://localhost:8768`. From another device, use this computer's IP address in place of localhost. The image is built for Intel and AMD. On an Apple silicon Mac it runs through emulation, which is slower and which we haven't tested.
+
+**Windows** (PowerShell)
+
+```powershell
+docker run -d --name chirp `
+  --restart unless-stopped `
+  -p 8768:8765 `
+  --platform linux/amd64 `
+  -e CHIRP_SECRET_KEY="$((New-Guid).ToString('N'))$((New-Guid).ToString('N'))" `
+  -e CHIRP_GLOBAL_ADMIN_USERNAME=yourname `
+  -e CHIRP_AUTH_ENABLED=true `
+  -e TZ=America/New_York `
+  -v chirp-data:/app/data `
+  joshsalvi/chirp:latest
+```
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), turn on **Start Docker Desktop when you sign in** in its settings, and keep the computer from sleeping. Open `http://localhost:8768`. From another device, use this computer's IP address in place of localhost. On Windows on Arm it runs through emulation, which we haven't tested.
+
+**Unraid:** Apps → search **Chirp** → Install → Apply.<!-- /install:chirp -->
 
 Open `http://SERVER-IP:8768`, register with the admin username, then pair a station from **Devices**.
 

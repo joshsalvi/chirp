@@ -21,7 +21,7 @@ docker-compose up -d --build
 | All-in-one | `joshsalvi/chirp-aio` | Chirp + camera bridge (port 8095) |
 | All-in-one full | `joshsalvi/chirp-aio-full` | Chirp + bridge + Grafana/Prometheus (3000) + Headscale/Caddy (when `HEADSCALE_DOMAIN` is set), run by supervisord |
 
-All are in Unraid Community Apps. Use the all-in-one images *instead of* the modular ones, not alongside.
+Commands for Linux, macOS, Windows, Unraid and Home Assistant: [setup guide](https://ourchirp.com/setup.html#server). All are in Unraid Community Apps. Use the all-in-one images *instead of* the modular ones, not alongside.
 
 ## Environment variables
 

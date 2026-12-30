@@ -1,4 +1,4 @@
-# Home Assistant add-on repository: Settings → Add-ons → Add-on Store → ⋮ → Repositories,
+# Home Assistant add-on repository: Settings → Apps → Install app → ⋮ → Repositories,
 # add https://github.com/joshsalvi/chirp
 name: Chirp
 url: https://github.com/joshsalvi/chirp

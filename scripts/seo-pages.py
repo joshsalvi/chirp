@@ -26,8 +26,8 @@ PAGES = {
     "about.html": dict(
         url=f"{SITE}/about",
         title="Chirp: know every bird in your yard by its song",
-        desc="Chirp names every bird in your yard by its song and builds your life list. "
-             "Your data stays yours. For birders and tinkerers, on iPhone, iPad, Watch and TV.",
+        desc="Find out who's singing in your yard. Chirp names birds by sound and keeps "
+             "your life list. Free for personal use, on iPhone, iPad, Watch, TV and the web.",
         image=f"{SITE}/about-img/0-dashboard.jpg"),
     "apps.html": dict(
         url=f"{SITE}/apps",
@@ -59,8 +59,8 @@ PAGES = {
         image=SHARE_IMG, crumb="Support"),
     "features.html": dict(
         url=f"{SITE}/features.html",
-        title="Chirp features: everything it does, with screenshots",
-        desc="Every Chirp feature with a screenshot: 24/7 stations, 9,500+ species, night flight calls, bird profiles, "
+        title="Chirp features: listening, recordings, apps and integrations",
+        desc="Everything Chirp does: 24/7 stations, 9,500+ species, night flight calls, bird profiles, "
              "iPhone, Watch and TV apps, Home Assistant, Grafana and more.",
         image=f"{SITE}/about-img/0-dashboard.jpg", crumb="Features"),
     "compare.html": dict(
@@ -96,7 +96,7 @@ APP = lambda name, url, desc, os_="iOS, iPadOS", extra=None: {
 def faq(html, limit=40):
     """FAQPage from the page's <details><summary>question</summary>answer</details>."""
     items = []
-    for q, a in re.findall(r"<details[^>]*>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>", html, flags=re.S):
+    for q, a in re.findall(r"<details(?![^>]*more-features)[^>]*>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>", html, flags=re.S):
         q = re.sub(r"<[^>]+>", "", q).strip()
         a = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", a)).strip()
         if q and a:
@@ -153,7 +153,7 @@ def page_text(html):
 
 LLMS_INTRO = """# Chirp
 
-> Chirp is a bird-sound monitoring system for your yard. A small listening station (a Raspberry Pi with a USB microphone) records bird calls around the clock, BirdNET names each bird, and the Chirp apps show what was heard: recordings with spectrograms, a self-building life list, species profiles and alerts for new birds. Free apps for iPhone, iPad, Apple Watch and Apple TV, plus Chirp Lite (simple, family view) and Chirp Live (names birds through the iPhone's microphone on a walk, no station or account needed). Run your own server with Docker (Unraid app, one-container images), or use the hosted site at ourchirp.com; either way the recordings and data stay under the owner's control. Built for everyone from tinkerers to birders: MQTT with Home Assistant discovery, Prometheus and Grafana, an OBS overlay, species names in 43 languages, BirdWeather, eBird and iNaturalist, and home cameras as stations.
+> Chirp is a bird-sound monitoring system for your yard. A small listening station (a Raspberry Pi with a USB microphone) records bird calls around the clock, BirdNET names each bird, and the Chirp apps show what was heard: recordings with spectrograms, a self-building life list, species profiles and alerts for new birds. Free apps for iPhone, iPad, Apple Watch and Apple TV, plus Chirp Lite (simple, family view) and Chirp Live (names birds through the iPhone's microphone on a walk, no station or account needed). Run your own server with Docker (Unraid app, one-container images), or use the hosted site at ourchirp.com; either way the recordings and data stay under the owner's control. It connects to a lot: MQTT with Home Assistant discovery, Prometheus and Grafana, an OBS overlay, species names in 43 languages, BirdWeather, eBird and iNaturalist, and home cameras as stations.
 
 - Made by Joshua Salvi. Free for personal use; code at https://github.com/joshsalvi/chirp (PolyForm Noncommercial 1.0.0).
 - Try a read-only demo of a real yard: https://ourchirp.com/demo

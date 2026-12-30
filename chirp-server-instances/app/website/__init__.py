@@ -63,7 +63,7 @@ ROOT_TEXT = """<noscript><main style="position:relative;z-index:10000;max-width:
 <p>Chirp is a bird-sound monitoring system for your yard. A small listening station (a Raspberry Pi with a USB microphone) records bird calls around the clock, BirdNET names each bird, and the Chirp apps for iPhone, iPad, Apple Watch, Apple TV and the web show what was heard. Run your own server with Docker or Unraid, or use a hosted site. Free for personal use.</p>
 <ul>
 <li><a href="/about">About Chirp</a></li>
-<li><a href="/features.html">Features, with screenshots</a></li>
+<li><a href="/features.html">Features</a></li>
 <li><a href="/compare.html">Chirp next to BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox</a></li>
 <li><a href="/setup.html">Setup: station, server and app</a></li>
 <li><a href="/apps">Apps</a></li>

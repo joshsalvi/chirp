@@ -36,17 +36,66 @@ Built for everyone from tinkerers to birders: a Raspberry Pi and a mic for one y
 
 ## Quick start
 
+<!-- install:chirp-aio-full -->
+**Linux**
+
 ```bash
-docker run -d --name chirp --network host \
-  --cap-add=NET_ADMIN --device=/dev/net/tun \
+docker run -d --name chirp \
+  --restart unless-stopped \
+  --network host \
+  --cap-add NET_ADMIN --device /dev/net/tun \
   -e CHIRP_SECRET_KEY="$(openssl rand -hex 32)" \
   -e CHIRP_GLOBAL_ADMIN_USERNAME=yourname \
+  -e CHIRP_AUTH_ENABLED=true \
+  -e TZ=America/New_York \
   -e CHIRP_PORT=8768 \
-  -v /path/to/chirp-data:/app/data \
+  -v /opt/chirp-data:/app/data \
   joshsalvi/chirp-aio-full:latest
 ```
 
-Then in Chirp, Settings → MQTT, Home Assistant, OBS and Prometheus → **Make link**, set it as `CHIRP_METRICS_URL` and restart. Grafana's first sign-in is admin / admin; change it.
+Chirp is at `http://localhost:8768`, the camera bridge at `http://localhost:8095` and Grafana at `http://localhost:3000`. From another device, use this computer's IP address in place of localhost. For the dashboard, choose **Make link** in Chirp under **Settings → MQTT, Home Assistant, OBS and Prometheus**, add it to the command as `-e CHIRP_METRICS_URL="the link"`, and run `docker rm -f chirp` and the command again.
+
+**macOS**
+
+```bash
+docker run -d --name chirp \
+  --restart unless-stopped \
+  -p 8768:8765 \
+  -p 8095:8095 \
+  -p 3000:3000 \
+  --platform linux/amd64 \
+  -e CHIRP_SECRET_KEY="$(openssl rand -hex 32)" \
+  -e CHIRP_GLOBAL_ADMIN_USERNAME=yourname \
+  -e CHIRP_AUTH_ENABLED=true \
+  -e TZ=America/New_York \
+  -v chirp-data:/app/data \
+  joshsalvi/chirp-aio-full:latest
+```
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), turn on **Start Docker Desktop when you sign in** in its settings, and keep the computer from sleeping. Chirp is at `http://localhost:8768`, the camera bridge at `http://localhost:8095` and Grafana at `http://localhost:3000`. From another device, use this computer's IP address in place of localhost. For the dashboard, choose **Make link** in Chirp under **Settings → MQTT, Home Assistant, OBS and Prometheus**, add it to the command as `-e CHIRP_METRICS_URL="the link"`, and run `docker rm -f chirp` and the command again. The image is built for Intel and AMD. On an Apple silicon Mac it runs through emulation, which is slower and which we haven't tested. Stations away from home (Headscale and Caddy) need Linux or Unraid.
+
+**Windows** (PowerShell)
+
+```powershell
+docker run -d --name chirp `
+  --restart unless-stopped `
+  -p 8768:8765 `
+  -p 8095:8095 `
+  -p 3000:3000 `
+  --platform linux/amd64 `
+  -e CHIRP_SECRET_KEY="$((New-Guid).ToString('N'))$((New-Guid).ToString('N'))" `
+  -e CHIRP_GLOBAL_ADMIN_USERNAME=yourname `
+  -e CHIRP_AUTH_ENABLED=true `
+  -e TZ=America/New_York `
+  -v chirp-data:/app/data `
+  joshsalvi/chirp-aio-full:latest
+```
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), turn on **Start Docker Desktop when you sign in** in its settings, and keep the computer from sleeping. Chirp is at `http://localhost:8768`, the camera bridge at `http://localhost:8095` and Grafana at `http://localhost:3000`. From another device, use this computer's IP address in place of localhost. For the dashboard, choose **Make link** in Chirp under **Settings → MQTT, Home Assistant, OBS and Prometheus**, add it to the command as `-e CHIRP_METRICS_URL="the link"`, and run `docker rm -f chirp` and the command again. On Windows on Arm it runs through emulation, which we haven't tested. Stations away from home (Headscale and Caddy) need Linux or Unraid.
+
+**Unraid:** Apps → search **Chirp-AIO-Full** → Install → Apply.<!-- /install:chirp-aio-full -->
+
+Grafana's first sign-in is admin / admin; change it.
 
 | Setting | What it's for |
 |---|---|

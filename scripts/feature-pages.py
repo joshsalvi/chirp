@@ -8,67 +8,74 @@ pages get their meta tags, structured data and sitemap entries.
 """
 import html
 import os
+import re
 import sys
 from PIL import Image
 
 PUB = sys.argv[1] if len(sys.argv) > 1 else "chirp-server-instances/frontend/public"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.join(ROOT, "scripts")
 V = open(os.path.join(ROOT, "chirp-server-instances", "VERSION")).read().strip()
 
 # (group id, eyebrow, heading, [(title, text, image stem or None, alt)])
+# Third field: what stands beside the words.
+#   shot:STEM        a large screenshot from about-img/ (the fourth field is its alt text)
+#   icon:NAME        a line icon from scripts/feature-icons/ (Lucide)
+#   logo:A,B|NAME    logos from scripts/logos/, or the icon NAME while a file is missing
+# Keep screenshots to the few that say more than the words do.
 FEATURES = [
-    ("listen", "Listening", "Hears birds day and night", [
-        ("24/7 listening stations", "A Raspberry Pi and a USB microphone in your yard listen around the clock and send each bird call to your Chirp server. Google Coral is optional for faster on-device naming.", "15-devices", "Devices page listing stations online"),
-        ("9,500+ species, and a choice of AI models", "Every recording gets a second, more careful look on the server with BirdNET v3, using your location and the date, so names are right more often. Prefer another model? Switch to Google Perch v2 or BirdNET 2.4.", "17-recording-top", "A recording with its detected birds"),
-        ("Night flight calls", "Migrating birds call as they fly over at night. Chirp's Nighthawk option finds those short calls and names 82 species or their group.", "9-night-flight", "Night flight calls page"),
-        ("Owls and low calls", "Deep hoots and drumming show up clearly, with a low-pitch view made for owls, grouse and woodpeckers.", "16-owl-low-pitch", "Low-pitch spectrogram of an owl"),
-        ("Live Detect on your phone", "Hold up your phone and Chirp names birds as they sing. Birds it hears are kept in Recordings.", "8-live-detect", "Live Detect naming birds as they sing"),
-        ("Listen live through any station", "Hear what a station hears right now, from anywhere, and watch names appear as birds call.", "live-listen", "Live listening through a station"),
-        ("Chirp Live for walks", "A separate iPhone app for walks and trips: it names birds on the phone, anywhere in the world, and saves each walk as a session.", "live-sessions", "Chirp Live sessions list"),
-        ("Bats (experimental)", "With an ultrasonic microphone, Chirp records bat echolocation and can suggest a species.", "12-spectrogram", "A spectrogram in Chirp"),
+    ("listen", "Listening", "It listens so you don't have to", [
+        ("24/7 listening stations", "A Raspberry Pi and a USB microphone sit in your yard and listen around the clock. Each bird call goes to your Chirp server. If you want it faster, add a Google Coral.", "icon:radio", ""),
+        ("9,500+ species, and a choice of AI models", "The server gives every recording a second, more careful listen with BirdNET v3, and it knows where you are and what month it is. You can switch to Google Perch v2 or BirdNET 2.4 if you'd rather.", "shot:17-recording-top", "A recording with its detected birds"),
+        ("Night flight calls", "Migrating birds call to each other as they pass over in the dark, and most of us never hear it. Turn on Nighthawk and Chirp picks out those short calls, naming 82 species or groups.", "icon:moon", ""),
+        ("Owls and low calls", "Hoots and drumming sit at the very bottom of a normal spectrogram. The low-pitch view spreads that part out, so you can see an owl instead of a smudge.", "icon:audio-lines", ""),
+        ("Live Detect on your phone", "Hold up your phone and Chirp names birds as they sing. What it hears goes in with your other recordings.", "icon:mic", ""),
+        ("Listen live through any station", "Stuck at work? Listen to your yard from there, and watch the names come up as birds call.", "shot:20-live-station", "Listening through the ChirpPi station, which has just heard a Tufted Titmouse"),
+        ("Chirp Live for walks", "A separate iPhone app for walks and trips. It does the naming on the phone, so it works anywhere in the world, and it saves each walk.", "icon:footprints", ""),
+        ("Bats (experimental)", "Add an ultrasonic microphone and Chirp records bat echolocation. It'll suggest a species too, but treat that as a guess.", "icon:ear", ""),
     ]),
-    ("birds", "Your birds", "Everything it heard, organized", [
-        ("A dashboard for today", "Who's singing now, today's species, busy hours and the latest recordings, in three styles you can switch between.", "0-dashboard", "Chirp dashboard"),
-        ("Recordings with spectrograms", "Every call is saved with its audio and a spectrogram you can scrub through, with each bird marked where it sings.", "12-spectrogram", "Spectrogram with bird markers"),
-        ("Recordings you can filter", "Search by bird, station, date or confidence, and add notes and labels.", "13-recordings", "Recordings list"),
-        ("Life list", "Every species your stations have heard, with first and last dates and counts.", "3-life-list-v2", "Life list"),
-        ("Bird profiles", "Photos, songs from Xeno-canto, facts from Wikipedia, eBird frequency for your area and range maps from three sources.", "4-bird-profile", "A bird profile page"),
-        ("Field Guide for your area", "The birds expected where you live, month by month from eBird, marked with which ones your stations have already heard.", "feat-field-guide", "Field Guide for a town"),
-        ("Statistics and diversity", "Activity by hour and month, species trends and diversity over time.", "statistics-v2", "Statistics page"),
-        ("A daily journal", "A short written summary of each day in your yard, with the weather and the birds that stood out.", "10-journal", "Daily journal entry"),
-        ("Daily digest", "Every species heard yesterday with counts, a best recording to play and activity by hour.", "feat-digest", "Daily digest"),
-        ("Alerts that matter", "Push and email alerts for new species or birds you watch.", "6-notifications", "Notification settings"),
+    ("birds", "Your birds", "What it does with all that sound", [
+        ("A dashboard for today", "Who's singing, who's been by today, and when it was busy. There are three styles, from simple to every chart we have.", "shot:18-standard", "Dashboard: 15 birds today, the latest an American Robin"),
+        ("Recordings with spectrograms", "Every call is saved with its audio and a picture of the sound. Drag through it, and you'll see each bird marked where it sings.", "shot:21-recording-four", "A recording with four birds, each marked in its color on the spectrogram"),
+        ("Recordings you can filter", "Looking for that one Wood Thrush from May? Filter by bird, station, date or confidence, and leave yourself a note.", "icon:filter", ""),
+        ("Life list", "Every species your stations have heard, how often, and the first and last time. You don't have to keep it up; it does that itself.", "icon:list-checks", ""),
+        ("Bird profiles", "Photos, songs from Xeno-canto, facts from Wikipedia, eBird frequency for your area and range maps from three sources.", "shot:23-barred-owl", "Barred Owl profile"),
+        ("Field Guide for your area", "The birds you'd expect where you live, month by month, from eBird. The ones you've already heard are marked, so you can see who's missing.", "icon:book-open", ""),
+        ("Statistics and diversity", "When your yard is busy, by hour and by month, and how the mix of species changes over time.", "shot:22-stats-hours", "Recordings by month and by hour of day"),
+        ("A daily journal", "A few sentences about each day in your yard: the weather, and the birds that stood out.", "icon:newspaper", ""),
+        ("Daily digest", "Yesterday's birds, how many times each was heard, and the best recording of the day.", "icon:bar-chart-3", ""),
+        ("Alerts", "By push or email, for new species or just the birds you're waiting on.", "icon:bell", ""),
     ]),
     ("share", "Share and contribute", "Send your birds where they count", [
-        ("iNaturalist in one tap", "Submit a recording as a sound observation, with location and date filled in.", "2-recording-v2", "Recording detail with share options"),
-        ("eBird export", "Download your life list as a CSV that eBird imports.", "3-life-list-v2", "Life list ready for export"),
-        ("BirdWeather", "Send your detections to BirdWeather's public map, or bring a BirdWeather station's sound into Chirp.", None, ""),
-        ("BirdNET-Go", "Already running BirdNET-Go? Chirp brings in its clips, with spectrograms and playback, and changes nothing there.", None, ""),
-        ("Bird Buddy and Haikubox", "Photos and sightings from a Bird Buddy feeder, and detections from a Haikubox, appear next to your own.", None, ""),
-        ("Shared links", "Send anyone a link to a recording or your yard's birds, no account needed.", "7-my-notifications", "Sharing settings"),
+        ("iNaturalist in one tap", "Send a recording in as a sound observation. The place and date are already filled in.", "logo:inaturalist|leaf", ""),
+        ("eBird export", "Download your life list as a CSV that eBird imports.", "logo:ebird|download", ""),
+        ("BirdWeather", "Send your detections to BirdWeather's public map, or bring a BirdWeather station's sound into Chirp.", "logo:birdweather|map-pinned", ""),
+        ("BirdNET-Go", "Already running BirdNET-Go? Keep it. Chirp reads its clips and leaves everything there as it was.", "logo:birdnetgo|audio-waveform", ""),
+        ("Bird Buddy and Haikubox", "Photos and sightings from a Bird Buddy feeder, and detections from a Haikubox, appear next to your own.", "logo:birdbuddy,haikubox|camera", ""),
+        ("Shared links", "Send anyone a link to a recording or your yard's birds, no account needed.", "icon:link", ""),
     ]),
-    ("apps", "Apps", "On every screen you own", [
-        ("iPhone and iPad", "A native app with alerts, signed in to your own server or ourchirp.com.", "19-standard-birds", "Chirp on iPhone"),
-        ("Apple Watch", "The latest bird on your wrist, with a tap to hear it.", "watch-heard", "Chirp on Apple Watch"),
-        ("Apple TV", "Today's birds on the big screen, with photos and songs.", "tv-today", "Chirp on Apple TV"),
-        ("Chirp Lite for the family", "A simpler app with big photos and the birds of the day, made for everyone in the house.", "lite-today", "Chirp Lite today view"),
-        ("Web app on anything", "Works in any browser and installs as an app on Android, Windows, Mac and Linux.", "18-standard", "Chirp in a browser"),
-        ("Bird names in 43 languages", "Choose a language for the whole site or just your device. 24 languages name nearly every species.", "feat-language", "Language settings"),
+    ("apps", "Apps", "Phone, watch, TV, browser", [
+        ("iPhone and iPad", "A native app with alerts. Sign in to ourchirp.com or to a server you run.", "shot:19-standard-birds", "Chirp on iPhone"),
+        ("Apple Watch", "The latest bird on your wrist, with a tap to hear it.", "shot:watch-heard", "Chirp on Apple Watch"),
+        ("Apple TV", "Today's birds on the big screen, with photos and songs.", "shot:tv-today", "Chirp on Apple TV"),
+        ("Chirp Lite for the family", "Big photos, today's birds, nothing to configure. For the people in your house who don't care about spectrograms.", "shot:lite-today", "Chirp Lite today view"),
+        ("Web app on anything", "It works in any browser, and you can install it like an app on Android, Windows, Mac and Linux.", "icon:globe", ""),
+        ("Bird names in 43 languages", "Choose a language for the whole site or just your device. 24 languages name nearly every species.", "icon:languages", ""),
     ]),
-    ("connect", "Integrations", "Plug it into everything", [
-        ("Home Assistant and MQTT", "Each detection goes to your MQTT broker, and Home Assistant finds four sensors by itself: last bird, confidence, species today and detections today.", "feat-outputs", "MQTT and Home Assistant settings"),
-        ("Grafana dashboard", "A ready-made Grafana dashboard with Prometheus built in: detections, species, top birds and stations.", "feat-grafana", "Grafana chart of top species"),
-        ("OBS overlay and detection log", "Put the latest bird on a feeder livestream, or follow a plain-text log of every detection.", "feat-outputs", "Overlay and log settings"),
-        ("Home cameras and network mics", "The Chirp camera bridge turns security cameras and network microphones into listening stations.", "15-devices", "Stations including cameras"),
+    ("connect", "Integrations", "For the tinkerers", [
+        ("Home Assistant and MQTT", "Each detection goes to your MQTT broker, and Home Assistant finds four sensors by itself: last bird, confidence, species today and detections today.", "logo:homeassistant,mqtt|server", ""),
+        ("Grafana dashboard", "A ready-made Grafana dashboard with Prometheus built in: detections, species, top birds and stations.", "logo:grafana,prometheus|bar-chart-3", ""),
+        ("OBS overlay and detection log", "Put the latest bird on a feeder livestream, or follow a plain-text log of every detection.", "logo:obsstudio|cctv", ""),
+        ("Home cameras and network mics", "If your security camera has a microphone, it can be a listening station. The Chirp camera bridge does that, and network microphones work too.", "icon:cctv", ""),
     ]),
-    ("run", "Run it your way", "Your server, your rules", [
-        ("Your data stays under your control", "Run Chirp on your own server and nothing leaves it. Or use ourchirp.com and export or delete everything whenever you like.", None, ""),
-        ("Self-host or hosted", "One Docker container on Unraid, a NAS or any Linux box, an all-in-one image, or a free site on ourchirp.com.", None, ""),
-        ("Works anywhere in the world", "Pick your location once; species, time zone, °C/°F and km/miles follow.", "feat-location", "Location setup prompt"),
-        ("Many sites, many people", "Run several yards on one server, invite family or a club, and choose who can change what.", None, ""),
-        ("Stations away from home", "A cabin, a school or a friend's yard can send to your server over a private network.", None, ""),
-        ("Backup, restore and export", "One-click backups and restore, plus CSV and audio downloads of your birds.", None, ""),
-        ("Help when you need it", "Message the Chirp team from the app, attach a screenshot or log, and read the reply there.", "feat-support", "Help and Support"),
+    ("run", "Run it your way", "Your server or ours", [
+        ("Your data stays under your control", "Run Chirp at home and your recordings stay there unless you share them. On ourchirp.com, you can export or delete everything whenever you like.", "icon:shield-check", ""),
+        ("Self-host or hosted", "One Docker container on Unraid, a NAS or any Linux box, an all-in-one image, or a free site on ourchirp.com.", "logo:docker,unraid|server", ""),
+        ("Works anywhere in the world", "Tell it where you are once. The species list, time zone, degrees and miles (or km) follow.", "icon:earth", ""),
+        ("Many sites, many people", "Run several yards on one server, invite family or a club, and choose who can change what.", "icon:users", ""),
+        ("Stations away from home", "A cabin, a school or a friend's yard can send to your server over a private network.", "icon:tent-tree", ""),
+        ("Backup, restore and export", "One-click backups and restore, plus CSV and audio downloads of your birds.", "icon:archive-restore", ""),
+        ("Help when you need it", "Write to us from inside the app, with a screenshot if it helps. The reply shows up there too.", "icon:message-circle", ""),
     ]),
 ]
 
@@ -161,15 +168,32 @@ STYLE = """
   .eyebrow { color: var(--amber); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
   h2 { font-size: clamp(24px, 3.6vw, 32px); margin: 6px 0 14px; letter-spacing: -.01em; }
   p, li { color: var(--ink2); }
-  .feats { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
-  .feat { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
-  .feat .pic { height: 230px; overflow: hidden; background: #07110a; border-bottom: 1px solid var(--line); }
-  .feat .pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  .feat .pic.wide img { object-fit: contain; object-position: center; }
-  .feat .body { padding: 14px 16px 16px; }
-  .feat h3 { margin: 0 0 4px; font-size: 17px; color: var(--ink); }
-  .feat p { margin: 0; font-size: 14.5px; }
-  .feat.text { justify-content: center; border-style: dashed; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; margin: 6px 0 30px; }
+  .shotcard { display: grid; grid-template-columns: 1fr minmax(0, 210px); gap: 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 26px 26px 0; overflow: hidden; }
+  .shotcard .body { padding-bottom: 26px; align-self: center; }
+  .shotcard h3 { margin: 0 0 8px; font-size: 21px; line-height: 1.25; color: var(--ink); }
+  .shotcard p { margin: 0; font-size: 15.5px; }
+  .shotcard .pic { max-height: 330px; align-self: end; overflow: hidden; border: 5px solid #050b06; border-bottom: 0; border-radius: 28px 28px 0 0; outline: 1px solid rgba(245,239,230,.16); background: #07110a; }
+  .shotcard .pic img { display: block; width: 100%; height: auto; }
+  .shotcard.watch .pic, .shotcard.wide .pic { max-height: none; align-self: center; margin-bottom: 26px; border-bottom: 5px solid #050b06; }
+  .shotcard.watch .pic { border-radius: 34px; }
+  .shotcard.wide .pic { border-radius: 12px; }
+  .shotcard.wide { grid-template-columns: 1fr minmax(0, 260px); }
+  .feats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 26px 32px; }
+  .feat { display: flex; gap: 14px; align-items: flex-start; }
+  .feat h3 { margin: 0 0 3px; font-size: 17px; color: var(--ink); }
+  .feat p { margin: 0; font-size: 15px; }
+  .mark { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; width: 42px; height: 42px; border-radius: 12px; background: rgba(251,191,36,.1); color: var(--amber); }
+  .mark svg { width: 21px; height: 21px; }
+  .mark.logo { background: rgba(245,239,230,.08); color: var(--ink); width: auto; min-width: 42px; box-sizing: border-box; padding: 0 9px; }
+  .mark.logo svg { width: 24px; height: 24px; fill: currentColor; }
+  @media (max-width: 520px) {
+    .shotcard, .shotcard.wide { grid-template-columns: 1fr; padding: 22px 22px 0; gap: 0; }
+    .shotcard .body { padding-bottom: 18px; }
+    .shotcard .pic { max-height: 300px; width: min(100%, 250px); box-sizing: border-box; justify-self: center; }
+    .shotcard.watch .pic { width: 170px; margin-bottom: 22px; }
+    .shotcard.wide .pic { width: 100%; margin-bottom: 22px; }
+  }
   .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; }
   table.cmp { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14.5px; min-width: 860px; }
   table.cmp th, table.cmp td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: center; vertical-align: middle; }
@@ -191,6 +215,41 @@ STYLE = """
   ul.models li { color: inherit; }
   .sub { display: block; font-size: 12.5px; color: var(--ink3); margin-top: 2px; }
   .legend { font-size: 13px; color: var(--ink3); margin: 10px 2px 0; }
+  .vs-in { position: absolute; opacity: 0; pointer-events: none; }
+  .vs-pick { display: none; }
+  /* Phones: Chirp against one product at a time (radio buttons, no script).
+     Each row's label sits above its two answers. */
+  @media (max-width: 760px) {
+    .tablewrap { position: relative; overflow: visible; }
+    .vs-pick { --bar: 58px; display: flex; gap: 4px; position: sticky; top: 0; z-index: 3; box-sizing: border-box; height: calc(var(--bar) + env(safe-area-inset-top));
+               padding: calc(8px + env(safe-area-inset-top)) 8px 6px; background: var(--bg); border-radius: 18px 18px 0 0; }
+    .vs-pick label { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 4px; border: 1px solid var(--line);
+                     border-radius: 12px; font-size: 13.5px; color: var(--ink2); white-space: nowrap; cursor: pointer; }
+    #vs1:checked ~ .vs-pick label[for=vs1], #vs2:checked ~ .vs-pick label[for=vs2],
+    #vs3:checked ~ .vs-pick label[for=vs3], #vs4:checked ~ .vs-pick label[for=vs4] { background: var(--ink); border-color: var(--ink); color: #0a160c; font-weight: 700; }
+    #vs1:focus-visible ~ .vs-pick label[for=vs1], #vs2:focus-visible ~ .vs-pick label[for=vs2],
+    #vs3:focus-visible ~ .vs-pick label[for=vs3], #vs4:focus-visible ~ .vs-pick label[for=vs4] { outline: 2px solid var(--amber); outline-offset: 2px; }
+    table.cmp { display: block; min-width: 0; font-size: 15px; }
+    table.cmp tbody { display: block; }
+    table.cmp thead { display: block; position: sticky; top: calc(58px + env(safe-area-inset-top)); z-index: 2; background: var(--bg); }
+    table.cmp tr { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+    table.cmp tbody tr:last-child { border-bottom: 0; }
+    table.cmp th, table.cmp td { display: none; border-bottom: 0; padding: 6px 12px 12px; }
+    table.cmp thead th { padding: 8px 12px; }
+    table.cmp thead th:first-child { display: none; }
+    table.cmp tbody td:first-child { display: block; grid-column: 1 / -1; position: static; min-width: 0; padding: 12px 14px 6px; text-align: center; font-size: 14px; color: var(--ink3); }
+    table.cmp th.chirp, table.cmp td.chirp,
+    #vs1:checked ~ table.cmp tr > :nth-child(3), #vs2:checked ~ table.cmp tr > :nth-child(4),
+    #vs3:checked ~ table.cmp tr > :nth-child(5), #vs4:checked ~ table.cmp tr > :nth-child(6) { display: block; }
+    table.cmp .chirp, table.cmp thead .chirp, table.cmp tbody tr:last-child .chirp { border: 0; border-radius: 0; background: none; }
+    table.cmp thead .chirp { font-size: 16px; }
+    table.cmp tr.best td { font-size: 14px; }
+    table.cmp tr.grp { display: block; background: var(--panel); }
+    table.cmp tr.grp td:first-child { padding: 10px 14px; color: var(--amber); font-size: 12px; text-align: left; }
+    #vs1:checked ~ table.cmp tr.grp td:not(:first-child), #vs2:checked ~ table.cmp tr.grp td:not(:first-child),
+    #vs3:checked ~ table.cmp tr.grp td:not(:first-child), #vs4:checked ~ table.cmp tr.grp td:not(:first-child) { display: none; }
+  }
+  @media (max-width: 370px) { .vs-pick { gap: 3px; padding-left: 5px; padding-right: 5px; } .vs-pick label { padding: 0 1px; font-size: 12px; } }
   footer { border-top: 1px solid var(--line); margin-top: 56px; padding: 22px 0 40px; font-size: 14px; color: var(--ink3); }
   footer .links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
   /* Same heading typeface as the rest of the site (about.html --serif). */
@@ -243,28 +302,53 @@ def img_tag(stem, alt):
     raise SystemExit(f"missing image {stem}")
 
 
+def svg(folder, name):
+    path = os.path.join(HERE, folder, f"{name}.svg")
+    return open(path).read().strip() if os.path.exists(path) else None
+
+
+def mark(visual):
+    """The icon or logos beside a feature. A logo file that isn't there yet falls back to its icon."""
+    kind, _, spec = visual.partition(":")
+    names, _, fallback = spec.partition("|")
+    if kind == "logo":
+        logos = [x for x in (svg("logos", n) for n in names.split(",")) if x]
+        if logos:
+            return '<div class="mark logo" aria-hidden="true">' + "".join(re.sub(r"<title>.*?</title>", "", x) for x in logos) + "</div>"
+        names = fallback
+    icon = svg("feature-icons", names)
+    if not icon:
+        raise SystemExit(f"missing icon {names}")
+    return f'<div class="mark" aria-hidden="true">{icon}</div>'
+
+
 def features_page():
-    out = [head("Chirp features: everything it does, with screenshots",
-                "Every Chirp feature with a screenshot: 24/7 stations, 9,500+ species, night flight calls, life list, bird profiles, iPhone, Watch and TV apps, Home Assistant, Grafana and more.",
+    out = [head("Chirp features: listening, recordings, apps and integrations",
+                "Everything Chirp does: 24/7 stations, 9,500+ species, night flight calls, life list, bird profiles, iPhone, Watch and TV apps, Home Assistant, Grafana and more.",
                 "features.html", "")]
     n = sum(len(g[3]) for g in FEATURES)
     out.append(f"""  <header>
     <div class="eyebrow">Features</div>
-    <h1>Everything Chirp does, <em>in one place</em>.</h1>
-    <p class="lede">{n} features, from a station in the yard to the app on your wrist. Built for everyone from tinkerers to birders, and your data stays under your control.</p>
+    <h1>What Chirp <em>does</em>.</h1>
+    <p class="lede">There's a lot here ({n} things, if you're counting), so jump to the part you care about.</p>
     <div class="cta"><a class="btn btn-primary" href="/demo">Try the demo</a><a class="btn btn-ghost" href="compare.html">Compare with others</a></div>
     <div class="jump">{''.join(f'<a href="#{g[0]}">{html.escape(g[1])}</a>' for g in FEATURES)}</div>
   </header>
 """)
     for gid, eyebrow, h2, items in FEATURES:
-        out.append(f'  <section id="{gid}">\n    <div class="eyebrow">{html.escape(eyebrow)}</div>\n    <h2>{html.escape(h2)}</h2>\n    <div class="feats">\n')
-        for title, text, stem, alt in items:
-            if stem:
-                tag, ratio = img_tag(stem, alt)
-                wide = " wide" if ratio > 1.1 else ""
-                out.append(f'      <div class="feat"><div class="pic{wide}">{tag}</div><div class="body"><h3>{html.escape(title)}</h3><p>{html.escape(text)}</p></div></div>\n')
-            else:
-                out.append(f'      <div class="feat text"><div class="body"><h3>{html.escape(title)}</h3><p>{html.escape(text)}</p></div></div>\n')
+        out.append(f'  <section id="{gid}">\n    <div class="eyebrow">{html.escape(eyebrow)}</div>\n    <h2>{html.escape(h2)}</h2>\n')
+        shots = [i for i in items if i[2].startswith("shot:")]
+        rest = [i for i in items if not i[2].startswith("shot:")]
+        if shots:
+            out.append('    <div class="shots">\n')
+            for title, text, visual, alt in shots:
+                tag, ratio = img_tag(visual[5:], alt)
+                shape = "wide" if ratio > 1.1 else "watch" if ratio > .7 else "tall"
+                out.append(f'      <div class="shotcard {shape}"><div class="body"><h3>{html.escape(title)}</h3><p>{html.escape(text)}</p></div><div class="pic">{tag}</div></div>\n')
+            out.append("    </div>\n")
+        out.append('    <div class="feats">\n')
+        for title, text, visual, _ in rest:
+            out.append(f'      <div class="feat">{mark(visual)}<div><h3>{html.escape(title)}</h3><p>{html.escape(text)}</p></div></div>\n')
         out.append("    </div>\n  </section>\n")
     out.append("""  <section>
     <div class="cta"><a class="btn btn-primary" href="setup.html">Build a station</a><a class="btn btn-ghost" href="compare.html">See how Chirp compares</a></div>
@@ -301,11 +385,17 @@ def compare_page():
     out.append("""  <header>
     <div class="eyebrow">Compare</div>
     <h1>How Chirp <em>compares</em>.</h1>
-    <p class="lede">Chirp, BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox all name birds by sound. Here's what each one does, side by side.</p>
+    <p class="lede">All five name birds by sound, and they're all good at it. We make one of them, so take the table with that in mind, but we've tried to be fair.</p>
   </header>
   <section id="table">
     <div class="tablewrap">
-    <table class="cmp">
+""")
+    others = list(enumerate(COMPARE_COLS))[1:]
+    out.append("".join(f'    <input class="vs-in" type="radio" name="vs" id="vs{i}" aria-label="Compare Chirp with {html.escape(c)}"{" checked" if i == 1 else ""}>\n'
+                       for i, c in others))
+    out.append('    <div class="vs-pick">' + "".join(
+        f'<label for="vs{i}">{html.escape(c.replace("BirdWeather ", ""))}</label>' for i, c in others) + "</div>\n")
+    out.append("""    <table class="cmp">
       <thead><tr><th scope="col"></th>""")
     out.append("".join(f'<th scope="col"{CHIRP_COL if i == 0 else ""}>{html.escape(c)}</th>' for i, c in enumerate(COMPARE_COLS)))
     out.append("</tr></thead>\n      <tbody>\n")
@@ -326,7 +416,13 @@ def compare_page():
   </section>
 """)
     out.append(FOOT)
-    return "".join(out)
+    page = "".join(out)
+    # Phones lay the table out as a grid, which hides its structure from some
+    # screen readers unless the roles are spelled out.
+    for tag, role in (("table", "table"), ("thead", "rowgroup"), ("tbody", "rowgroup"), ("tr", "row"),
+                      ("th", "columnheader"), ("td", "cell")):
+        page = re.sub(rf"<{tag}(?=[ >])", f'<{tag} role="{role}"', page)
+    return page
 
 
 for name, fn in (("features.html", features_page), ("compare.html", compare_page)):

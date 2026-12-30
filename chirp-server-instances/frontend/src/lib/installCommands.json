@@ -1,0 +1,8 @@
+{
+ "bridge": {
+  "linux": "docker run -d --name chirp-bridge \\\n  --restart unless-stopped \\\n  --network host \\\n  -v /opt/chirp-bridge-data:/data \\\n  joshsalvi/chirp-bridge:latest",
+  "macos": "docker run -d --name chirp-bridge \\\n  --restart unless-stopped \\\n  -p 8095:8095 \\\n  -v chirp-bridge-data:/data \\\n  joshsalvi/chirp-bridge:latest",
+  "windows": "docker run -d --name chirp-bridge `\n  --restart unless-stopped `\n  -p 8095:8095 `\n  -v chirp-bridge-data:/data `\n  joshsalvi/chirp-bridge:latest"
+ },
+ "homeAssistant": "https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fjoshsalvi%2Fchirp"
+}

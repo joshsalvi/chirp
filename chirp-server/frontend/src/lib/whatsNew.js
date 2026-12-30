@@ -18,29 +18,30 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.8.1.a',
+  version: '0.8.1.b',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
-  popup: '0.8.0.a',
+  popup: '0.8.1.b',
   title: "What's new in Chirp",
   latest: {
-    intro: 'Chirp knows 3,000 more birds, wherever you are.',
+    intro: 'Chirp works with more of what you already use, and phones stop sliding around.',
     sections: [
       {
-        heading: '🌏 9,500+ species',
-        body: 'Up from 6,500. Most of the new ones live in Africa, Asia, Australia and South America, and Chirp reports only birds expected at your location.',
+        heading: '🗺️ Share to BirdWeather',
+        body: 'Put your yard on BirdWeather’s public map, in Settings → Integrations. It’s off until you turn it on.',
       },
       {
-        heading: '🐦 Yellow Warblers and Herring Gulls',
-        body: 'North American ones were being missed because BirdNET v3 calls them by newer names. They’re back under the names you know.',
+        heading: '🔌 Bring in BirdNET-Go',
+        body: 'Already running it? Chirp can read its clips and list the birds with yours. Same page in Settings.',
       },
       {
-        heading: '🧠 Google Perch v2',
-        body: 'Another detection model to try, in Settings → Detection. BirdNET v3 is still the default.',
+        heading: '📱 No more sideways scroll',
+        body: 'Bird pages with daily alerts used to slide around on a phone. They stay put now.',
       },
     ],
   },
   recent: [
+    { version: '0.8.1.b', summary: 'Setup commands for Linux, macOS, Windows, Unraid and Home Assistant, and bird pages and a comparison page that fit a phone.' },
     { version: '0.8.1.a', summary: 'Share your birds to BirdWeather, and bring in clips from BirdNET-Go (Settings → Integrations).' },
     { version: '0.8.0.b', summary: 'A smaller first page load.' },
     { version: '0.8.0.a', summary: 'Names 9,500+ species instead of 6,500, and hears American Yellow Warblers and Herring Gulls again.' },

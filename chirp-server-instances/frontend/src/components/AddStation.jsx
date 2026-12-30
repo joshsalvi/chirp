@@ -4,6 +4,7 @@ import { X, Copy, Check, Radio, Terminal, Loader2, CheckCircle2, ExternalLink, C
 import { api } from '../lib/api'
 import { hapticEvent } from '../lib/haptics'
 import LevelMeter from './LevelMeter'
+import installCommands from '../lib/installCommands.json'   // made by scripts/install-commands.py
 
 // Add a station: one name, one command to paste on the Pi. The dialog then
 // follows along: script downloaded → installing → station checked in.
@@ -20,6 +21,7 @@ const CAMERA_PATHS = [
 ]
 
 function shq(v) { return "'" + String(v).replace(/'/g, "'\\''") + "'" }
+function psq(v) { return "'" + String(v).replace(/'/g, "''") + "'" }   // PowerShell
 
 // A stream address pasted into the name field would be stored on the server as
 // the station's name (with the camera password in it), so it's moved to step 3.
@@ -78,16 +80,18 @@ function CameraSetup({ onAdded }) {
     return () => { stop = true; clearTimeout(t) }
   }, [made, device])
 
+  const [os, setOs] = useState(() => guessOs() === 'windows' ? 'windows' : 'linux')
   const url = streamUrl.trim()
   const urlOk = !!url && !isExampleAddress(url)
+  const quote = os === 'windows' ? psq : shq
   const command = made && urlOk ? [
     'docker run -d --name chirp-bridge --restart unless-stopped',
-    `  -e CHIRP_SERVER_URL=${shq(made.server)}`,
-    `  -e CAMERA_NAME=${shq(made.name)}`,
-    `  -e CAMERA_URL=${shq(url)}`,
-    `  -e STATION_KEY=${shq(made.key)}`,
-    '  joshsalvi/chirp-bridge',
-  ].join(' \\\n') : ''
+    `-e CHIRP_SERVER_URL=${quote(made.server)}`,
+    `-e CAMERA_NAME=${quote(made.name)}`,
+    `-e CAMERA_URL=${quote(url)}`,
+    `-e STATION_KEY=${quote(made.key)}`,
+    'joshsalvi/chirp-bridge',
+  ].join(os === 'windows' ? ' `\n  ' : ' \\\n  ') : ''
   const copy = async () => {
     try { await navigator.clipboard.writeText(command); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* no clipboard */ }
   }
@@ -125,14 +129,15 @@ function CameraSetup({ onAdded }) {
             {!url && <p className="text-xs text-amber-300">Paste the camera's stream address here to finish the command.</p>}
             {url && !urlOk && <p className="text-xs text-amber-300">That's the example address. Replace it with your camera's.</p>}
             <p className="text-xs"><b className="text-gray-300">Unraid:</b> Apps → search <b className="text-gray-300">Chirp-Bridge</b>, then fill in the four fields with the values below.</p>
-            <p className="text-xs"><b className="text-gray-300">Any Docker computer:</b></p>
+            <p className="text-xs"><b className="text-gray-300">Any other computer with Docker:</b></p>
+            <OsTabs options={['linux', 'windows']} labels={{ linux: 'Linux or macOS', windows: 'Windows (PowerShell)' }} value={os} onChange={setOs}/>
             <div className="flex gap-2 items-stretch">
               <code className="flex-1 min-w-0 rounded-lg bg-surface-900 border border-surface-600 px-3 py-2 text-[11px] text-chirp-300 whitespace-pre-wrap break-all select-all">{command || 'The command appears once the stream address is in.'}</code>
               <button className="btn-secondary flex items-center gap-1.5 flex-shrink-0 self-start" onClick={copy} disabled={!command}>
                 {copied ? <><Check size={13}/> Copied</> : <><Copy size={13}/> Copy</>}
               </button>
             </div>
-            {urlOk && <p className="text-xs text-gray-500">To check a camera first: <code className="text-chirp-300 break-all">docker run --rm joshsalvi/chirp-bridge --probe {shq(url)}</code></p>}
+            {urlOk && <p className="text-xs text-gray-500">To check a camera first: <code className="text-chirp-300 break-all">docker run --rm joshsalvi/chirp-bridge --probe {quote(url)}</code></p>}
             <p className="text-xs text-gray-500">Don't know the address? <code className="text-chirp-300 break-all">docker run --rm joshsalvi/chirp-bridge --find CAMERA-IP USER PASSWORD</code> tries the usual ones and prints the one with audio.</p>
             {device ? (
               <div className="space-y-1">
@@ -149,6 +154,25 @@ function CameraSetup({ onAdded }) {
       </Step>
       {error && <p className="text-sm text-red-400">{error}</p>}
     </ol>
+  )
+}
+
+const OS_LABELS = { linux: 'Linux', macos: 'macOS', windows: 'Windows', unraid: 'Unraid', ha: 'Home Assistant' }
+
+function guessOs() {
+  const ua = navigator.userAgent
+  if (/Windows NT/.test(ua)) return 'windows'
+  return /Macintosh/.test(ua) && !(navigator.maxTouchPoints > 1) ? 'macos' : 'linux'
+}
+
+function OsTabs({ options, labels = OS_LABELS, value, onChange }) {
+  return (
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Which system">
+      {options.map(o => (
+        <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(o)}
+                className={`${value === o ? 'btn-primary' : 'btn-secondary'} text-xs px-3 py-1.5`}>{labels[o]}</button>
+      ))}
+    </div>
   )
 }
 
@@ -183,7 +207,7 @@ function BridgeSetup({ onAdded }) {
   const [error, setError] = useState(null)
   const [copied, setCopied] = useState('')
   const [now, setNow] = useState(Date.now())
-  const run = 'docker run -d --name chirp-bridge --restart unless-stopped --network host \\\n  -v /mnt/user/appdata/chirp-bridge:/data joshsalvi/chirp-bridge'
+  const [os, setOs] = useState(guessOs)
   const make = async () => {
     setBusy(true); setError(null)
     try {
@@ -221,8 +245,12 @@ function BridgeSetup({ onAdded }) {
   return (
     <ol className="p-5 space-y-5">
       <Step n={1} title="Run the bridge once">
-        <p>On a computer that stays on, on the same network as your cameras (Unraid, a NAS, a Pi). On Unraid: <b>Apps → Chirp-Bridge</b>, or run:</p>
-        <Copyable text={run} what="run"/>
+        <p>On a computer that stays on, on the same network as your cameras.</p>
+        <OsTabs options={['linux', 'macos', 'windows', 'unraid', 'ha']} value={os} onChange={setOs}/>
+        {installCommands.bridge[os] && <Copyable text={installCommands.bridge[os]} what="run"/>}
+        {(os === 'macos' || os === 'windows') && <p className="text-xs text-gray-500">Needs Docker Desktop{os === 'windows' ? '; run it in PowerShell' : ''}. Its network search can't see past Docker Desktop, so type the camera's address.</p>}
+        {os === 'unraid' && <p><b>Apps</b> → search <b>Chirp-Bridge</b> → Install → Apply.</p>}
+        {os === 'ha' && <p><a className="underline text-chirp-300" href={installCommands.homeAssistant} target="_blank" rel="noopener noreferrer">Add the Chirp repository to Home Assistant</a>, then install <b>Chirp Network Bridge</b>. Needs Home Assistant OS. It's a preview.</p>}
         <p className="text-xs text-gray-500">One bridge handles many cameras. Already running one for a single camera? Update it; the page comes with the new version.</p>
       </Step>
       <Step n={2} title="Open its page">

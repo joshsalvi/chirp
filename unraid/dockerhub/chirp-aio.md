@@ -31,14 +31,61 @@ Built for everyone from tinkerers to birders: a Raspberry Pi and a mic for one y
 
 ## Quick start
 
+<!-- install:chirp-aio -->
+**Linux**
+
 ```bash
-docker run -d --name chirp --network host \
+docker run -d --name chirp \
+  --restart unless-stopped \
+  --network host \
   -e CHIRP_SECRET_KEY="$(openssl rand -hex 32)" \
   -e CHIRP_GLOBAL_ADMIN_USERNAME=yourname \
+  -e CHIRP_AUTH_ENABLED=true \
+  -e TZ=America/New_York \
   -e CHIRP_PORT=8768 \
-  -v /path/to/chirp-data:/app/data \
+  -v /opt/chirp-data:/app/data \
   joshsalvi/chirp-aio:latest
 ```
+
+Chirp is at `http://localhost:8768` and the camera bridge at `http://localhost:8095`. From another device, use this computer's IP address in place of localhost.
+
+**macOS**
+
+```bash
+docker run -d --name chirp \
+  --restart unless-stopped \
+  -p 8768:8765 \
+  -p 8095:8095 \
+  --platform linux/amd64 \
+  -e CHIRP_SECRET_KEY="$(openssl rand -hex 32)" \
+  -e CHIRP_GLOBAL_ADMIN_USERNAME=yourname \
+  -e CHIRP_AUTH_ENABLED=true \
+  -e TZ=America/New_York \
+  -v chirp-data:/app/data \
+  joshsalvi/chirp-aio:latest
+```
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), turn on **Start Docker Desktop when you sign in** in its settings, and keep the computer from sleeping. Chirp is at `http://localhost:8768` and the camera bridge at `http://localhost:8095`. From another device, use this computer's IP address in place of localhost. The image is built for Intel and AMD. On an Apple silicon Mac it runs through emulation, which is slower and which we haven't tested.
+
+**Windows** (PowerShell)
+
+```powershell
+docker run -d --name chirp `
+  --restart unless-stopped `
+  -p 8768:8765 `
+  -p 8095:8095 `
+  --platform linux/amd64 `
+  -e CHIRP_SECRET_KEY="$((New-Guid).ToString('N'))$((New-Guid).ToString('N'))" `
+  -e CHIRP_GLOBAL_ADMIN_USERNAME=yourname `
+  -e CHIRP_AUTH_ENABLED=true `
+  -e TZ=America/New_York `
+  -v chirp-data:/app/data `
+  joshsalvi/chirp-aio:latest
+```
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), turn on **Start Docker Desktop when you sign in** in its settings, and keep the computer from sleeping. Chirp is at `http://localhost:8768` and the camera bridge at `http://localhost:8095`. From another device, use this computer's IP address in place of localhost. On Windows on Arm it runs through emulation, which we haven't tested.
+
+**Unraid:** Apps → search **Chirp-AIO** → Install → Apply.<!-- /install:chirp-aio -->
 
 - Chirp: `http://SERVER-IP:8768`
 - Camera bridge: `http://SERVER-IP:8095` (or Devices → Add a station → Camera)

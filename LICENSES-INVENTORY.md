@@ -25,5 +25,7 @@ release itself.
 | Caddy 2 + caddy-dns/cloudflare | HTTPS for Headscale | Apache 2.0 | Yes | |
 | supervisor | Runs the parts of chirp-aio-full | BSD-style (repoze) | Yes | |
 | tflite-runtime / pycoral | Station inference | Apache 2.0 | Yes | |
+| Lucide 0.363 icons | Line icons in the web app and on features.html (scripts/feature-icons) | ISC | Yes | |
+| Simple Icons 16.42 | Home Assistant, MQTT, Grafana, Prometheus, OBS, Docker, Unraid and Raspberry Pi logos on features.html (scripts/logos) | CC0 for the files; the logos stay their owners' trademarks | Only to say what Chirp works with | |
 | React, Vite, Tailwind, Recharts | Web app | MIT | Yes | |
 | FastAPI, SQLAlchemy, httpx | Server | MIT / BSD | Yes | |

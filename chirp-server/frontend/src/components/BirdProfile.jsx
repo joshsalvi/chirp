@@ -1754,12 +1754,14 @@ function WatchBirdButton({ name }) {
   }
   const on = watch && watch.mode !== 'off'
   const label = !watch ? 'Notify me' : ({ daily: 'Daily summary', both: 'Every time + daily', off: 'Disabled' }[watch.mode] || 'Notifying')
+  const short = { daily: 'Daily', both: 'Both' }[watch?.mode]   // phones: fits beside the two links
   return (
     <div className="relative ml-auto">
       <button className="btn-secondary inline-flex items-center gap-1.5" onClick={() => setOpen(o => !o)}
               aria-label={`Notifications for ${name}`}
               style={on ? { color: 'var(--accent-400)', borderColor: 'var(--accent-400)' } : undefined}>
-        {on ? <BellRing size={14}/> : <Bell size={14}/>} {label}
+        {on ? <BellRing size={14}/> : <Bell size={14}/>}
+        {short ? <><span className="sm:hidden">{short}</span><span className="hidden sm:inline">{label}</span></> : label}
       </button>
       {open && (
         <div className="absolute right-0 mt-1 z-30 rounded-xl overflow-hidden shadow-modal" style={{ background: 'var(--bg-card)', border: '1px solid var(--border-default)', minWidth: 200 }}>
@@ -1884,7 +1886,7 @@ export default function BirdProfile() {
 
   return (
     <div className="p-4 md:p-6 max-w-5xl space-y-6 animate-fade-in">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Link to="/library" state={{ from: '/library' }}
               className="btn-secondary inline-flex items-center gap-1.5">
           <ArrowLeft size={14}/> Life List

@@ -10,8 +10,46 @@ forwarding, no GPU; the server identifies the birds.
 
 Run one bridge, then manage every camera from its page:
 
-    docker run -d --name chirp-bridge --restart unless-stopped --network host \
-      -v /path/to/chirp-bridge-data:/data joshsalvi/chirp-bridge
+<!-- install:chirp-bridge -->
+**Linux**
+
+```bash
+docker run -d --name chirp-bridge \
+  --restart unless-stopped \
+  --network host \
+  -v /opt/chirp-bridge-data:/data \
+  joshsalvi/chirp-bridge:latest
+```
+
+Open `http://localhost:8095`. From another device, use this computer's IP address in place of localhost.
+
+**macOS**
+
+```bash
+docker run -d --name chirp-bridge \
+  --restart unless-stopped \
+  -p 8095:8095 \
+  -v chirp-bridge-data:/data \
+  joshsalvi/chirp-bridge:latest
+```
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), turn on **Start Docker Desktop when you sign in** in its settings, and keep the computer from sleeping. Open `http://localhost:8095`. From another device, use this computer's IP address in place of localhost. **Search this network** can't see past Docker Desktop, so type the camera's address; **Try the usual stream addresses** still works.
+
+**Windows** (PowerShell)
+
+```powershell
+docker run -d --name chirp-bridge `
+  --restart unless-stopped `
+  -p 8095:8095 `
+  -v chirp-bridge-data:/data `
+  joshsalvi/chirp-bridge:latest
+```
+
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), turn on **Start Docker Desktop when you sign in** in its settings, and keep the computer from sleeping. Open `http://localhost:8095`. From another device, use this computer's IP address in place of localhost. **Search this network** can't see past Docker Desktop, so type the camera's address; **Try the usual stream addresses** still works.
+
+**Unraid:** Apps → search **Chirp-Bridge** → Install → Apply.
+
+**Home Assistant OS (preview, not yet tested on a live install):** [add the Chirp repository](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fjoshsalvi%2Fchirp), or Settings → Apps → Install app → ⋮ → Repositories and add `https://github.com/joshsalvi/chirp`. Then install **Chirp Network Bridge**.<!-- /install:chirp-bridge -->
 
 1. Open `http://that-computer:8095` and set a password for the page.
 2. In Chirp: **Devices → Add a station → Camera or network mic → Make pairing code**. Paste the Chirp address and code into the page (works once, for 15 minutes).
@@ -49,7 +87,7 @@ filtering (drop the clip, keep the bird) is planned for the next release.
 
 ## Home Assistant (preview)
 
-Settings → Add-ons → Add-on Store → ⋮ → Repositories, add `https://github.com/joshsalvi/chirp`, then install **Chirp Network Bridge**. In its Configuration tab, add each camera (name, stream address, station key; optional `hours` and `duty`). It runs with host networking so `--discover` style lookups and LAN cameras work.
+Settings → Apps → Install app → ⋮ → Repositories (Apps were called add-ons before 2026.2), add `https://github.com/joshsalvi/chirp`, then install **Chirp Network Bridge**. In its Configuration tab, add each camera (name, stream address, station key; optional `hours` and `duty`). It runs with host networking so `--discover` style lookups and LAN cameras work.
 
 ## Upload format
 

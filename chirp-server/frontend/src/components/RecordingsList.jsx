@@ -460,7 +460,7 @@ export default function RecordingsList() {
     <div className="page-root flex flex-col" ref={scrollRef}>
 
       {/* Header */}
-      <div className="flex items-start justify-between gap-4 mb-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 mb-4">
         <div>
           <h1 className="section-title">
             {filterIsBat === true ? 'Bat Detections'
@@ -471,7 +471,7 @@ export default function RecordingsList() {
             {!loading && `${recordings.length} on page ${page + 1}`}
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center gap-2 max-w-full flex-wrap">
           {/* View mode toggle */}
           <div className="flex items-center rounded-lg overflow-hidden" style={{ border: '1px solid var(--border-subtle)', height: 34 }}>
             <button

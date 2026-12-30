@@ -1,3 +1,15 @@
+## 0.8.1.b — 2026-12-29 — ENHANCEMENT — Setup commands for every system, compare page on phones
+
+- ourchirp.com reads more plainly, says that hosted sites are free, and has a clearer place to start: the demo, Chirp Live or your yard.
+- The features page has fewer, larger screenshots, with icons and logos for the rest.
+- Setup guide, Docker Hub pages and Devices → Add a station: Docker commands for Linux, macOS and Windows next to Unraid, with a copy button. The camera bridge also has Home Assistant steps and a link that adds it.
+- The setup guide installs the server from the ready-made image; downloading and building the code is no longer needed.
+- Bird pages no longer slide sideways on phones when a bird's notifications are set to daily or both.
+- Recordings no longer slides sideways on narrow phones (375 px and under).
+- Docker Hub quick starts now use the port they mention (8768).
+- Containers set to another port (`CHIRP_PORT`) no longer show as unhealthy.
+- ourchirp.com/compare on a phone shows Chirp against one product at a time: pick it at the top, and each row's label sits above its two answers. No sideways scrolling.
+
 ## 0.8.1.a — 2026-12-29 — FEATURE — Share to BirdWeather, import from BirdNET-Go
 
 - Settings → Integrations → Share to BirdWeather: sends your stations' detections to your BirdWeather station every 5 minutes. Off until you turn it on; sending the sound is a separate choice.
