@@ -1,3 +1,10 @@
+## 0.8.1.c — 2026-12-30 — ENHANCEMENT — A simpler website, easier to get around on phones
+
+- The About page on ourchirp.com is shorter, with one place to start and one button per choice. The request form opens when you ask for it.
+- Every public page has the same menu, and phones get a Menu button.
+- About no longer slides sideways on phones, and the Apple Watch picture has its proper shape.
+- The AI note on a bird page gives the same count as the top of the page. It counted detections under your display confidence and left out Haikubox.
+
 ## 0.8.1.b — 2026-12-29 — ENHANCEMENT — Setup commands for every system, compare page on phones
 
 - ourchirp.com reads more plainly, says that hosted sites are free, and has a clearer place to start: the demo, Chirp Live or your yard.

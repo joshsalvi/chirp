@@ -195,30 +195,18 @@ class BirdLikelihood(BaseModel):
 
 
 def profile_to_out(profile: BirdProfile, db: Session) -> BirdProfileOut:
-    # Detection stats — filter by min_confidence_display so counts match what the
-    # user sees in the recordings list and on the dashboard.
-    from sqlalchemy import distinct as _distinct
-    _s_check = _get_app_settings(db)
-    _show_del  = bool(getattr(_s_check, 'show_deleted_detections', False)) if _s_check else False
-    _min_conf  = float(getattr(_s_check, 'min_confidence_display', 0.0) or 0.0) if _s_check else 0.0
-    _deleted_filter = Recording.deleted_at.is_(None) if not _show_del else Recording.id.isnot(None)
-    _stats_base = (
+    from ..services.profile_summary import species_filters
+    stats = (
         db.query(
-            func.count(_distinct(Detection.id)).label("count"),
+            func.count(Detection.id).label("count"),
             func.avg(Detection.confidence).label("avg_conf"),
             func.max(Detection.confidence).label("max_conf"),
             func.max(Recording.trigger_timestamp).label("last_seen"),
         )
         .join(Recording, Detection.recording_id == Recording.id)
-        .filter(_deleted_filter if _deleted_filter is not True else Recording.id.isnot(None))
-        .filter(
-            (Detection.label == profile.label) |
-            (Detection.common_name == profile.common_name)
-        )
+        .filter(*species_filters(db, profile))
+        .first()
     )
-    if _min_conf > 0:
-        _stats_base = _stats_base.filter(Detection.confidence >= _min_conf)
-    stats = _stats_base.first()
 
     photo_url = None
     has_local = False

@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://ourchirp.com/about-img/nest-hero.jpg">
 <meta name="apple-itunes-app" content="app-id=6820995435">
 <style>:where(img[width][height]){height:auto}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much will it cost?","acceptedAnswer":{"@type":"Answer","text":"We don't know yet. People on the waitlist will hear first."}},{"@type":"Question","name":"Will it work with my own Chirp server?","acceptedAnswer":{"@type":"Answer","text":"Yes. Chirp Nest runs the same station software as a Raspberry Pi station, so it works with ourchirp.com or a server you run."}},{"@type":"Question","name":"What do I need at home?","acceptedAnswer":{"@type":"Answer","text":"Wi-Fi that reaches the spot and a USB-C power supply, or a PoE switch or injector for the Ethernet version."}},{"@type":"Question","name":"Can it run on solar?","acceptedAnswer":{"@type":"Answer","text":"The roof and sides have mounting points for a solar kit. We'll share details once it's been tested."}},{"@type":"Question","name":"Will it hear bats?","acceptedAnswer":{"@type":"Answer","text":"Chirp Nest+ will. The standard Chirp Nest is tuned for birds."}},{"@type":"Question","name":"Do the pictures show the final design?","acceptedAnswer":{"@type":"Answer","text":"It's the design we're building and testing, so expect a few details to change before it ships."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Menu","acceptedAnswer":{"@type":"Answer","text":"Features Compare Apps Set up User guide Help Try the demo"}},{"@type":"Question","name":"How much will it cost?","acceptedAnswer":{"@type":"Answer","text":"We don't know yet. People on the waitlist will hear first."}},{"@type":"Question","name":"Will it work with my own Chirp server?","acceptedAnswer":{"@type":"Answer","text":"Yes. Chirp Nest runs the same station software as a Raspberry Pi station, so it works with ourchirp.com or a server you run."}},{"@type":"Question","name":"What do I need at home?","acceptedAnswer":{"@type":"Answer","text":"Wi-Fi that reaches the spot and a USB-C power supply, or a PoE switch or injector for the Ethernet version."}},{"@type":"Question","name":"Can it run on solar?","acceptedAnswer":{"@type":"Answer","text":"The roof and sides have mounting points for a solar kit. We'll share details once it's been tested."}},{"@type":"Question","name":"Will it hear bats?","acceptedAnswer":{"@type":"Answer","text":"Chirp Nest+ will. The standard Chirp Nest is tuned for birds."}},{"@type":"Question","name":"Do the pictures show the final design?","acceptedAnswer":{"@type":"Answer","text":"It's the design we're building and testing, so expect a few details to change before it ships."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Chirp","item":"https://ourchirp.com/about"},{"@type":"ListItem","position":2,"name":"Chirp Nest","item":"https://ourchirp.com/nest.html"}]}</script>
 <!-- /seo -->
 <style>
@@ -94,20 +94,65 @@
   h1, h2, h3, .top .brand { font-family: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; font-weight: 600; letter-spacing: -.01em; }
   .top .brand { font-size: 21px; }
 </style>
-<script src="site.js?v=0.8.1.b"></script>
+<script src="site.js?v=0.8.1.c"></script>
 </head>
 <body>
+<!-- site-nav (scripts/site-nav.py) -->
+<style>
+  html { scroll-padding-top: 76px; }
+  .sitenav { position: sticky; top: 0; z-index: 20; background: #0a160c; border-bottom: 1px solid rgba(245,239,230,.09);
+             padding-top: env(safe-area-inset-top); font: 15px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+  .sitenav.still { position: static; }
+  .sitenav .in { max-width: 1120px; margin: 0 auto; padding: 0 20px; height: 60px; display: flex; align-items: center; gap: 22px; }
+  .sitenav a { color: #d8d1c5; text-decoration: none; white-space: nowrap; }
+  .sitenav a:hover { color: #f5efe6; }
+  .sitenav a.on { color: #fbbf24; }
+  .sitenav a.home { display: flex; align-items: center; gap: 10px; margin-right: auto; color: #f5efe6;
+                    font: 600 21px/1 ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  .sitenav a.home img { width: 34px; height: 34px; margin: 0; }
+  .sitenav a.in-btn { background: #fbbf24; color: #1a1405; font-weight: 600; border-radius: 999px; padding: 11px 18px; }
+  .sitenav details { display: none; position: relative; border: 0; margin: 0; padding: 0; }
+  .sitenav summary { list-style: none; cursor: pointer; color: #f5efe6; font-size: 15px; font-weight: 600; padding: 11px 16px; border: 1px solid rgba(245,239,230,.2); border-radius: 999px; }
+  .sitenav summary::-webkit-details-marker { display: none; }
+  .sitenav details summary::after { content: none !important; }
+  .sitenav details[open] summary { background: rgba(245,239,230,.1); }
+  .sitenav .drop { position: absolute; right: 0; top: calc(100% + 9px); width: 230px; padding: 8px; background: #13261a;
+                   border: 1px solid rgba(245,239,230,.16); border-radius: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.6); }
+  .sitenav .drop a { display: block; padding: 13px 14px; font-size: 16.5px; border-radius: 12px; }
+  .sitenav .drop a:hover { background: rgba(245,239,230,.06); }
+  @media (max-width: 860px) { .sitenav .wide { display: none; } .sitenav details { display: block; } .sitenav .in { gap: 10px; } }
+</style>
+<div class="sitenav" role="navigation" aria-label="Chirp">
+  <div class="in">
+    <a class="home" href="about"><img width="34" height="34" src="logo.svg" alt="">Chirp</a>
+    <a class="wide" href="features.html">Features</a>
+    <a class="wide" href="compare.html">Compare</a>
+    <a class="wide" href="apps.html">Apps</a>
+    <a class="wide" href="setup.html">Set up</a>
+    <a class="wide" href="guide.html">User guide</a>
+    <a class="wide" href="support.html">Help</a>
+    <details>
+      <summary>Menu</summary>
+      <div class="drop">
+        <a href="features.html">Features</a>
+        <a href="compare.html">Compare</a>
+        <a href="apps.html">Apps</a>
+        <a href="setup.html">Set up</a>
+        <a href="guide.html">User guide</a>
+        <a href="support.html">Help</a>
+        <a href="/demo">Try the demo</a>
+      </div>
+    </details>
+    <a class="in-btn" href="/login">Sign in</a>
+  </div>
+</div>
+<!-- /site-nav -->
 <div class="wrap">
-  <nav class="top">
-    <a class="brand" href="about"><img width="100" height="100" src="logo.svg" alt="">Chirp</a>
-    <a href="about">About</a><a href="apps.html">Apps</a><a href="setup.html">Build a station</a><a href="/demo">Demo</a>
-  </nav>
-
   <header>
     <span class="soon">Coming soon</span>
     <h1>Chirp Nest: a listening station<br>that <em>lives outside</em>.</h1>
     <p class="lede">It looks like a birdhouse, but there's no door and nobody lives in it. Mount it on a post, wall or tree, plug in one cable, and leave it alone. It listens day and night, all year, and the birds show up in the Chirp app.</p>
-    <div class="hero"><img width="1600" height="709" src="about-img/nest-hero.webp?v=0.8.1.b.2" alt="Chirp Nest in its two shapes: a gable-roof birdhouse and a shed-roof birdhouse, forest green with amber roofs and a frosted round window"></div>
+    <div class="hero"><img width="1600" height="709" src="about-img/nest-hero.webp?v=0.8.1.c.2" alt="Chirp Nest in its two shapes: a gable-roof birdhouse and a shed-roof birdhouse, forest green with amber roofs and a frosted round window"></div>
     <div class="cta">
       <a class="btn btn-primary" href="#waitlist">Join the waitlist</a>
       <a class="btn btn-ghost" href="/demo">See it in the demo</a>
@@ -139,8 +184,8 @@
     <h2>A classic gable or a shed roof.</h2>
     <p>Both come in Chirp's forest green with an amber roof, with a frosted round window. The status light behind it stays off unless you need it: press the button and it lights for half a minute to show the Nest is working. It also lights during setup or if something needs attention, so nothing glows in the yard at night.</p>
     <div class="grid2">
-      <figure><img width="900" height="843" src="about-img/nest-gable-front.webp?v=0.8.1.b.2" alt="Gable-roof Chirp Nest from the front" loading="lazy"><figcaption><b>Gable</b> · the classic birdhouse, with a shingled roof.</figcaption></figure>
-      <figure><img width="900" height="776" src="about-img/nest-shed-front.webp?v=0.8.1.b.2" alt="Shed-roof Chirp Nest from the front" loading="lazy"><figcaption><b>Shed roof</b> · one wide roof plane, ready for add-ons on top.</figcaption></figure>
+      <figure><img width="900" height="843" src="about-img/nest-gable-front.webp?v=0.8.1.c.2" alt="Gable-roof Chirp Nest from the front" loading="lazy"><figcaption><b>Gable</b> · the classic birdhouse, with a shingled roof.</figcaption></figure>
+      <figure><img width="900" height="776" src="about-img/nest-shed-front.webp?v=0.8.1.c.2" alt="Shed-roof Chirp Nest from the front" loading="lazy"><figcaption><b>Shed roof</b> · one wide roof plane, ready for add-ons on top.</figcaption></figure>
     </div>
   </section>
 
@@ -161,8 +206,8 @@
     <div class="eyebrow">Made to grow</div>
     <h2>Mount it anywhere, add to it later.</h2>
     <div class="grid2">
-      <figure><img width="890" height="900" src="about-img/nest-gable-back.webp?v=0.8.1.b.2" alt="Back of the gable Chirp Nest with its mounting plate and threaded mounting points" loading="lazy"><figcaption>A back plate fits walls and fences, and strap slots fit posts and trees. A standard camera thread sits underneath.</figcaption></figure>
-      <figure><img width="883" height="900" src="about-img/nest-shed-back.webp?v=0.8.1.b.2" alt="Back of the shed-roof Chirp Nest with a panel accessory on the roof" loading="lazy"><figcaption>Threaded mounting points on the sides and roof are ready for accessories we're planning, such as a feeder arm and a solar kit.</figcaption></figure>
+      <figure><img width="890" height="900" src="about-img/nest-gable-back.webp?v=0.8.1.c.2" alt="Back of the gable Chirp Nest with its mounting plate and threaded mounting points" loading="lazy"><figcaption>A back plate fits walls and fences, and strap slots fit posts and trees. A standard camera thread sits underneath.</figcaption></figure>
+      <figure><img width="883" height="900" src="about-img/nest-shed-back.webp?v=0.8.1.c.2" alt="Back of the shed-roof Chirp Nest with a panel accessory on the roof" loading="lazy"><figcaption>Threaded mounting points on the sides and roof are ready for accessories we're planning, such as a feeder arm and a solar kit.</figcaption></figure>
     </div>
   </section>
 

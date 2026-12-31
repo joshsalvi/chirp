@@ -275,10 +275,6 @@ def head(title, desc, path, image):
 </head>
 <body>
 <div class="wrap">
-  <nav class="top">
-    <a class="brand" href="about"><img width="100" height="100" src="logo.svg" alt="">Chirp</a>
-    <a href="about">About</a><a href="features.html"{' class="on"' if path == 'features.html' else ''}>Features</a><a href="compare.html"{' class="on"' if path == 'compare.html' else ''}>Compare</a><a href="apps.html">Apps</a><a href="setup.html">Build a station</a><a href="/demo">Demo</a>
-  </nav>
 """
 
 

@@ -17,14 +17,26 @@ from .ai_providers import get_feature_config, call_chat_completion
 logger = logging.getLogger("chirp.profile_summary")
 
 
+def species_filters(db, profile) -> list:
+    """Which detections count as this bird: the same ones for the count at the
+    top of its page and for the AI note, so the two agree. Needs Detection
+    joined to Recording."""
+    from ..models import AppSettings, Detection, Recording
+    s = db.query(AppSettings).filter(AppSettings.id == 1).first()
+    out = [(Detection.label == profile.label) | (Detection.common_name == profile.common_name)]
+    if not getattr(s, "show_deleted_detections", False):
+        out.append(Recording.deleted_at.is_(None))
+    floor = float(getattr(s, "min_confidence_display", 0.0) or 0.0)
+    if floor > 0:
+        out.append(Detection.confidence >= floor)
+    return out
+
+
 def _gather_species_data(db, profile) -> dict:
-    """Real detection history for this one species — first/last seen,
-    total count, monthly pattern if available — so the model is grounded
-    in what's actually in this yard's data rather than inventing specifics."""
+    """First and last heard, and the count shown on the page, for the AI note."""
     from ..models import Recording, Detection
     from sqlalchemy import func
 
-    non_hb_filter = Recording.haikubox_detection_id.is_(None)
     row = (
         db.query(
             func.min(Recording.trigger_timestamp).label("first_dt"),
@@ -32,9 +44,7 @@ def _gather_species_data(db, profile) -> dict:
             func.count(Detection.id).label("n"),
         )
         .join(Recording, Detection.recording_id == Recording.id)
-        .filter(Detection.common_name == profile.common_name)
-        .filter(Recording.deleted_at.is_(None))
-        .filter(non_hb_filter)
+        .filter(*species_filters(db, profile))
         .first()
     )
 
