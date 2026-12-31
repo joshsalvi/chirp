@@ -49,6 +49,7 @@ WINDOW_DAYS = 14
 PER_DAY = 12
 MIN_CONF = 0.8          # of the best bird in a recording
 MIN_CLARITY = 15.0      # dB, the call above the quiet parts (_clarity)
+QUIET_DAY = 6, 0.65, 8.0  # a day with fewer than 6 clear ones is filled from the next best (confidence, dB)
 KEEP_CONF = 0.5         # weaker guesses in a chosen recording are left out
 DEMO_NAME = "Chirp Demo"
 DEMO_USER = "chirp-demo"
@@ -157,20 +158,25 @@ def _pick(src, min_conf: float):
     for r in src.query(Recording).filter(Recording.trigger_timestamp >= since, *usable).yield_per(500):
         dets = ok(r)
         best = max(dets, key=lambda d: d.confidence) if dets else None
-        if best and best.confidence >= MIN_CONF:
+        if best and best.confidence >= QUIET_DAY[1]:
             day = r.trigger_timestamp.replace(tzinfo=ZoneInfo("UTC")).astimezone(tz).date()
             by_day[day].append((best.confidence, len({d.common_name for d in dets}), r.id, r.wav_path, best))
     recent = []
     for day, rows in sorted(by_day.items()):
         rows.sort(key=lambda x: -x[0])
-        clear = [(c, x) for x in rows[:80] if (c := _clarity(x[3], x[4])) >= MIN_CLARITY]
-        # Best first, but no bird takes more than a third of the day.
-        clear.sort(key=lambda t: -(t[0] + 40 * t[1][0]))
+        rated = [(c, x) for x in rows[:150] if (c := _clarity(x[3], x[4])) >= QUIET_DAY[2]]
+        rated.sort(key=lambda t: -(t[0] + 40 * t[1][0]))
         taken, count = [], defaultdict(int)
-        for _, x in clear:
-            if len(taken) < PER_DAY and count[x[4].common_name] < PER_DAY // 3:
-                taken.append(x[2])
-                count[x[4].common_name] += 1
+
+        def take(some, up_to):
+            # Best first, but no bird takes more than a third of the day.
+            for _, x in some:
+                if len(taken) < up_to and x[2] not in taken and count[x[4].common_name] < PER_DAY // 3:
+                    taken.append(x[2])
+                    count[x[4].common_name] += 1
+
+        take([t for t in rated if t[0] >= MIN_CLARITY and t[1][0] >= MIN_CONF], PER_DAY)
+        take(rated, QUIET_DAY[0])
         recent += taken
 
     # Each species' clearest earlier recording, for history.

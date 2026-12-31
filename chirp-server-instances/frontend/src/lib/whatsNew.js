@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.9.2.a',
+  version: '0.9.2.c',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.9.0.a',
@@ -41,6 +41,8 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.9.2.c', summary: 'The About page and Learn guides on ourchirp.com are rewritten.' },
+    { version: '0.9.2.b', summary: 'The demo has recordings on more days.' },
     { version: '0.9.2.a', summary: 'Stations say when they have no microphone, can join Tailscale by themselves, and can be deleted and set up again anywhere.' },
     { version: '0.9.1.b', summary: 'Setting up a new Raspberry Pi works again, and newer Pis show up in the list.' },
     { version: '0.9.1.a', summary: 'A station you already have can find a new Raspberry Pi on its network and set it up for you.' },

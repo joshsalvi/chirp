@@ -1,3 +1,12 @@
+## 0.9.2.c — 2026-12-31 — ENHANCEMENT — About and Learn, rewritten
+
+- The About page and the Learn guides are rewritten, with the story of why Chirp exists and more examples from a Massachusetts yard.
+- The spectrogram guide has a new section on texture.
+
+## 0.9.2.b — 2026-12-31 — BUGFIX — Fuller days in the demo
+
+- The demo has at least six recordings on most days, so today isn't empty.
+
 ## 0.9.2.a — 2026-12-31 — FEATURE — Clearer stations, and a website in plain words
 
 - A station with no microphone says so on the Devices page. Before, it restarted over and over and only showed "Config pending".
