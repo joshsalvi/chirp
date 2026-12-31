@@ -13,9 +13,14 @@ import soundfile as sf
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def _wav(path):
+def _wav(path, hz=3000, level=0.5):
+    """10 s of quiet noise with two short calls near the start."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    sf.write(path, np.zeros(480000, dtype=np.float32), 48000)    # 10 s
+    x = np.random.default_rng(1).normal(0, 0.002, 480000)
+    t = np.arange(12000) / 48000
+    for at in (24000, 72000):
+        x[at:at + 12000] += level * np.sin(2 * np.pi * hz * t)
+    sf.write(path, x.astype(np.float32), 48000)
     return path
 
 
@@ -44,18 +49,22 @@ def source():
     s.smtp_password, s.anthropic_api_key, s.haikubox_serial, s.ebird_api_key = "pw", "sk-x", "HB1", "ebird"
     s.daily_summary_text = "A busy morning in Natick."
     db.add(Device(id="dev1", name="Yard", ip_address="192.168.1.50", ssh_username="pi", ssh_password="secret",
-                  hostname="chirp-yard", tailscale_ip="100.1.2.3", platform="pi5", mic_count=2))
+                  hostname="chirp-yard", tailscale_ip="100.1.2.3", platform="Raspberry Pi 5", api_key_id="k1", mic_count=2))
+    db.add(Device(id="cam1", name="Feeder camera", platform="Chirp Network Bridge", api_key_id="k2"))
     now = datetime.utcnow()
     audio = os.path.join(settings.recordings_dir, "src")
     rows = [("r-new", now - timedelta(days=2), "Blue Jay", 0.9),
             ("r-new2", now - timedelta(days=3, hours=4), "Northern Cardinal", 0.8),
             ("r-voice", now - timedelta(days=1), "Human_Human", 0.9),
-            ("r-old", now - timedelta(days=200), "Blue Jay", 0.7),
-            ("r-old2", now - timedelta(days=150), "Barred Owl", 0.6),
+            ("r-old", now - timedelta(days=200), "Blue Jay", 0.85),
+            ("r-old2", now - timedelta(days=150), "Barred Owl", 0.9),
+            ("r-cam", now - timedelta(days=2), "Tufted Titmouse", 0.95),
+            ("r-faint", now - timedelta(days=2), "House Finch", 0.95),
+            ("r-unsure", now - timedelta(days=2), "Song Sparrow", 0.6),
             ("r-weak", now - timedelta(days=1, hours=2), "Blue Jay", 0.05)]
     for rid, ts, sp, conf in rows:
-        db.add(Recording(id=rid, filename=f"{rid}.wav", wav_path=_wav(os.path.join(audio, f"{rid}.wav")),
-                         trigger_timestamp=ts, created_at=ts, duration_seconds=12, device_id="dev1", latitude=42.28, longitude=-71.35,
+        db.add(Recording(id=rid, filename=f"{rid}.wav", wav_path=_wav(os.path.join(audio, f"{rid}.wav"), 400 if "Owl" in sp else 3000, 0.001 if rid == "r-faint" else 0.5),
+                         trigger_timestamp=ts, created_at=ts, duration_seconds=12, device_id="cam1" if rid == "r-cam" else "dev1", latitude=42.28, longitude=-71.35,
                          place_name="12 Elm St", notes="private note", processing_status="done"))
         db.add(Detection(id=f"d-{rid}", recording_id=rid, common_name=sp, label=f"x_{sp}", confidence=conf,
                          start_time=0, end_time=3, source="device"))
@@ -97,7 +106,8 @@ def test_build_copies_birds_and_scrubs_the_rest(demo):
 
     db = _demo_db(demo)
     ids = {r.id for r in db.query(Recording)}
-    # Recent birds; each species' first recording; no voices, no weak-only.
+    # Recent birds and an earlier recording per species: only the Pi's own,
+    # sure and clear. No voices, cameras, faint calls or guesses.
     assert ids == {"r-new", "r-old", "r-old2"}
     for r in db.query(Recording):
         assert r.wav_path.startswith(os.path.join(D._demo_dir(demo), "audio")) and os.path.exists(r.wav_path)

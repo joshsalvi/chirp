@@ -23,18 +23,16 @@ import logging
 import os
 import re
 import shutil
-import socket
 import subprocess
 import tempfile
 import threading
 import time
-from concurrent.futures import ThreadPoolExecutor
-from typing import Callable, List, Optional
+from typing import Callable, Optional
+
+from .pi_scan import find_pis, network_of
 
 logger = logging.getLogger("chirp.setup_helper")
 
-# Raspberry Pi's registered network-card prefixes.
-PI_MACS = ("b8:27:eb", "dc:a6:32", "e4:5f:01", "28:cd:c1", "d8:3a:dd", "2c:cf:67", "88:a2:9e")
 KEY_SECONDS = 30 * 60
 FOLLOW_SECONDS = 60 * 60
 USER_RE = re.compile(r"^[a-z_][a-z0-9_-]{0,31}$")
@@ -43,48 +41,6 @@ FILE_RE = re.compile(r"^[a-z]+\.sh$")
 
 class Problem(Exception):
     """Something to show the admin as it is."""
-
-
-def _port_open(ip: str, port: int = 22, timeout: float = 1.2) -> bool:
-    try:
-        with socket.create_connection((ip, port), timeout=timeout):
-            return True
-    except OSError:
-        return False
-
-
-def _name(ip: str) -> Optional[str]:
-    try:
-        return socket.gethostbyaddr(ip)[0]
-    except OSError:
-        return None
-
-
-def neighbours(arp: str = "/proc/net/arp") -> dict:
-    """{address: network-card address} this machine has talked to."""
-    out = {}
-    with open(arp) as f:
-        for line in f.read().splitlines()[1:]:
-            p = line.split()
-            if len(p) >= 4 and p[2] != "0x0":
-                out[p[0]] = p[3].lower()
-    return out
-
-
-def network_of(local_ip: str) -> ipaddress.IPv4Network:
-    return ipaddress.ip_network(f"{local_ip}/24", strict=False)
-
-
-def find_pis(local_ip: str) -> List[dict]:
-    """Trying port 22 on every address also fills the neighbour table, which
-    then tells which of them are Raspberry Pis."""
-    hosts = [str(h) for h in network_of(local_ip).hosts() if str(h) != local_ip]
-    with ThreadPoolExecutor(64) as pool:
-        ssh = dict(zip(hosts, pool.map(_port_open, hosts)))
-        known = neighbours()
-        pis = [h for h in hosts if known.get(h, "").startswith(PI_MACS)]
-        names = dict(zip(pis, pool.map(_name, pis)))
-    return [{"ip": h, "hostname": names[h], "ssh": ssh[h]} for h in pis]
 
 
 def check_target(ip: str, local_ip: str) -> str:

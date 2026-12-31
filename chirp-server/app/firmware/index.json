@@ -1,5 +1,30 @@
 [
  {
+  "version": "1.6.2",
+  "file": "chirp-device-1.6.2.tar.gz",
+  "sha256": "ac35036b97072e595d5bb0e2a1b442ba5440c6c93e77f1e267cea4032d752ea2",
+  "size": 236364,
+  "date": "2026-12-31",
+  "title": "Waits for a microphone",
+  "notes": [
+   "Without a microphone the station stays online and starts by itself once one is plugged in.",
+   "Reports why it can't start listening, and shows zero mics when there are none.",
+   "Joins a Tailscale network when the server offers a key, and leaves it when the station moves to another server."
+  ]
+ },
+ {
+  "version": "1.6.1",
+  "file": "chirp-device-1.6.1.tar.gz",
+  "sha256": "d0b93e6dbc5df92941d0ae71202202469e725b53cc52e30c131169a1aa20d781",
+  "size": 233769,
+  "date": "2026-12-31",
+  "title": "Installs on Python 3.13",
+  "notes": [
+   "Installs two packages BirdNET needs that Python 3.13 and newer libraries stopped including.",
+   "Finds newer Raspberry Pis when setting up another station."
+  ]
+ },
+ {
   "version": "1.6.0",
   "file": "chirp-device-1.6.0.tar.gz",
   "sha256": "8bf1088aa2a3b3a09e1e46d1635934cdbd0f3c1076719ad5697e8699990d04f9",

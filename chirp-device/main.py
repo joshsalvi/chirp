@@ -319,8 +319,11 @@ def main():
     # to None here gives the name a bound value immediately, so the early
     # callback hits the `is None` check instead of raising.
     watcher = None
+    waiting_for_mic = False
 
     def on_config_update(merged_config):
+        if watcher is None and waiting_for_mic:
+            return   # BirdWatcher is built from the merged config once there's a mic
         if watcher is None:
             # BirdWatcher not started yet. Reported directly: returning
             # cleanly here (no exception) meant server_sync.py's
@@ -370,6 +373,19 @@ def main():
     sync._active_backend_getter = active_backend_getter
     sync.start()
 
+    # No microphone yet: stay up, tell the server, and look every 15 seconds.
+    from chirp.audio import look_again, microphones
+    if not microphones(config):
+        logger.warning("No microphone found. Plug in a USB microphone; Chirp starts listening by itself. Checking every 15 seconds.")
+        waiting_for_mic = True
+        sync.set_problem("no_microphone")
+        while not microphones(config):
+            time.sleep(15)
+            look_again()
+        logger.info("Microphone found: %s", microphones(config)[0].name)
+        waiting_for_mic = False
+        sync.set_problem(None)
+
     if sync.is_paired():
         config = sync.get_merged_config()
 
@@ -403,7 +419,7 @@ def main():
         watcher._display = display if display_active else None
         watcher._zigbee  = zigbee
     except Exception as e:
-        logger.critical("Init failed: %s", e); sys.exit(1)
+        logger.critical("Init failed: %s", e); sync.report_and_wait(str(e)); sys.exit(1)
 
     # ── Local status server ──────────────────────────────────────────────────
     # Exposes live mic levels already captured by watcher._audio / watcher._bat_detector
@@ -464,7 +480,7 @@ def main():
     try:
         watcher.start()
     except RuntimeError as e:
-        logger.critical("Startup failed: %s", e); sys.exit(1)
+        logger.critical("Startup failed: %s", e); sync.report_and_wait(str(e)); sys.exit(1)
 
     # Log ReSpeaker info after start
     try:

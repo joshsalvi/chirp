@@ -12,6 +12,8 @@ soxr>=0.3.7             # streaming resampler for night audio (also a librosa de
 
 # BirdNET-Analyzer (bird call identification)
 birdnetlib>=0.9.0
+audioop-lts>=0.2.1; python_version >= "3.13"   # Python 3.13 dropped audioop, which birdnetlib needs (through pydub)
+audioread>=3.0.1         # birdnetlib imports it but doesn't ask for it; librosa stopped bringing it in 1.x
 
 # TFLite inference runtime
 # tflite-runtime has wheels for Python 3.9–3.11 on aarch64.

@@ -623,6 +623,8 @@ export const api = {
     install: (body) => request('/stations/install', { method: 'POST', body: JSON.stringify(body) }),
     installStatus: (job) => request(`/stations/install/${job}`),
     // Through a station on the same network as the new Pi.
+    tailnet: (id) => request(`/stations/${id}/tailnet`),
+    joinTailnet: (id, body = {}) => request(`/stations/${id}/tailnet`, { method: 'POST', body: JSON.stringify(body) }),
     findThrough: (id) => request(`/stations/${id}/find`, { method: 'POST' }),
     installThrough: (id, body) => request(`/stations/${id}/install`, { method: 'POST', body: JSON.stringify(body) }),
     task: (id) => request(`/stations/tasks/${id}`),

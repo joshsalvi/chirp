@@ -394,8 +394,8 @@ function DeviceLogs() {
     if (!selectedId) return
     // Read credentials synchronously from managed_config (don't rely on setState flush)
     const dev = devices.find(d => d.id === selectedId)
-    const storedUser = dev?.managed_config?.ssh_user     || 'pi'
-    const storedPass = dev?.managed_config?.ssh_password || ''
+    const storedUser = dev?.ssh_username || 'pi'
+    const storedPass = ''   // the server uses the saved one
     // Update displayed fields for the password prompt (if it appears)
     setSshUser(storedUser)
     setSshPassword(storedPass)

@@ -166,6 +166,23 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
         self._send_json(200, {"nodes": nodes})
 
+    def do_POST(self):
+        """A key for one new station: works once, within an hour."""
+        if self.path != "/station-key":
+            self._send_json(404, {"error": "not found"})
+            return
+        expected_key = _read_api_key()
+        if not expected_key or self.headers.get("Authorization", "") != f"Bearer {expected_key}":
+            self._send_json(401, {"error": "unauthorized"})
+            return
+        ok, out = _cli("preauthkeys", "create", "--user", "chirp", "--expiration", "1h")
+        words = out.split() if ok else []
+        key = next((w for w in reversed(words) if re.fullmatch(r"[A-Za-z0-9_-]{20,}", w)), None)
+        if not key:
+            self._send_json(503, {"error": "headscale didn't make a key"})
+            return
+        self._send_json(200, {"key": key})
+
     def log_message(self, format, *args):
         # Keep this container's own logs focused on headscale itself,
         # not every poll from Global Admin's Network tab.

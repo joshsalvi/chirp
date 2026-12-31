@@ -40,6 +40,7 @@ response shape against a real running instance and adjust here if a
 field genuinely isn't showing up.
 """
 import logging
+import os
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -69,6 +70,34 @@ def _get(field, *names, default=None):
         if name in field:
             return field[name]
     return default
+
+
+LOGIN_SERVER_ENV = "CHIRP_TAILSCALE_LOGIN_SERVER"
+
+
+def _login_server() -> str:
+    """The address stations use: the one this server signs in to."""
+    from . import device_net
+    m = device_net._ts_manager
+    return ((m.login_server if m else "") or os.environ.get(LOGIN_SERVER_ENV, "")).rstrip("/")
+
+
+def can_make_keys() -> bool:
+    return bool(_read_api_key() and _login_server().startswith("https://"))
+
+
+def make_key() -> dict:
+    """A key for one station: it works once, within the hour. Returns
+    {"auth_key", "login_server"} or {"error"}."""
+    try:
+        r = httpx.post(f"{HEADSCALE_API_BASE}/station-key", headers={"Authorization": f"Bearer {_read_api_key()}"}, timeout=20.0)
+        key = r.json().get("key") if r.status_code == 200 else None
+    except Exception as e:  # noqa: BLE001
+        logger.warning("Headscale didn't make a station key: %s", e)
+        key = None
+    if not key:
+        return {"error": "Headscale didn't give out a key. Check that its container is running and up to date."}
+    return {"auth_key": key, "login_server": _login_server()}
 
 
 def get_nodes() -> dict:

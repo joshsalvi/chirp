@@ -90,6 +90,13 @@ async def lifespan(app: FastAPI):
     from .services import station_updates as _station_updates
     _station_updates.keep_copies()
     init_db()
+    try:
+        from .api.devices import move_logins_out_of_config
+        from .database import SessionLocal as _SL
+        with _SL() as _d:
+            move_logins_out_of_config(_d)
+    except Exception as _e:
+        logger.warning("Could not move station logins: %s", _e)
     logger.info("Chirp Server starting on %s:%d", settings.host, settings.port)
     # Clear any mangled IP addresses stored by the old IPv6 port-stripping bug.
     # A valid stored IP must be either a dotted-quad IPv4 or empty.

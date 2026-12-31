@@ -177,6 +177,8 @@ async def lifespan(app: FastAPI):
             elif not _s.auth_enabled:
                 _s.auth_enabled = True
                 _idb.commit()
+            from .api.devices import move_logins_out_of_config
+            move_logins_out_of_config(_idb)
         except Exception as _e:
             logger.warning("auth_enabled fix-up failed for instance %s (%s): %s", _inst.id, _inst.name, _e)
 

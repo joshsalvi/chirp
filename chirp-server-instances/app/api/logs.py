@@ -206,8 +206,8 @@ def get_device_log(
     if not ssh_password or not ssh_user:
         dev = db.query(Device).filter(Device.id == device_id).first()
         cfg = (dev.managed_config or {}) if dev else {}
-        ssh_password = ssh_password or cfg.get("ssh_password") or None
-        ssh_user     = ssh_user     or cfg.get("ssh_user")     or "pi"
+        ssh_password = ssh_password or (dev.ssh_password if dev else None) or cfg.get("ssh_password") or None
+        ssh_user     = ssh_user     or (dev.ssh_username if dev else None) or cfg.get("ssh_user") or "pi"
     return get_device_logs(
         device_id=device_id,
         lines=lines,

@@ -14,6 +14,8 @@ roll back the ones that are running.
   POST /stations/{id}/update        install a version (newest by default; an older one rolls back)
   PUT  /stations/{id}/auto-update   on or off
   POST /stations/{id}/update-command   one command, for stations the server can't sign in to
+  GET  /stations/{id}/tailnet       is it on Tailscale, and could it be?
+  POST /stations/{id}/tailnet       connect it
   GET  /devices/{id}/package/{v}    the package itself, with the station's own key
 """
 import ipaddress
@@ -27,7 +29,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import AppSettings, Device
-from ..services import station_helper, station_install, station_setup, station_updates
+from ..services import station_helper, station_install, station_setup, station_updates, tailnet
 from .auth import get_current_user, who_is
 
 logger = logging.getLogger("chirp.stations")
@@ -92,8 +94,8 @@ def find(db: Session = Depends(get_db), _=Depends(may_use_network)):
     for d in discover_devices(timeout=6.0, db=db):
         if d.ip.startswith("127."):
             continue
-        out.append({"ip": d.ip, "hostname": d.hostname, "ssh": d.ssh_available, "chirp": d.chirp_device, "station": mine.get(d.ip)})
-    return sorted(out, key=lambda x: (bool(x["station"]), x["chirp"], not x["ssh"], x["ip"]))
+        out.append({"ip": d.ip, "hostname": d.hostname, "ssh": d.ssh_available, "chirp": d.chirp_device, "sure": d.sure, "station": mine.get(d.ip)})
+    return sorted(out, key=lambda x: (bool(x["station"]), not x["sure"], x["chirp"], not x["ssh"], x["ip"]))
 
 
 class InstallIn(BaseModel):
@@ -114,6 +116,8 @@ def install(body: InstallIn, request: Request, db: Session = Depends(get_db), _=
     try:   # sign in first, so a typo doesn't leave an unused key behind
         station_install.connect(host, body.username.strip(), body.password).close()
         entry = station_setup.create(db, body.name or "Station")
+        if tailnet.automatic():   # may_use_network: whoever runs this server
+            tailnet.want(db, entry["id"])
         job = station_install.start(host, body.username.strip(), body.password, station_setup.script(server, entry))
     except HTTPException:
         raise
@@ -164,6 +168,8 @@ def install_through(device_id: str, body: InstallThroughIn, request: Request, db
         raise HTTPException(400, "Enter the username and password you set for the Pi.")
     server = _origin(request, body.server_url)
     entry = station_setup.create(db, body.name or "Station")
+    if _runs_the_server(request) and tailnet.automatic():
+        tailnet.want(db, entry["id"])
     return station_helper.public(station_helper.install(d, host, body.username.strip(), body.secret, station_setup.script(server, entry), entry))
 
 
@@ -177,7 +183,7 @@ def task_status(task_id: str, request: Request, db: Session = Depends(get_db), u
     if t["kind"] == "find":
         mine = {d.ip_address: d.name for d in db.query(Device).filter(Device.ip_address.isnot(None)).all()}
         out["found"] = sorted(({**f, "chirp": False, "station": mine.get(f["ip"])} for f in t["found"]),
-                              key=lambda x: (bool(x["station"]), not x["ssh"], ipaddress.ip_address(x["ip"]) if _is_ip(x["ip"]) else ipaddress.ip_address("0.0.0.0")))
+                              key=lambda x: (bool(x["station"]), not x["sure"], not x["ssh"], ipaddress.ip_address(x["ip"]) if _is_ip(x["ip"]) else ipaddress.ip_address("0.0.0.0")))
     return out
 
 
@@ -283,6 +289,42 @@ def update_command(device_id: str, body: UpdateIn, request: Request, db: Session
         raise HTTPException(409, "This station's key was removed. Add it again as a new station.")
     server = _origin(request, body.server_url)
     return {"command": f"curl -fsSL {server}/install/{entry['setup_code']} | bash", "expires_at": entry["setup_expires"] + "Z"}
+
+
+# ── Tailscale ────────────────────────────────────────────────────────────────
+@router.get("/stations/{device_id}/tailnet")
+def tailnet_status(device_id: str, request: Request, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    _admin(request, user)
+    return {**tailnet.status(_device(db, device_id)), "automatic": _runs_the_server(request) and tailnet.automatic()}
+
+
+class TailnetIn(BaseModel):
+    auth_key: Optional[str] = None       # none: this server makes one
+    login_server: Optional[str] = None   # none: tailscale.com
+
+
+@router.post("/stations/{device_id}/tailnet", status_code=202)
+def tailnet_join(device_id: str, body: TailnetIn, request: Request, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    _admin(request, user)
+    d = _device(db, device_id)
+    if not tailnet.can_join(d):
+        raise HTTPException(409, f"Update {d.name} to {tailnet.FIRST_JOINING} or newer first.")
+    d.tailscale_ip = None                # it reports the new one
+    db.commit()
+    key = (body.auth_key or "").strip()
+    if key:
+        where = (body.login_server or "").strip().rstrip("/")
+        if where and not where.startswith(("https://", "http://")):
+            raise HTTPException(400, "The Headscale address starts with https://")
+        if len(key) > 300 or any(c.isspace() for c in key):
+            raise HTTPException(400, "That doesn't look like an auth key.")
+        tailnet.offer(d.id, key, where)
+    elif _runs_the_server(request) and tailnet.automatic():
+        tailnet.want(db, d.api_key_id)
+        tailnet.ask_again(d.id)
+    else:
+        raise HTTPException(400, "Paste an auth key from your Tailscale or Headscale admin page.")
+    return tailnet.status(d)
 
 
 @router.get("/devices/{device_id}/package/{version}")

@@ -164,6 +164,34 @@ def _upgrade_legacy_device_config(device: Device) -> bool:
     return True
 
 
+def _login_out_of_config(device: Device) -> None:
+    """The station's SSH login used to be saved inside managed_config, which
+    goes to everyone who can open the Devices page. It belongs in its own
+    columns, which only ever report whether a password is saved."""
+    cfg = device.managed_config or {}
+    if "ssh_password" not in cfg and "ssh_user" not in cfg:
+        return
+    cfg = dict(cfg)
+    user, password = cfg.pop("ssh_user", None), cfg.pop("ssh_password", None)
+    if user and str(user).strip():
+        device.ssh_username = str(user).strip()
+    if password:
+        device.ssh_password = password
+    device.managed_config = cfg
+
+
+def move_logins_out_of_config(db: Session) -> int:
+    """At startup, for every device."""
+    n = 0
+    for d in db.query(Device).all():
+        if {"ssh_password", "ssh_user"} & set(d.managed_config or {}):
+            _login_out_of_config(d)
+            n += 1
+    if n:
+        db.commit()
+    return n
+
+
 def _default_managed_config(s: AppSettings) -> Dict[str, Any]:
     """Build a sensible default managed config from server's own settings."""
     return {
@@ -252,6 +280,9 @@ class HeartbeatRequest(BaseModel):
     source_status: Optional[Dict[str, Any]] = None  # Chirp Network Bridge camera status
     device_version: Optional[str] = None             # 1.5.0+: it changes without pairing again
     update_status: Optional[Dict[str, Any]] = None   # chirp-device's updater.py
+    mic_names: Optional[List[str]] = None
+    problem: Optional[str] = None                    # why it isn't listening ("" = it is); 1.6.2+
+    tailscale_error: Optional[str] = None
 
 
 class ManagedConfigUpdate(BaseModel):
@@ -286,6 +317,7 @@ class DeviceOut(BaseModel):
     managed_config: Dict[str, Any] = {}  # default: safe for NULL rows
     config_version: int = 0
     config_applied_version: int = 0
+    problem: Optional[str] = None        # why the station isn't listening
     created_at: Optional[datetime] = None  # nullable: old rows may lack this
     ssh_username: Optional[str] = None
     ssh_password_set: bool = False   # never the raw password — just whether one is saved
@@ -454,6 +486,7 @@ def device_heartbeat(
 
     if _upgrade_legacy_device_config(device):
         device.config_version = _config_version_now()
+    _login_out_of_config(device)
 
     device.last_seen = datetime.utcnow()
     device.status = "online"
@@ -476,12 +509,16 @@ def device_heartbeat(
         device.device_version = body.device_version[:20]
     if body.update_status is not None:
         device.update_status = body.update_status
+    if body.mic_names is not None:
+        device.mic_names = [str(n)[:120] for n in body.mic_names[:12]]
+    if body.problem is not None:
+        device.problem = body.problem[:200] or None
     from ..services import station_updates
     update = None
     if station_updates.is_station(device):
         tz = db.query(AppSettings.timezone).filter(AppSettings.id == 1).scalar() if device.auto_update else None
         update = station_updates.offer(device, tz)
-    from ..services import station_helper
+    from ..services import station_helper, tailnet
 
     # Determine the best IP to store for this device.
     #
@@ -559,6 +596,7 @@ def device_heartbeat(
         "config_version": device.config_version,
         "update": update,
         "task": station_helper.for_station(device.id),
+        "tailnet": tailnet.for_station(device, db, body.tailscale_error),
     }
 
 
@@ -932,8 +970,8 @@ def get_device_logs(
     # testing the exact same stored managed_config credentials manually
     # via sshpass, which connects immediately.
     cfg = d.managed_config or {}
-    ssh_password = ssh_password or cfg.get("ssh_password") or None
-    ssh_user = ssh_user or cfg.get("ssh_user") or d.ssh_username or "pi"
+    ssh_password = ssh_password or d.ssh_password or cfg.get("ssh_password") or None
+    ssh_user = ssh_user or d.ssh_username or cfg.get("ssh_user") or "pi"
 
     stored_ip = device_net.device_address(d) or ""
     ipv4 = _extract_ipv4(stored_ip)
@@ -1205,6 +1243,7 @@ class DiscoverResult(BaseModel):
     reachable: bool = True
     chirp_device: bool = False   # True if chirp-device service is running
     ssh_available: bool = False
+    sure: bool = True      # False: runs Debian, but its network card isn't one we know
 
 @router.post("/sync-all-from-settings", status_code=200)
 def sync_all_devices_from_settings(db: Session = Depends(get_db)):
@@ -1264,8 +1303,8 @@ def discover_devices(timeout: float = 8.0, db: Session = Depends(get_db), _=Depe
     Scan the local network for Raspberry Pi devices running chirp-device.
     Uses three strategies in order:
      1. mDNS/Avahi: looks for _chirp._tcp services announced by chirp-device
-     2. mDNS hostname patterns: *.local hostnames common to Pis
-     3. ARP table: parse /proc/net/arp for known Raspberry Pi MAC prefixes
+     2. every address on this network: Raspberry Pi network cards, and Debian over SSH (services/pi_scan.py)
+     3. mDNS hostname patterns: *.local hostnames common to Pis
     Returns all discovered candidates within `timeout` seconds.
     """
     import socket, subprocess, concurrent.futures
@@ -1298,125 +1337,14 @@ def discover_devices(timeout: float = 8.0, db: Session = Depends(get_db), _=Depe
     except (subprocess.TimeoutExpired, FileNotFoundError, Exception):
         pass  # avahi not available or no service found
 
-    # ── Strategy 2: ARP table scan for Raspberry Pi MAC prefixes ─────────────
-    # Includes all known OUI prefixes for Raspberry Pi Foundation boards 1–5
-    RPI_MAC_PREFIXES = {
-        # Raspberry Pi 1, 2, 3 (BCM2835/2836/2837 — Raspberry Pi Foundation)
-        "b8:27:eb",
-        # Raspberry Pi 3B+, 4 (BCM2837B0 / BCM2711 — Raspberry Pi Trading)
-        "dc:a6:32",
-        # Raspberry Pi 4 (second batch)
-        "e4:5f:01",
-        # Raspberry Pi Zero 2W
-        "28:cd:c1",
-        # Raspberry Pi 5 (BCM2712 — new OUI ranges)
-        "d8:3a:dd",
-        "2c:cf:67",
-        "88:a2:9e",
-        "e4:5f:01",
-        # Raspberry Pi Compute Modules
-        "b8:27:eb",
-        # Additional ranges seen in the wild for Pi 5
-        "d8:3a:dd",
-        "48:b0:2d",
-        "2e:cf:67",
-        "d8:3a:dd",
-    }
-    # Normalise to a frozen set of 8-char lowercase prefixes
-    RPI_MAC_PREFIXES = frozenset(p.lower()[:8] for p in RPI_MAC_PREFIXES)
+    # ── Strategy 2: every address on this network ────────────────────────────
+    from ..services import pi_scan
+    for d in pi_scan.find_pis():
+        if d["ip"] not in seen_ips:
+            seen_ips.add(d["ip"])
+            found.append(DiscoverResult(ip=d["ip"], hostname=d["hostname"], ssh_available=d["ssh"], sure=d["sure"]))
 
-    try:
-        with open("/proc/net/arp") as f:
-            lines = f.read().splitlines()[1:]  # skip header
-        for line in lines:
-            parts = line.split()
-            if len(parts) < 4:
-                continue
-            ip, _hw, flags, mac = parts[0], parts[1], parts[2], parts[3]
-            if flags == "0x0":  # incomplete — not yet resolved
-                continue
-            prefix = mac.lower()[:8]
-            if prefix in RPI_MAC_PREFIXES and ip not in seen_ips:
-                seen_ips.add(ip)
-                try:
-                    hostname = socket.gethostbyaddr(ip)[0]
-                except Exception:
-                    hostname = None
-                found.append(DiscoverResult(ip=ip, hostname=hostname))
-    except Exception as _arp_err:
-        logger.debug("ARP scan failed: %s", _arp_err)
-
-    # ── Strategy 3: Ping-sweep the local subnet to populate the ARP cache ─────
-    # This is needed when the container's ARP table is empty (e.g. Docker bridge).
-    # We detect the local subnet from the host's default interface, then ping
-    # all hosts in parallel to fill the ARP cache, then re-read /proc/net/arp.
-    if not found:
-        try:
-            # Get the local subnet from ip route or hostname -I
-            _local_ips = []
-            try:
-                _out = subprocess.check_output(
-                    ["hostname", "-I"], stderr=subprocess.DEVNULL, timeout=2
-                ).decode().split()
-                _local_ips = [ip for ip in _out if "." in ip and not ip.startswith("172.")]
-            except Exception:
-                pass
-
-            for _local_ip in _local_ips[:2]:
-                # Compute /24 subnet
-                _parts = _local_ip.rsplit(".", 1)
-                if len(_parts) != 2:
-                    continue
-                _subnet = _parts[0]  # e.g. "192.168.1"
-
-                logger.info("Discovery: ping-sweeping %s.0/24...", _subnet)
-                # Fire pings in parallel to populate ARP cache (don't wait for all)
-                _pings = [
-                    subprocess.Popen(
-                        ["ping", "-c1", "-W1", "-q", f"{_subnet}.{i}"],
-                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
-                    )
-                    for i in range(1, 255)
-                ]
-                # Wait up to timeout-1 seconds for pings to finish
-                import time as _time
-                _deadline = _time.monotonic() + max(1.0, timeout - 1.5)
-                for p in _pings:
-                    remaining = _deadline - _time.monotonic()
-                    if remaining <= 0:
-                        break
-                    try:
-                        p.wait(timeout=min(1.0, remaining))
-                    except Exception:
-                        p.kill()
-
-                # Re-read ARP table after pings
-                try:
-                    with open("/proc/net/arp") as f:
-                        lines = f.read().splitlines()[1:]
-                    for line in lines:
-                        parts = line.split()
-                        if len(parts) < 4:
-                            continue
-                        ip, _hw, flags, mac = parts[0], parts[1], parts[2], parts[3]
-                        if flags == "0x0":
-                            continue
-                        prefix = mac.lower()[:8]
-                        if prefix in RPI_MAC_PREFIXES and ip not in seen_ips:
-                            seen_ips.add(ip)
-                            try:
-                                hostname = socket.gethostbyaddr(ip)[0]
-                            except Exception:
-                                hostname = None
-                            found.append(DiscoverResult(ip=ip, hostname=hostname))
-                            logger.info("Discovery (post-ping): found Pi at %s (%s)", ip, mac)
-                except Exception:
-                    pass
-
-        except Exception as _ping_err:
-            logger.debug("Ping-sweep failed: %s", _ping_err)
-
-    # ── Strategy 4: hostname resolution for common Pi hostnames ───────────────
+    # ── Strategy 3: hostname resolution for common Pi hostnames ───────────────
     PI_HOSTNAMES = [
         "raspberrypi.local", "chirppi.local", "chirp.local",
         "birdwatch.local", "chirp-device.local",
@@ -1431,7 +1359,7 @@ def discover_devices(timeout: float = 8.0, db: Session = Depends(get_db), _=Depe
         except Exception:
             pass
 
-    # ── Strategy 5: Check if found devices have chirp-device API responding ──
+    # ── Strategy 4: Check if found devices have chirp-device API responding ──
     def check_chirp(device: DiscoverResult) -> DiscoverResult:  # noqa
         if device.chirp_device:
             return device
@@ -1693,6 +1621,7 @@ def push_managed_config(device_id: str, body: ManagedConfigUpdate, db: Session =
     if not d:
         raise HTTPException(status_code=404, detail="Device not found")
     d.managed_config = body.config
+    _login_out_of_config(d)   # from an older app
     d.config_version = _config_version_now()
     db.commit()
     db.refresh(d)
@@ -1764,7 +1693,7 @@ def dismiss_pending_config(device_id: str, db: Session = Depends(get_db)):
 
 
 @router.delete("/{device_id}", status_code=204)
-def unpair_device(device_id: str, db: Session = Depends(get_db)):
+def unpair_device(device_id: str, db: Session = Depends(get_db), _=Depends(_admin_only)):
     """
     Remove a device pairing. The Pi will need to re-pair with a NEW key
     afterward — its old key is genuinely revoked here, not just its

@@ -238,3 +238,17 @@ def test_a_silent_station_is_reported(client, pi):
     station_helper._tasks[t["id"]]["asked"] -= station_helper.ANSWER_SECONDS + 1
     assert _task(client, did, key) is None
     assert "didn't answer" in client.get(f"/api/v1/stations/tasks/{t['id']}").json()["error"]
+
+
+def test_pi_scan(monkeypatch):
+    """A newer board, one with an unknown card, a Pi without SSH, and a NAS."""
+    from app.services import pi_scan
+    copies = {(ROOT / p / "pi_scan.py").read_text() for p in ("chirp-device/chirp", "chirp-server/app/services", "chirp-server-instances/app/services")
+              if (ROOT / p).is_dir()}
+    assert len(copies) == 1
+    said = {"192.168.1.250": "SSH-2.0-OpenSSH_10.0p2 Debian-7+deb13u4", "192.168.1.60": "SSH-2.0-OpenSSH_10.0p2 Debian-7", "192.168.1.9": "SSH-2.0-OpenSSH_10.6"}
+    monkeypatch.setattr(pi_scan, "greeting", lambda ip, port=22, timeout=1: said.get(ip, ""))
+    monkeypatch.setattr(pi_scan, "neighbours", lambda: {"192.168.1.250": "98:fe:54:af:de:9b", "192.168.1.61": "2c:cf:67:00:00:01", "192.168.1.9": "00:11:22:33:44:55"})
+    monkeypatch.setattr(pi_scan, "name_of", lambda ip: None)
+    r = {d["ip"]: (d["ssh"], d["sure"]) for d in pi_scan.find_pis("192.168.1.5")}
+    assert r == {"192.168.1.250": (True, True), "192.168.1.61": (False, True), "192.168.1.60": (True, False)}

@@ -202,7 +202,7 @@ function ConfigEditor({ config, onChange, device }) {
         </ConfigField>
 
         <ConfigField label="Lowest pitch to check (Hz)"
-          hint="Great Horned and Barred Owls hoot below 200 Hz, so keep this at 150 or less.">
+          hint="Owls hoot very low, so keep this at 150 or less.">
           <NumberInput value={(ef.frequency_band_hz ?? [150, 12000])[0]} min={50} max={2000} step={10} unit="Hz"
             onChange={v => set('detection.energy_filter.frequency_band_hz', [v, (ef.frequency_band_hz ?? [150, 12000])[1]])}/>
         </ConfigField>
@@ -438,6 +438,100 @@ function IpField({ device, onUpdated }) {
   )
 }
 
+// Why a station isn't listening, from its own check-ins (1.6.2 and newer).
+function StationProblem({ problem }) {
+  const noMic = problem === 'no_microphone'
+  return (
+    <div className="mx-4 mb-3 px-3 py-2.5 rounded-lg text-xs flex items-start gap-2 bg-yellow-900/20 border border-yellow-700/50" role="status">
+      <AlertCircle size={13} className="text-yellow-400 flex-shrink-0 mt-0.5"/>
+      <div className="text-gray-300">
+        <p className="font-medium text-white">{noMic ? 'No microphone found' : 'This station can’t start listening'}</p>
+        <p className="mt-0.5">{noMic
+          ? 'Plug a USB microphone into the Pi. It checks every 15 seconds and starts by itself. If one is plugged in already, try another port or cable.'
+          : problem}</p>
+      </div>
+    </div>
+  )
+}
+
+// Tailscale for one station: a key this server makes, or one the admin pastes.
+function TailscaleBox({ device }) {
+  const [s, setS] = useState(null)
+  const [key, setKey] = useState('')
+  const [where, setWhere] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(null)
+  const waiting = !!s?.waiting
+  useEffect(() => {
+    let on = true
+    const load = () => api.stations.tailnet(device.id).then(r => on && setS(r)).catch(() => {})
+    load()
+    const t = waiting ? setInterval(load, 5000) : null
+    return () => { on = false; if (t) clearInterval(t) }
+  }, [device.id, device.tailscale_ip, waiting])
+  if (!s) return null
+  const join = async () => {
+    setBusy(true); setError(null)
+    try {
+      const r = await api.stations.joinTailnet(device.id, s.automatic ? {} : { auth_key: key.trim(), login_server: where.trim() })
+      setKey(''); setS(x => ({ ...x, ...r, waiting: true, error: null }))
+    } catch (e) { setError(e.message) } finally { setBusy(false) }
+  }
+  return (
+    <div className="space-y-2 pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+      <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-tertiary)', letterSpacing: '.06em' }}>Tailscale</p>
+      {s.ip ? <p className="text-xs text-gray-400">Connected at <span className="font-mono">{s.ip}</span>.</p>
+        : !s.can_join ? <p className="text-xs text-gray-400">Update this station to 1.6.2 or newer to connect it from here.</p>
+        : waiting ? <p className="text-xs text-gray-400 flex items-center gap-1.5"><RefreshCw size={11} className="animate-spin"/> Connecting. This can take a minute or two.</p>
+        : (
+          <>
+            <p className="text-xs text-gray-400">{s.automatic
+              ? 'Lets this server reach the station from anywhere, not just on the same network. New stations you add connect by themselves.'
+              : 'Lets this server reach the station from anywhere, if both are on your Tailscale network. Make an auth key on your Tailscale or Headscale admin page and paste it here. It’s used once and not kept.'}</p>
+            {!s.automatic && (
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input className="input text-xs py-1.5 flex-1" type="password" autoComplete="off" value={key} onChange={e => setKey(e.target.value)} placeholder="Auth key" aria-label="Auth key"/>
+                <input className="input text-xs py-1.5 flex-1" value={where} onChange={e => setWhere(e.target.value)} placeholder="Headscale address (blank for Tailscale)" aria-label="Headscale address"/>
+              </div>
+            )}
+            <button onClick={join} disabled={busy || (!s.automatic && !key.trim())} className="btn-secondary text-xs py-1.5 px-3">{busy ? 'Connecting…' : 'Connect'}</button>
+          </>
+        )}
+      {(error || s.error) && <p className="text-xs text-red-400">{error || s.error}</p>}
+    </div>
+  )
+}
+
+function SshLogin({ device }) {
+  const [user, setUser] = useState(device.ssh_username || 'pi')
+  const [password, setPassword] = useState('')
+  const [stored, setStored] = useState(!!device.ssh_password_set)
+  const [note, setNote] = useState(null)
+  const save = async (body) => {
+    setNote(null)
+    try {
+      const r = await api.devices.saveSshCredentials(device.id, body)
+      setStored(r.ssh_password_set); setPassword(''); setNote({ ok: true, text: 'Saved.' })
+    } catch (e) { setNote({ text: e.message }) }
+  }
+  return (
+    <div className="space-y-2 pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
+      <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-tertiary)', letterSpacing: '.06em' }}>SSH login</p>
+      <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>For reading the station's log. The password stays on the server and is never shown again.</p>
+      <div className="flex flex-wrap gap-2 items-end">
+        <label className="flex-1 min-w-[8rem] text-xs text-gray-400">Username
+          <input className="input text-xs py-1.5 w-full mt-1" value={user} onChange={e => setUser(e.target.value)} placeholder="pi"/></label>
+        <label className="flex-1 min-w-[8rem] text-xs text-gray-400">Password
+          <input type="password" autoComplete="new-password" className="input text-xs py-1.5 w-full mt-1" value={password} onChange={e => setPassword(e.target.value)}
+                 placeholder={stored ? 'Saved. Type to replace' : 'Blank if you use a key'}/></label>
+        <button className="btn-secondary text-xs py-1.5 px-3" onClick={() => save({ username: user, ...(password ? { password } : {}) })}>Save</button>
+      </div>
+      {stored && <button className="text-xs text-gray-500 hover:text-gray-300 underline underline-offset-2" onClick={() => save({ password: '' })}>Forget the password</button>}
+      {note && <p className={`text-xs ${note.ok ? 'text-chirp-400' : 'text-red-400'}`}>{note.text}</p>}
+    </div>
+  )
+}
+
 function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh, onOpenLogs, update, versions, isAdmin, onChanged }) {
   const [expanded, setExpanded] = useState(false)
   const [showMicTest, setShowMicTest] = useState(false)
@@ -563,7 +657,7 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
       await api.devices.unpair(device.id)
       onDeleted(device.id)
     } catch (e) {
-      setError('Unpair failed')
+      setError('Couldn’t delete it: ' + e.message)
       setConfirmDelete(false)
     }
   }
@@ -610,7 +704,11 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
         </div>
 
         <div className="flex items-center gap-2 flex-wrap justify-end w-full sm:w-auto sm:flex-shrink-0">
-          {pendingConfig && (
+          {device.problem && device.status === 'online' ? (
+            <span className="text-xs text-yellow-400 bg-yellow-900/30 border border-yellow-700/50 px-2 py-0.5 rounded-full flex items-center gap-1">
+              <AlertCircle size={10}/> {device.problem === 'no_microphone' ? 'No microphone' : 'Not listening'}
+            </span>
+          ) : pendingConfig && (
             <span className="text-xs text-yellow-400 bg-yellow-900/30 border border-yellow-700/50 px-2 py-0.5 rounded-full flex items-center gap-1">
               <AlertCircle size={10}/> Config pending
             </span>
@@ -679,6 +777,8 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
           </span>
         )}
       </div>
+
+      {device.problem && device.status === 'online' && <StationProblem problem={device.problem}/>}
 
       {coralIdle && device.platform !== 'Haikubox' && (
         <div className="mx-4 mb-3 flex items-center gap-2 px-3 py-2 rounded-lg text-xs"
@@ -803,45 +903,16 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
             </p>
           </div>
 
-          {/* SSH Credentials */}
-          <div className="space-y-2 pt-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
-            <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-tertiary)', letterSpacing: '.06em' }}>
-              SSH Credentials
-            </p>
-            <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-              For reading the station's log. Click Push Config to save it.
-            </p>
-            <div className="flex gap-2">
-              <div className="flex-1">
-                <label className="text-xs mb-1 block" style={{ color: 'var(--text-secondary)' }}>Username</label>
-                <input className="input text-xs py-1.5 w-full"
-                       value={config?.ssh_user ?? 'pi'}
-                       onChange={e => set('ssh_user', e.target.value)}
-                       placeholder="pi"/>
-              </div>
-              <div className="flex-1">
-                <label className="text-xs mb-1 block" style={{ color: 'var(--text-secondary)' }}>Password</label>
-                <input type="password" className="input text-xs py-1.5 w-full"
-                       value={config?.ssh_password ?? ''}
-                       onChange={e => set('ssh_password', e.target.value)}
-                       placeholder="Leave blank if key auth works"/>
-              </div>
-            </div>
-          </div>
+          {isAdmin && <TailscaleBox device={device}/>}
+          {isAdmin && <SshLogin device={device}/>}
 
           {/* Actions */}
           <div className="flex items-center justify-between pt-2">
-            {!confirmDelete ? (
-              <button onClick={() => setConfirmDelete(true)}
+            {!isAdmin ? <span/> : (
+              <button onClick={() => setConfirmDelete(v => !v)} aria-expanded={confirmDelete}
                 className="flex items-center gap-1.5 text-xs text-red-500 hover:text-red-400 transition-colors">
-                <Trash2 size={12}/> Unpair device
+                <Trash2 size={12}/> Delete station
               </button>
-            ) : (
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-red-400">Confirm unpair?</span>
-                <button onClick={handleDelete} className="text-xs text-red-400 border border-red-700 px-2 py-1 rounded hover:bg-red-900/30">Yes</button>
-                <button onClick={() => setConfirmDelete(false)} className="text-xs text-gray-500 border border-surface-600 px-2 py-1 rounded hover:bg-surface-700">No</button>
-              </div>
             )}
 
             <button
@@ -852,6 +923,16 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
               {saving ? 'Pushing…' : saved ? 'Pushed!' : 'Push Config to Device'}
             </button>
           </div>
+          {confirmDelete && (
+            <div className="rounded-lg border border-red-800/50 bg-red-900/20 p-3 text-xs text-gray-300 space-y-2">
+              <p>Delete {device.name}? Its recordings and birds stay. The Pi stops sending to this site right away.</p>
+              <p>To use it again, here or with another Chirp site or server, choose <b>Add a station</b> there and pick this Pi, or run the new command on it. You don't need to erase the card.</p>
+              <div className="flex gap-2">
+                <button onClick={handleDelete} className="text-red-300 border border-red-700 px-3 py-1.5 rounded-lg hover:bg-red-900/40">Delete station</button>
+                <button onClick={() => setConfirmDelete(false)} className="border border-surface-600 px-3 py-1.5 rounded-lg hover:bg-surface-700">Keep it</button>
+              </div>
+            </div>
+          )}
         </div>
       )}
       </div>

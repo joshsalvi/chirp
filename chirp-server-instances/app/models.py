@@ -1269,6 +1269,7 @@ class Device(Base):
     # Device reports config_applied_version in heartbeats to confirm receipt.
     config_version         = Column(Integer, default=0)
     config_applied_version = Column(Integer, default=0)
+    problem                = Column(String, nullable=True)   # why the station isn't listening, from its check-ins
 
     created_at = Column(DateTime, default=datetime.utcnow)
 

@@ -235,8 +235,8 @@ function NetworkSetup({ onAdded, station }) {
             {(found || []).map(d => (
               <button key={d.ip} type="button" disabled={!!d.station || !d.ssh} aria-pressed={f.ip === d.ip} onClick={() => setF(x => ({ ...x, ip: d.ip }))}
                       className={`w-full text-left rounded-lg border px-3 py-2 flex items-center justify-between gap-3 disabled:opacity-50 ${f.ip === d.ip ? 'border-chirp-500 bg-chirp-700/30' : 'border-surface-600 hover:border-surface-500'}`}>
-                <span className="min-w-0"><b className="text-gray-200 font-medium">{(d.hostname || 'Raspberry Pi').replace(/\.local$/, '')}</b> <span className="text-xs text-gray-500">{d.ip}</span></span>
-                <span className="text-xs text-gray-500 flex-shrink-0">{d.station ? `Already here: ${d.station}` : !d.ssh ? 'SSH is off' : d.chirp ? 'Has Chirp' : 'Ready'}</span>
+                <span className="min-w-0"><b className="text-gray-200 font-medium">{(d.hostname || (d.sure === false ? 'A Linux computer' : 'Raspberry Pi')).replace(/\.local$/, '')}</b> <span className="text-xs text-gray-500">{d.ip}</span></span>
+                <span className="text-xs text-gray-500 flex-shrink-0">{d.station ? `Already here: ${d.station}` : !d.ssh ? 'SSH is off' : d.chirp ? 'Has Chirp' : d.sure === false ? 'Might be a Pi' : 'Ready'}</span>
               </button>
             ))}
             {found?.length === 0 && <p>No Raspberry Pi turned up. Type its address below; your router's app lists it.</p>}

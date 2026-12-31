@@ -20,83 +20,90 @@ def img(name, alt, caption="", wide=False):
             f'src="/about-img/{name}.webp?v={VERSION}" alt="{alt}">{cap}</figure>')
 
 
+def spec(name, alt):
+    return f'<img class="spec" loading="lazy" decoding="async" width="600" height="260" src="/about-img/spec-{name}.webp?v={VERSION}" alt="{alt}">'
+
+
+OWLS = (img("spec-great-horned", "Spectrogram of a Great Horned Owl: four level bars at about 300 Hz", "Great Horned Owl, 94%. Four soft hoots, all at about 300 Hz.", wide=True)
+        + "\n" + img("spec-barred", "Spectrogram of a Barred Owl: a run of hoots that climbs and then slides down", "Barred Owl, 94%. The hoots climb to about 600 Hz, and the last one slides away at the end.", wide=True))
+
 FLOW = """<svg class="flow" viewBox="0 0 760 120" role="img" aria-label="The station sends recordings to the server, and the apps show what it heard">
 <g fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-dasharray="6 8" stroke-linecap="round"><path d="M206 60H270"/><path d="M490 60H554"/></g>
 <g fill="#13261a" stroke="rgba(245,239,230,.16)"><rect x="4" y="16" width="194" height="88" rx="18"/><rect x="282" y="16" width="200" height="88" rx="18"/><rect x="562" y="16" width="194" height="88" rx="18"/></g>
 <g font-family="-apple-system, Segoe UI, sans-serif" fill="#f5efe6" text-anchor="middle"><g font-size="18" font-weight="600"><text x="101" y="55">Station</text><text x="382" y="55">Server</text><text x="659" y="55">Apps</text></g>
-<g font-size="13.5" fill="#9fb0a2"><text x="101" y="80">a Pi and a microphone</text><text x="382" y="80">ours or yours</text><text x="659" y="80">phone, browser, TV</text></g></g></svg>"""
+<g font-size="13.5" fill="#9fb0a2"><text x="101" y="80">a Pi and a microphone</text><text x="382" y="80">mine or yours</text><text x="659" y="80">phone, browser, TV</text></g></g></svg>"""
 
 ARTICLES = [
  dict(slug="backyard-bird-listening-station", date="2026-12-31",
-  title="Build a backyard bird listening station with a Raspberry Pi",
-  card="What to buy, where to put it, and three ways to get it running. No soldering.",
+  title="Build a backyard bird listening station with a Raspberry Pi", head="Building a listening station for your yard",
+  card="What I'd buy, where I'd put it, and how to get it going without soldering anything.",
   desc="How to build a backyard bird listening station: the parts you need and the ones you don't, where to put the microphone, and how to set up the Raspberry Pi.",
   image="15-devices",
-  lede="It's a small computer with a microphone, sitting somewhere dry and listening to your yard. If you can set up a new phone, you can probably build one.",
+  lede="A station is a small computer with a microphone attached, sitting somewhere dry and listening to your yard. If you're comfortable setting up a new phone, I think you'll be fine.",
   body=f"""
 <h2 id="how">How the pieces fit</h2>
-<p>There are three parts. The <b>station</b> sits in the yard and records whenever something makes a sound. The <b>server</b> works out which bird it was and keeps the recording. The <b>apps</b> are how you look at it all.</p>
+<p>The <b>station</b> sits in the yard and records whenever something makes a sound. It sends that to a <b>server</b>, which works out which bird it was and holds on to the recording, and then you look through it all in the <b>app</b> or a browser.</p>
 {FLOW}
-<p>You only have to build the first one. We'll run the server for you at ourchirp.com, free, or you can <a href="/learn/self-hosted-birdnet">run it at home</a>.</p>
+<p>The station is the only piece you have to build. I'm happy to host the server side for you at ourchirp.com (it's free), or you can <a href="/learn/self-hosted-birdnet">run it at home</a> if you'd rather.</p>
 
 <h2 id="parts">What you need</h2>
 <table class="stack">
 <tr><th>Part</th><th>Why</th></tr>
-<tr><td>Raspberry Pi 5, 4 GB</td><td>The computer. A Pi 4 works, but it takes longer over each sound.</td></tr>
-<tr><td>Its own power supply</td><td>The official 27 W one. With a weak charger the sound drops out, and it's a hard problem to spot.</td></tr>
-<tr><td>microSD card, 32 GB or more</td><td>A good brand. It's written to all day.</td></tr>
-<tr><td>USB microphone</td><td>This decides how many birds you'll hear. We test with a ReSpeaker USB mic array.</td></tr>
-<tr><td>A dry spot with Wi-Fi</td><td>Under an eave, in a shed window, in a weatherproof box with a hole for the mic.</td></tr>
+<tr><td>Raspberry Pi 5, 4 GB</td><td>This is the computer. A Pi 4 also works, it just takes longer over each sound.</td></tr>
+<tr><td>Its own power supply</td><td>Get the official 27 W one. A weaker charger makes the sound drop out now and then, and it can take ages to work out why.</td></tr>
+<tr><td>microSD card, 32 GB or more</td><td>Buy a decent brand, since the Pi writes to it all day.</td></tr>
+<tr><td>USB microphone</td><td>This matters more than anything else on the list. Chirp has been tested most with the ReSpeaker USB mic array.</td></tr>
+<tr><td>A dry spot with Wi-Fi</td><td>Under an eave, say, or in a weatherproof box with a hole for the mic.</td></tr>
 </table>
 <h3>What you can skip</h3>
-<p>None of these are needed to start. Add them later if you find you want them.</p>
+<p>You don't need any of these to get started, and I'd hold off until you've lived with it for a while.</p>
 <ul>
-<li>A <b>Google Coral</b>, which speeds up the identifying. The Pi keeps up without one.</li>
-<li>An <b>ultrasonic microphone</b>, if you'd like bats too. Ordinary mics can't hear them.</li>
+<li>A <b>Google Coral</b>, which makes the identifying faster. The Pi keeps up fine without it.</li>
+<li>An <b>ultrasonic microphone</b>, if you'd like to try bats, since ordinary mics can't hear them.</li>
 <li>A <b>second microphone</b> for the other side of the house.</li>
 </ul>
-<p>Already have an outdoor camera with a microphone? You may not need any of this. <a href="/setup.html#cameras">Cameras can be stations</a>.</p>
+<p>If you already have an outdoor camera with a microphone, you may be able to skip the Pi altogether and <a href="/setup.html#cameras">use the camera as a station</a>.</p>
 
-<h2 id="routes">Pick a way to set it up</h2>
+<h2 id="routes">Getting it running</h2>
 <table class="stack">
 <tr><th>You have</th><th>What happens</th><th>How hard</th></tr>
-<tr><td>A new Pi and a blank card</td><td>Chirp makes two files for the card with your Wi-Fi in them. Copy them over, plug in, and wait.</td><td>Easy, if you've ever copied files to a USB stick</td></tr>
-<tr><td>A Pi that's already running</td><td>Pick the Pi from a list and type its password once. You need a Chirp server at home, or a station that's already running on the same network.</td><td>Easy</td></tr>
-<tr><td>A Pi and a terminal</td><td>Paste one line. It works with our server or yours.</td><td>Fine if you've used a command line before</td></tr>
+<tr><td>A new Pi and a blank card</td><td>Chirp makes you two files with your Wi-Fi details in them. You copy those to the card, plug the Pi in and wait.</td><td>Easy if you've copied files to a USB stick before</td></tr>
+<tr><td>A Pi that's already running</td><td>You pick the Pi from a list and type its password once. This needs either a Chirp server at home or another station already running on the same network.</td><td>Easy</td></tr>
+<tr><td>A Pi and a terminal</td><td>You paste in one line. It works with my server or yours.</td><td>Fine if you've used a command line before</td></tr>
 </table>
-<p>In Chirp, open <b>Devices</b>, choose <b>Add a station</b>, and it walks you through whichever one you pick. Installing takes 10 to 20 minutes and you don't have to watch it. After that the station updates itself if you want it to.</p>
+<p>In Chirp, go to <b>Devices</b>, then <b>Add a station</b>, and it'll walk you through whichever of these you pick. The install takes 10 to 20 minutes, and you can go do something else in the meantime. After that it can keep itself up to date if you'd like.</p>
 {img("15-devices", "Adding a station in Chirp: a new Pi, a Pi on this network, Bluetooth or a command", "Add a station, in Chirp.")}
 
 <h2 id="where">Where to put it</h2>
-<p>This matters more than anything you can buy. A cheap microphone in a good spot beats an expensive one behind glass.</p>
+<p>I'd worry about this more than about which microphone to buy. An inexpensive one in a good spot will do better than a nice one sitting behind a window.</p>
 <ul>
-<li><b>Outside, not in.</b> A closed window takes away most of the quiet birds.</li>
-<li><b>Under something.</b> Rain drumming on a box is the loudest thing in the yard.</li>
-<li><b>Away from machines.</b> Air conditioners, pool pumps, dryer vents and the road all sit in the same low range as owls and doves.</li>
-<li><b>Near cover.</b> Shrubs, a hedge or the edge of trees, more than the middle of a lawn.</li>
+<li>Put it outside if you possibly can, because a closed window takes away most of the quieter birds.</li>
+<li>Tuck it under something. Rain on the box is remarkably loud.</li>
+<li>Keep it away from the air conditioner, the dryer vent and the road, which all rumble in the same low range as owls and doves.</li>
+<li>Closer to shrubs or trees is better than the middle of a lawn, since that's where the birds are.</li>
 </ul>
-<p>Leave it there for a week before you judge it. Then try somewhere else and compare the two weeks.</p>
+<p>Give a spot about a week before you decide. Then try another one and compare the two.</p>
 
 <h2 id="mistakes">Easy mistakes</h2>
 <ul>
-<li>Forgetting to set the location. Chirp uses it to work out which birds are possible, and without it you'll get some very exotic visitors.</li>
-<li>Turning the microphone up too far. Quiet birds get louder, and the blue jay at the feeder turns into noise.</li>
-<li>Using the phone charger from the drawer.</li>
-<li>Trusting every name on the first day. <a href="/learn/identify-birds-by-sound#scores">Here's how to read the scores</a>.</li>
+<li>Forgetting to set your location. Chirp uses it to decide which birds are plausible, and without it you'll see some very exotic visitors.</li>
+<li>Turning the microphone up too high. It helps with the quiet birds, but the blue jay right next to it turns into noise.</li>
+<li>Powering the Pi with whatever phone charger was in the drawer.</li>
+<li>Taking every name at face value on the first day. <a href="/learn/identify-birds-by-sound#scores">Here's how to read the scores</a>.</li>
 </ul>
 """,
   cta=("Request a free hosted site", "/about#request", "Read the full setup guide", "/setup.html")),
 
  dict(slug="identify-birds-by-sound", date="2026-12-31",
-  title="How to identify birds by sound, with an app or a station",
-  card="What a phone app is good at, what a microphone left outside is good at, and how far to trust either.",
+  title="How to identify birds by sound, with an app or a station", head="Figuring out who's singing",
+  card="When a phone app is plenty, when it's worth leaving a microphone outside, and how much to believe either one.",
   desc="Identify birds by their sound: how BirdNET works, when to use a phone app, when to leave a microphone outside, and how to tell a good identification from a bad one.",
   image="17-recording-top",
-  lede="Most of the birds around you are heard and never seen. Computers have become very good at telling them apart, and you can use that to get better at it yourself.",
+  lede="You'll hear far more birds than you ever see. Software has gotten surprisingly good at telling them apart, and I'd argue the best use of it is getting better at it yourself.",
   body=f"""
-<h2 id="two-ways">Two ways to do it</h2>
-<p>When something's singing right now and you want its name, use your phone. Hold it up, wait a few seconds, and read the answer. Merlin does this well. So does <a href="/apps#chirp-live">Chirp Live</a>, our free iPhone app, which also works with no signal and keeps the recording.</p>
-<p>The other way is to leave a microphone outside and look at the results later. It hears the birds that come by at five in the morning, while you're at work, or in the middle of the night. It also hears the same yard every day, so after a few months you know what's normal and what isn't.</p>
+<h2 id="two-ways">On your phone, or outside all day</h2>
+<p>If something's singing right now and you just want to know what it is, use your phone. Merlin is very good at this. I also made <a href="/apps#chirp-live">Chirp Live</a>, a free iPhone app that does the same job without a signal and keeps the recording so you can listen again later.</p>
+<p>The other option is to leave a microphone outside and look at what it heard later on. That gets you the birds that come by at five in the morning, or while you're at work, or in the middle of the night. And because it's the same yard every day, after a few months you start to get a feel for what's normal there and what's unusual.</p>
 <table class="stack">
 <tr><th></th><th>Phone app</th><th>Listening station</th></tr>
 <tr><td>Good for</td><td>This bird, here, now</td><td>Everything that visits one place</td></tr>
@@ -106,125 +113,124 @@ ARTICLES = [
 </table>
 
 <h2 id="birdnet">What's doing the listening</h2>
-<p>Most of these tools, Chirp included, use <b>BirdNET</b>, a model from the Cornell Lab of Ornithology and Chemnitz University of Technology. It turns three seconds of sound into a picture and compares it with the thousands of birds it was taught. Then it gives each likely bird a score.</p>
-<p>BirdNET does the naming. Chirp does what comes before and after: catching the sound, keeping it, checking the name against where you live and the time of year, and letting you listen to it again. The server uses BirdNET v3 unless you choose another model.</p>
+<p>Most of these tools, Chirp included, use <b>BirdNET</b>, a model from the Cornell Lab of Ornithology and Chemnitz University of Technology. It takes three seconds of sound at a time, turns that into a picture (a spectrogram), and scores how closely it matches each of the thousands of birds it was trained on.</p>
+<p>So the naming is BirdNET's work, and it deserves the credit. What Chirp adds is catching the sound in the first place, checking whether that bird makes sense for where you live and the time of year, and keeping the recording so you can go back to it. The server uses BirdNET v3 unless you pick something else.</p>
 
-<h2 id="scores">How to read a score</h2>
-<p>A score is how sure the model is. It says nothing about how clear the recording is, and 90% doesn't mean it's right nine times in ten.</p>
+<h2 id="scores">What the score means</h2>
+<p>The score is how confident the model is, which isn't quite the same as how likely it is to be right. A 90% doesn't mean it's correct nine times out of ten. In practice, I'd weigh the score together with how common the bird is:</p>
 <ul>
 <li><b>A common bird with a high score</b> is almost always right.</li>
-<li><b>A common bird with a low score</b> is usually right, and far away.</li>
+<li><b>A common bird with a low score</b> is usually right too, just far away.</li>
 <li><b>A rare bird with a low score</b> is usually wrong.</li>
-<li><b>A rare bird with a high score</b> is worth getting out of your chair for. Play it, then play a known recording of the same bird.</li>
+<li><b>A rare bird with a high score</b> deserves a proper listen. Play it next to a known recording of that species and see if you're convinced.</li>
 </ul>
-<p>The same rare bird three mornings in a row is much better evidence than one great score.</p>
+<p>And if the same rare bird turns up three mornings in a row, I'd take that over one very high score.</p>
 {img("17-recording-top", "A Chirp recording page with an American Goldfinch at 88% and five other species", "Thirty-five seconds in November with six kinds of bird in it. The goldfinch scored 88%.")}
 
 <h2 id="fools">What fools it</h2>
-<p>Blue Jays do a convincing Red-shouldered Hawk. Mockingbirds do everybody. A squeaky gate, a reversing truck and a barking dog have all been owls at one time or another. If a name surprises you, listen before you believe it.</p>
-<p>Chirp is stricter with owls for that reason: it wants to hear a hoot at the right pitch, and in daylight it asks for a much higher score.</p>
+<p>Blue Jays do a convincing Red-shouldered Hawk, and mockingbirds will imitate just about anyone. Dogs, trucks and squeaky gates can all pass for an owl from far enough away. So if a name surprises you, have a listen before you believe it.</p>
+<p>That's why Chirp is stricter with owls. It checks that there's a hoot at the right pitch, and it wants a much higher score during the day.</p>
 
 <h2 id="learn">Learning them yourself</h2>
-<p>Start with the five birds you hear most. Look at who they are on your Life List and play a few recordings of each while you make coffee. Once you know those, everything else stands out. After a month you'll catch yourself naming birds in parking lots.</p>
-<p>It helps to see the sound as well as hear it. That's what <a href="/learn/bird-spectrograms">spectrograms</a> are for.</p>
+<p>I'd start with the five birds you hear most. Your Life List will tell you who they are, and you can play a few recordings of each while the coffee's brewing. Once those five are familiar, anything else that shows up is much easier to notice.</p>
+<p>It also helps to look at the sound while you listen, which is where <a href="/learn/bird-spectrograms">spectrograms</a> come in.</p>
 """,
   cta=("Get Chirp Live, free", "https://apps.apple.com/us/app/chirp-live-bird-sound-id/id6827668744", "Look around the demo", "/demo")),
 
  dict(slug="bird-spectrograms", date="2026-12-31",
-  title="How to read a bird spectrogram",
-  card="A spectrogram is a picture of a sound. Five minutes and you'll be able to read one.",
+  title="How to read a bird spectrogram", head="Reading a spectrogram",
+  card="It looks like static until somebody points out what's what, and then you can't unsee it.",
   desc="What a spectrogram shows and how to read one: pitch, time and loudness, what common bird sounds look like, and how to spot noise. With pictures from a backyard station.",
   image="12-spectrogram",
-  lede="Your ear forgets a call the moment it's over. A spectrogram keeps it still so you can look at it.",
+  lede="A spectrogram is a picture of a sound. It's handy for birds because most calls are over before you've had a chance to think about them, and this way you can take your time.",
   body=f"""
-<h2 id="basics">The three things it shows</h2>
-<p>Read it like sheet music. Left to right is <b>time</b>. Bottom to top is <b>pitch</b>, low notes at the bottom. Brightness is <b>loudness</b>.</p>
+<h2 id="basics">How it works</h2>
+<p>If you've ever read music, it's the same idea. Time runs from left to right, pitch goes up the side with the low notes at the bottom, and the brighter something is, the louder it was.</p>
 {img("sample-blue-jay", "Spectrogram of a Blue Jay calling, seven seconds long", "A Blue Jay in Massachusetts, seven seconds. Each stack of lines is one “jay!”.", True)}
-<p>You can <a href="/about#sample-call">play that one on our front page</a> and watch the line move across.</p>
+<p>You can <a href="/about#sample-call">play that one on the front page</a> and follow along as the line moves across.</p>
 
 <h2 id="shapes">What the shapes mean</h2>
-<table class="stack">
-<tr><th>You see</th><th>You hear</th><th>Who does it</th></tr>
-<tr><td>A thin line, bending</td><td>A clear whistle</td><td>Black-capped Chickadee's “fee-bee”, Northern Cardinal</td></tr>
-<tr><td>A stack of lines, one above another</td><td>A nasal or harsh note</td><td>Blue Jay, White-breasted Nuthatch</td></tr>
-<tr><td>A picket fence</td><td>A trill or rattle</td><td>Dark-eyed Junco, Chipping Sparrow, woodpeckers</td></tr>
-<tr><td>A tall, thin stroke</td><td>A click or a chip</td><td>Many warblers and sparrows, and raindrops</td></tr>
-<tr><td>Short bars right at the bottom</td><td>A hoot</td><td>Owls and doves</td></tr>
-</table>
+<p>These are all from my yard. I picked the cleanest recordings I had, with only one bird calling, and cropped them to the call. The percentage is how confident BirdNET was.</p>
+<div class="shapes">
+<div class="shape">{spec("chickadee", "Two thin level lines, the second lower than the first")}
+<div><h3>A thin line, level or bending</h3><p>A clear whistle. Black-capped Chickadee's “fee-bee”, Northern Cardinal.</p><p class="who">Pictured: Black-capped Chickadee, 96%</p></div></div>
+<div class="shape">{spec("jay", "Four calls, each a tall stack of evenly spaced lines")}
+<div><h3>A stack of lines, one above another</h3><p>A nasal or harsh note. Blue Jay, White-breasted Nuthatch.</p><p class="who">Pictured: Blue Jay, 97%</p></div></div>
+<div class="shape">{spec("chipping", "A row of twelve slanted strokes, evenly spaced")}
+<div><h3>A picket fence</h3><p>A trill or rattle. Chipping Sparrow, Dark-eyed Junco, woodpeckers.</p><p class="who">Pictured: Chipping Sparrow, 96%</p></div></div>
+<div class="shape">{spec("junco", "Six thin vertical strokes with gaps between them")}
+<div><h3>A tall, thin stroke</h3><p>A click or a chip. Many sparrows and warblers, and raindrops.</p><p class="who">Pictured: Dark-eyed Junco, 95%</p></div></div>
+<div class="shape">{spec("hoot", "Four short bars near the bottom of the picture")}
+<div><h3>Short bars down at the bottom</h3><p>A hoot. Owls and doves.</p><p class="who">Pictured: Great Horned Owl, 94%</p></div></div>
+</div>
 <p>The stack of lines is called harmonics. It's the same reason a violin and a flute sound different on the same note.</p>
 
-<h2 id="low">Why owls are hard to see</h2>
-<p>Most songbirds sing between about 2,000 and 8,000 Hz. A Great Horned Owl hoots at a few hundred. On a normal spectrogram that's a smudge along the bottom edge. Tap <b>Low pitch</b> on a recording in Chirp and it stretches that part out, so the hoots show up as separate bars.</p>
-{img("16-owl-low-pitch", "A Great Horned Owl recording in Chirp's low-pitch view", "A Great Horned Owl at 96%, in the low-pitch view. The bright band across the top is the night's background noise.")}
+<h2 id="low">Why owls are easy to miss</h2>
+<p>Most songbirds sing somewhere between 2,000 and 8,000 Hz, while a Great Horned Owl hoots at only a few hundred. On a normal spectrogram that ends up as a smudge along the bottom edge, which is easy to overlook. If you tap <b>Low pitch</b> on a recording in Chirp, it stretches out that bottom part so you can see the individual hoots.</p>
+<p>Here are two from my yard with only the low part showing:</p>
+{OWLS}
 
-<h2 id="noise">Noise has a look too</h2>
-<ul>
-<li><b>Wind</b> is a cloud that fills the bottom and fades upward.</li>
-<li><b>Traffic</b> is a steady haze below about 1,000 Hz.</li>
-<li><b>Rain</b> is thin vertical strokes everywhere, at random.</li>
-<li><b>Insects</b> are a flat bright band that never stops.</li>
-<li><b>Machines</b> make perfectly straight, level lines. Birds wobble.</li>
-</ul>
-<p>If a name looks doubtful and all you can see is haze, it's probably the haze.</p>
+<h2 id="noise">What isn't a bird</h2>
+<p>Wind looks like a cloud along the bottom that fades as it goes up, and traffic is a steadier haze below about 1,000 Hz. Rain shows up as thin vertical strokes scattered everywhere. Insects tend to make a flat, bright band that goes on and on.</p>
+<p>Machines draw perfectly straight, level lines, and birds almost never do, so that one's a good giveaway. If you're not sure about a name and all you can see is haze, I'd be skeptical.</p>
 
 <h2 id="colors">The colors in Chirp</h2>
-<p>When more than one bird is calling, Chirp gives each one a color and tints the seconds where it was heard. Tap a bird in the list and it plays only that part. It's the quickest way we know to learn which sound belongs to whom.</p>
+<p>When there's more than one bird in a recording, Chirp gives each one a color and tints the seconds where it was heard. Tap a bird in the list and you'll hear only that part, which I find is the quickest way to learn which sound belongs to whom.</p>
 {img("12-spectrogram", "A recording in Chirp with six species marked in different colors", "Six species in 35 seconds. Each color is a bird in the list underneath.")}
 """,
   cta=("Open a recording in the demo", "/demo", "See what else Chirp does", "/features.html")),
 
  dict(slug="owls-and-night-migration", date="2026-12-31",
-  title="Listening for owls and night migrants from your yard",
-  card="Some of the best birds only come by in the dark. How to record them, and what to expect.",
+  title="Listening for owls and night migrants from your yard", head="Owls, and the birds that fly over at night",
+  card="How to catch them on a recording, and why so many of the flight calls never get a name.",
   desc="How to record owls and migrating birds at night from your yard: microphone placement, settings for faint hoots, and what nocturnal flight calls can and can't tell you.",
   image="9-night-flight",
-  lede="If there are trees near you, there may well be an owl. Leave a microphone out for a week or two and you'll find out.",
+  lede="If you've got trees nearby, there's a decent chance you've got an owl. Leaving a microphone out for a week or two is a pretty good way to find out.",
   body=f"""
 <h2 id="owls">Owls</h2>
-<p>In eastern North America you're mostly listening for three. The <b>Great Horned Owl</b> has a deep, even hoot, and pairs answer each other through the middle of winter. The <b>Barred Owl</b> asks “who cooks for you?”. The <b>Eastern Screech-Owl</b> doesn't screech; it whinnies, or holds one soft trill.</p>
-<p>The station behind our demo is in a Massachusetts backyard. It had heard a Barred Owl 478 times by the end of December.</p>
-{img("23-barred-owl", "The Barred Owl profile in Chirp with 478 detections", "478 detections in one yard.")}
-<h3>Setting up for them</h3>
-<ul>
-<li><b>Put the mic outside.</b> Hoots are low and carry a long way, but not through a double-glazed window.</li>
-<li><b>Keep it away from anything that hums.</b> A heat pump sits at the same pitch as a Great Horned Owl.</li>
-<li><b>Don't filter out the low end.</b> Some recorders cut everything below 200 Hz to get rid of rumble, and the hoots go with it. Chirp's stations keep it.</li>
-<li><b>Accept lower scores at night.</b> A distant owl might only score 20 or 30%. Chirp keeps separate, lower thresholds for night birds, and asks for a hoot at the right pitch so that a dog three houses down doesn't count.</li>
-</ul>
-<p>If you think it's missing one, look under <b>Settings → Detection → Night-Caller Near Misses</b>. It lists the owls that almost made it, with a play button.</p>
+<p>Here in the east there are three you're likely to hear. The <b>Great Horned Owl</b> has a deep, even hoot, and in the middle of winter you'll often get a pair answering each other. The <b>Barred Owl</b> is the one that sounds like “who cooks for you?”. The <b>Eastern Screech-Owl</b> is badly named, since what you'll hear is a whinny or a long, soft trill.</p>
+<p>Here's what the first two look like:</p>
+{OWLS}
+<p>The yard in the demo is mine, in Massachusetts, and by the end of December it had picked up a Barred Owl 478 times.</p>
+{img("23-barred-owl", "The Barred Owl profile in Chirp with 478 detections", "478 Barred Owl detections in one yard.")}
+<h3>Giving yourself a good chance</h3>
+<p>The microphone needs to be outside, because hoots carry a long way but not through a double-glazed window. It also helps to keep it away from anything that hums. A heat pump sits at about the same pitch as a Great Horned Owl, and the heat pump will win.</p>
+<p>If you're using some other recorder, check that it isn't cutting off the low end. Some of them drop everything below a few hundred Hz to get rid of rumble, and the hoots can go with it (Chirp's stations don't do this).</p>
+<p>I'd also expect lower scores at night. A distant owl might only get 20 or 30%, so Chirp uses separate, lower thresholds for night birds, and then checks for a hoot at the right pitch so that a dog three houses down doesn't count.</p>
+<p>If you think it's missing one, have a look under <b>Settings → Detection → Night-Caller Near Misses</b>. That's a list of the owls that almost made the cut, and you can play each of them.</p>
 
 <h2 id="migration">Birds flying over</h2>
-<p>Most songbirds migrate at night. On a good night in May or September thousands can pass over a town, and many of them call to each other as they go. The calls are tiny: one high note, a tenth of a second or less. For a long time the only way to study them was to sit outside with a recorder and go through it by hand.</p>
-<p>Chirp uses <b>Nighthawk</b>, a model made for exactly this by Benjamin Van Doren and colleagues. It sorts calls into 82 species and groups. It learned mostly from birds of eastern North America, so that's where it does best.</p>
-<h3>What you'll get</h3>
-<p>Here's one night in our yard, November 10. Nighthawk found 61 calls. Three could be named to species. Seventeen went to a group of birds that sound alike, 24 to a family such as sparrows or warblers, and 17 couldn't be narrowed down at all.</p>
+<p>Most songbirds migrate at night, and many of them call to each other as they go. On a good night in May or September there can be thousands going over a town. The calls themselves are tiny, usually a single high note that lasts a tenth of a second or less, and for a long time the only way to study them was to record all night and go through it by hand.</p>
+<p>Chirp uses <b>Nighthawk</b>, a model that Benjamin Van Doren and colleagues built for exactly this. It can sort calls into 82 species and groups. It was trained mostly on birds from eastern North America, so that's where I'd trust it most.</p>
+<h3>What to expect</h3>
+<p>Here's one night in my yard, November 10. Nighthawk found 61 calls, and only three of them could be named to species. Another 17 went to a group of birds that sound alike, 24 to a family such as sparrows or warblers, and the last 17 couldn't be narrowed down at all.</p>
 {img("9-night-flight", "Night Flight Calls in Chirp for November 10, with 61 calls", "One November night, late in the season.")}
-<p>That's normal. Plenty of flight calls can't be told apart by experts either, and a page that named every one of them would be making it up.</p>
+<p>That's about what you should expect. Plenty of flight calls can't be told apart by experts either, and I'd be suspicious of anything that put a name on every one.</p>
 <h3>Before you turn it on</h3>
 <ul>
-<li>It's in <b>Settings → Experimental</b>, and off to begin with.</li>
-<li>Each station uploads about 60–90 MB for every hour of night. The sound is deleted once it's been checked.</li>
-<li>It counts calls, and calls aren't birds. One noisy sparrow can be five of them, and a silent flock is none.</li>
-<li>An open sky helps. So does a mic that points up.</li>
+<li>It's off by default. You'll find it in <b>Settings → Experimental</b>.</li>
+<li>Each station uploads roughly 60–90 MB per hour overnight. That audio is deleted once it's been checked.</li>
+<li>It's counting calls and not birds, so one chatty sparrow might be five of them.</li>
+<li>It does better with an open sky and a mic that points up.</li>
 </ul>
 
 <h2 id="bats">And bats</h2>
-<p>Bats call far above what you can hear, or what an ordinary microphone can record. You'd need an ultrasonic one that samples at 192 kHz or more. Chirp slows the calls down so you can listen, and can guess at the species. We still call that part experimental, because the guesses are sometimes confidently wrong.</p>
+<p>Bats call well above anything you can hear, and above what an ordinary microphone can record, so you'd need an ultrasonic one that samples at 192 kHz or more. Chirp slows the calls down so you can listen to them, and it'll take a guess at the species. I still label that part experimental, because some of the guesses are confidently wrong.</p>
 """,
   cta=("Build a station", "/learn/backyard-bird-listening-station", "Look at Night Calls in the demo", "/demo")),
 
  dict(slug="self-hosted-birdnet", date="2026-12-31",
-  title="Self-hosted BirdNET: run your own bird monitoring server",
-  card="One Docker container on a computer at home. What it does, what it needs, and when to use something else.",
+  title="Self-hosted BirdNET: run your own bird monitoring server", head="Running the whole thing at home",
+  card="If you've already got a server or an old laptop running Docker, here's what's involved (and when I'd use something else).",
   desc="Run BirdNET on your own server with Docker: what you need, the command, backups and remote access, and how Chirp, BirdNET-Pi and BirdNET-Go differ.",
   image="feat-grafana",
-  lede="If you already have something at home that runs Docker, you can have the whole thing on your own hardware. No subscription, and nothing leaves the house unless you send it.",
+  lede="If you already have something at home that runs Docker, you can keep all of this on your hardware. There's no subscription, and your recordings stay in the house unless you decide to share them.",
   body=f"""
 <h2 id="what">What you'd be running</h2>
-<p>Chirp is one container. It takes in recordings from your stations and cameras, runs BirdNET on them, and serves the website and the apps. Everything it knows is in one folder: a database, the recordings and the settings.</p>
+<p>It's a single container. It takes in recordings from your stations and cameras, runs BirdNET on them, and serves the website and the apps. Everything lives in one folder, so it's easy to back up or move.</p>
 <table class="stack">
 <tr><th>Image</th><th>What's in it</th></tr>
-<tr><td><code>joshsalvi/chirp</code></td><td>The server. Start here.</td></tr>
+<tr><td><code>joshsalvi/chirp</code></td><td>Just the server. I'd start with this one.</td></tr>
 <tr><td><code>joshsalvi/chirp-aio</code></td><td>The same, plus the bridge that turns home cameras into stations.</td></tr>
 <tr><td><code>joshsalvi/chirp-aio-full</code></td><td>All of that, plus Grafana, Prometheus and remote access.</td></tr>
 </table>
@@ -236,7 +242,7 @@ ARTICLES = [
 <li>Docker.</li>
 <li>Disk space for recordings. Chirp can compress them without losing anything, and delete old sound after a while and still keep the birds on your list.</li>
 </ul>
-<p>It doesn't need a graphics card. BirdNET runs on the processor.</p>
+<p>You don't need a graphics card, since BirdNET runs fine on the processor.</p>
 
 <h2 id="run">Starting it</h2>
 <p>On Linux:</p>
@@ -255,67 +261,62 @@ ARTICLES = [
 
 <h2 id="care">Looking after it</h2>
 <ul>
-<li><b>Updates.</b> Pull the new image and start it again. Stations get theirs from your server, by themselves if you like, and go back to the old version if a new one doesn't start.</li>
-<li><b>Backups.</b> The database is copied every day. For the recordings, use whatever backs up the rest of your files.</li>
-<li><b>Getting in from outside.</b> Tailscale is built in, and it's safer than opening a port on your router.</li>
+<li>To update, pull the new image and start it again. Your stations get their updates from the server, automatically if you'd like, and go back to the old version if the new one doesn't start.</li>
+<li>The database is backed up every day. The recordings aren't, so I'd include that folder in whatever you use to back up everything else.</li>
+<li>If you want to reach it from outside the house, Tailscale is built in. I'd use that over opening a port on your router.</li>
 </ul>
 
 <h2 id="connect">Connecting it to the rest of the house</h2>
-<p>With MQTT and Home Assistant discovery, Chirp shows up as a device with the last bird, its score and how many species you've had today. You could flash a light when a cardinal turns up. There's a Prometheus endpoint and a Grafana dashboard if you like charts, and a transparent page for OBS if you stream your feeder.</p>
+<p>With MQTT and Home Assistant discovery, Chirp shows up as a device with the last bird, its score and how many species you've had today. From there it's up to you (flashing a light when a cardinal turns up, for instance). There's also a Prometheus endpoint and a Grafana dashboard if you like charts, and an overlay for OBS if you stream your feeder.</p>
 {img("feat-grafana", "Chirp's Grafana dashboard", "The dashboard that comes with the Grafana image.")}
 
 <h2 id="others">Chirp, BirdNET-Pi or BirdNET-Go?</h2>
-<p>All three are free, use BirdNET and run at home. We make one of them, so weigh this accordingly.</p>
+<p>All three are free, use BirdNET and run at home. I make one of them, so take this with a grain of salt.</p>
 <ul>
-<li><b>BirdNET-Pi</b> puts everything on one Raspberry Pi, website included. It's the simplest to picture, there are a lot of people using it, and there's plenty written about it. A good choice for one yard and one Pi.</li>
-<li><b>BirdNET-Go</b> is a single fast program that runs on almost anything. It has a lot of automation built in. Pick it if you like small tools you can wire up yourself.</li>
-<li><b>Chirp</b> splits the listening from the server. That makes sense if you have more than one station, want to use cameras, share with family, or want phone, watch and TV apps.</li>
+<li><b>BirdNET-Pi</b> puts everything on one Raspberry Pi, including the website. Lots of people use it and there's plenty written about it, so for one yard and one Pi it's a very good choice.</li>
+<li><b>BirdNET-Go</b> is a single, fast program that runs on just about anything, with a lot of automation built in. If you like small tools that you can wire up yourself, I'd look there first.</li>
+<li><b>Chirp</b> keeps the listening separate from the server. That makes more sense if you have a few stations, want to use cameras, or want to share it with family on their phones and the TV.</li>
 </ul>
-<p>You don't have to choose, either. Chirp can bring in what a BirdNET-Go station heard. The <a href="/compare.html">comparison page</a> goes line by line.</p>
+<p>You can also mix them, since Chirp can bring in clips from a BirdNET-Go station you already have. There's a more detailed <a href="/compare.html">comparison here</a>.</p>
 """,
   cta=("Server setup guide", "/setup.html#server", "Code on GitHub", "https://github.com/joshsalvi/chirp")),
 
  dict(slug="backyard-bird-records", date="2026-12-31",
-  title="Keeping a record of the birds in your backyard",
-  card="What a year of recordings can tell you, what it can't, and how to share it with eBird and iNaturalist.",
+  title="Keeping a record of the birds in your backyard", head="Keeping track of your yard's birds",
+  card="What the numbers can tell you, where they'll mislead you, and how to pass good records on to eBird and iNaturalist.",
   desc="Track backyard birds over time: life lists, first arrivals, daily and seasonal patterns, diversity scores, and how to send your records to eBird and iNaturalist.",
   image="22-stats-hours",
-  lede="A name is nice. Knowing that the wood thrush came back on the same day as last year is better.",
+  lede="Putting a name to a song is fun, but I'd argue the interesting part comes later, when you can look back and see who came through and when.",
   body=f"""
-<h2 id="what">What builds up</h2>
-<p>Leave a station running and three things pile up without any work from you.</p>
-<ul>
-<li><b>A list.</b> Every kind of bird that's been heard, with the date of the first time.</li>
-<li><b>A history.</b> When each one comes, by hour, by month and by season.</li>
-<li><b>The recordings.</b> You can go back to that odd call from last April and listen again, or have a newer model listen to it.</li>
-</ul>
-<p>The last one matters most. A list without recordings is a list of things a computer said. With the sound, you or anyone else can check.</p>
-{img("22-stats-hours", "Charts of recordings by month and by hour of day in Chirp", "Our demo yard. Birds start before dawn and go quiet by six in the evening.")}
+<h2 id="what">What you end up with</h2>
+<p>If you leave a station running, you'll build up a list of every species it's heard, along with when each one tends to show up (by hour, month and season). You don't have to do anything for that.</p>
+<p>You also get the recordings themselves, and I think those matter most. Without them, all you have is a list of things a computer said. With them, you can go back to that odd call from last April, or have a newer model take another pass at it.</p>
+{img("22-stats-hours", "Charts of recordings by month and by hour of day in Chirp", "My yard, from the demo. Things get going before dawn and quiet down by about six in the evening.")}
 
-<h2 id="read">Reading your own numbers</h2>
-<p>A microphone counts calls. One Carolina Wren that won't stop can outnumber fifty geese. So “1,200 detections” isn't 1,200 birds, or even a lot of birds.</p>
-<p>These hold up better:</p>
+<h2 id="read">Making sense of the numbers</h2>
+<p>A microphone counts calls, and one Carolina Wren who won't let it go can easily outnumber a flock of geese. So 1,200 detections doesn't mean 1,200 birds, or even that there were many birds at all.</p>
+<p>These are more reliable:</p>
 <ul>
-<li><b>Days heard.</b> A bird that turns up on 25 days this month lives here.</li>
-<li><b>First and last dates.</b> Arrivals and departures, year against year.</li>
-<li><b>The number of species in a month</b>, compared with the same month last year. Spring against winter tells you it's spring.</li>
+<li><b>Days heard.</b> A bird that turns up on 25 days in a month is probably living there.</li>
+<li><b>First and last dates.</b> You can compare arrivals and departures from one year to the next.</li>
+<li><b>The number of species in a month</b>, compared with that same month last year. (Comparing May with January mostly tells you it's May.)</li>
 </ul>
-<p>Move the microphone or change a setting and the numbers change too. Write it down when you do; every recording and bird has a place for notes.</p>
+<p>Moving the microphone or changing a setting will shift the numbers too, so it's worth making a note when you do.</p>
 
 <h2 id="diversity">About the diversity scores</h2>
-<p>Chirp shows two. One goes up when there are more species and when they're heard more evenly. The other is the chance that two calls picked at random are different birds. Ecologists use the same formulas, but on counts of birds, made by people who stand still for ten minutes. Yours come from a microphone that never sleeps. Use them to compare your yard with itself.</p>
+<p>Chirp shows two of them, Shannon and Simpson. The first goes up when there are more species and when they're heard more evenly. The second is the chance that two calls picked at random come from different species. Ecologists use the same formulas, but usually on counts of birds, whereas yours are counts of calls. They're fine for comparing your yard with itself over time, and I wouldn't use them to compare it with anyone else's.</p>
 {img("11-diversity", "Yard diversity in Chirp: 71 species, Shannon 2.50, balance 87%", "One month: 71 species.")}
 
-<h2 id="share">Putting your records to use</h2>
+<h2 id="share">Sharing what you've found</h2>
 <h3>eBird</h3>
-<p>Export your Life List from Chirp as a file and import it at ebird.org. Look it over first and take out anything you haven't listened to yourself. eBird's records are only as good as what people send.</p>
+<p>You can export your Life List from Chirp and import it at ebird.org. Please look it over first, and take out anything you haven't listened to yourself. Researchers use those records, so a computer's guess shouldn't go in as a sighting.</p>
 <h3>iNaturalist</h3>
-<p>Send one recording from its page in Chirp. It arrives with the sound, the time and the place, and people there will agree or suggest something else. This is the best way to settle an argument with a computer.</p>
+<p>You can send a single recording straight from its page in Chirp, with the sound, time and place already filled in. People there will agree with the name or suggest a better one, which is very helpful when you're not sure.</p>
 <h3>BirdWeather</h3>
-<p>Turn on sharing and your stations appear on its public map with thousands of others. You decide how sure Chirp has to be, and whether the sound goes along.</p>
+<p>If you turn on sharing, your stations show up on BirdWeather's public map alongside everyone else's. You decide how confident Chirp has to be before it sends something, and whether the audio goes with it.</p>
 
-<h2 id="limits">Is it science?</h2>
-<p>It can help. Researchers do use recorders left in the field, and call it passive acoustic monitoring. They also test how far each microphone can hear, how often the model's wrong, and what happens when it rains. A backyard station on its own can't tell you that a bird is declining. It's good for noticing things, and for keeping the recording when you do.</p>
+<h2 id="limits">Does it count as science?</h2>
+<p>Sort of. Researchers do leave recorders out in the field (they call it passive acoustic monitoring), but they also work out how far each microphone can hear, how often the model gets it wrong, and what rain does to the results. One backyard station can't tell you that a species is declining, and I'd be careful about reading too much into it. What it does very well is help you notice things, and then you have the recording to show for it.</p>
 """,
   cta=("Look at a year in the demo", "/demo", "Build a station", "/learn/backyard-bird-listening-station")),
 ]
@@ -324,6 +325,16 @@ CSS = """
   .learn main { max-width: 760px; margin: 0 auto; padding: 36px 20px 72px; }
   .learn .crumbs { font-size: 14px; color: var(--ink3); margin: 0 0 18px; }
   .learn .crumbs a { color: var(--ink2); }
+  .learn .shapes { display: grid; gap: 14px; margin: 22px 0; }
+  .learn .shape { display: grid; grid-template-columns: minmax(0, 300px) 1fr; gap: 20px; align-items: center; padding: 14px; border: 1px solid rgba(245,239,230,.12); border-radius: 18px; }
+  .learn .shape h3 { margin: 0 0 6px; font-size: 18px; font-weight: 500; }
+  .learn .shape p { margin: 0; }
+  .learn .shape .who { margin-top: 6px; font-size: 14px; color: var(--ink3); }
+  .learn .spec { display: block; width: 100%; height: auto; border-radius: 10px; }
+  @media (max-width: 620px) { .learn .shape { grid-template-columns: 1fr; gap: 12px; } }
+  .learn .back { display: inline-flex; gap: 8px; align-items: center; margin: 0 0 14px; padding: 10px 16px; border: 1px solid rgba(245,239,230,.2); border-radius: 999px;
+                 font-size: 15px; color: var(--ink); text-decoration: none; }
+  .learn .back:hover { background: rgba(245,239,230,.07); }
   .learn h2 { margin-top: 48px; }
   .learn .pic { margin: 24px 0; }
   .learn .pic img { display: block; max-width: min(100%, 330px); margin: 0 auto; border-radius: 22px; border: 1px solid rgba(255,255,255,.09); }
@@ -335,11 +346,10 @@ CSS = """
   .learn .more-list li { margin: 0; }
   .learn .more-list a { display: grid; grid-template-columns: 1fr auto; gap: 4px 18px; align-items: center; padding: 18px 20px; text-decoration: none;
                         background: #13261a; border: 1px solid rgba(245,239,230,.14); border-radius: 18px; transition: border-color .15s, background .15s; }
-  .learn .more-list .t { font: 600 20px/1.3 var(--serif); color: #fbbf24; text-decoration: underline; text-decoration-color: rgba(251,191,36,.4); text-underline-offset: 4px; }
+  .learn .more-list .t { font: 500 19px/1.35 var(--serif); color: var(--ink); }
   .learn .more-list .d { grid-column: 1; font-size: 15.5px; line-height: 1.5; color: var(--ink2); }
-  .learn .more-list .go { grid-column: 2; grid-row: 1 / span 2; font-size: 14.5px; font-weight: 600; color: #f5efe6; white-space: nowrap; }
+  .learn .more-list .go { grid-column: 2; grid-row: 1 / span 2; font-size: 14.5px; color: #fbbf24; white-space: nowrap; }
   .learn .more-list a:hover, .learn .more-list a:focus-visible { background: #1a3323; border-color: rgba(251,191,36,.6); }
-  .learn .more-list a:hover .t { text-decoration-color: currentColor; }
   .learn .more-list a:focus-visible { outline: 2px solid #fbbf24; outline-offset: 3px; }
   @media (max-width: 560px) { .learn .more-list a { grid-template-columns: 1fr; } .learn .more-list .go { grid-column: 1; grid-row: auto; margin-top: 6px; } }
 """
@@ -378,7 +388,7 @@ def minutes(a):
 
 def row(a):
     """The whole card is the link."""
-    return (f'<li><a href="/learn/{a["slug"]}"><span class="t">{a["title"]}</span><span class="d">{a["card"]}</span>'
+    return (f'<li><a href="/learn/{a["slug"]}"><span class="t">{a["head"]}</span><span class="d">{a["card"]}</span>'
             f'<span class="go">{minutes(a)} min read →</span></a></li>')
 
 
@@ -389,9 +399,9 @@ def main(public):
         c = a["cta"]
         ext = lambda u: ' target="_blank" rel="noopener"' if u.startswith("https://") else ""
         others = "\n".join(row(x) for x in ARTICLES if x is not a)
-        body = f"""<p class="crumbs"><a href="/about">Chirp</a> › <a href="/learn">Learn</a></p>
+        body = f"""<a class="back" href="/learn"><span aria-hidden="true">←</span> All guides</a>
 <article>
-<h1>{a["title"]}</h1>
+<h1>{a["head"]}</h1>
 <p class="lede">{a["lede"]}</p>
 {a["body"].strip()}
 <div class="next"><a class="btn btn-primary" href="{c[1]}"{ext(c[1])}>{c[0]}</a><a class="btn btn-ghost" href="{c[3]}"{ext(c[3])}>{c[2]}</a></div>
@@ -403,12 +413,12 @@ def main(public):
         (out / "learn" / f'{a["slug"]}.html').write_text(page(a["title"], body))
     hub = f"""<p class="crumbs"><a href="/about">Chirp</a></p>
 <h1>Learn about birds by ear</h1>
-<p class="lede">What we've picked up from leaving microphones outside: how to build a station, how to tell what you're hearing, and what goes on in a yard at night.</p>
+<p class="lede">I've had a microphone running in my yard since the spring, and these are the things I'd want to know if I were starting over.</p>
 <ul class="more-list">
 {chr(10).join(row(a) for a in ARTICLES)}
 </ul>
 <h2>Looking for instructions?</h2>
-<p>The <a href="/setup.html">setup guide</a> covers stations, cameras and servers step by step. The <a href="/guide.html">user guide</a> goes through the app page by page, and <a href="/troubleshooting.html">troubleshooting</a> is for when something's wrong. If you'd like to see it all working first, <a href="/demo">open the demo</a>.</p>"""
+<p>The <a href="/setup.html">setup guide</a> has the step-by-step for stations, cameras and servers, the <a href="/guide.html">user guide</a> goes through the app, and there's a <a href="/troubleshooting.html">troubleshooting page</a> for when something isn't working. You can also just <a href="/demo">poke around the demo</a>.</p>"""
     (out / "learn.html").write_text(page("Learn", hub))
     # Titles and descriptions for seo-pages.py, so they're written once.
     print("ok learn pages:", len(ARTICLES))

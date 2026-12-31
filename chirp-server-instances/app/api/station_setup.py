@@ -42,6 +42,10 @@ def make_setup_code(body: SetupIn, request: Request, db: Session = Depends(get_d
         raise HTTPException(403, "Only an admin can add a station.")
     server = _origin(request, body.server_url)
     entry = station_setup.create(db, body.name or "Station")
+    from ..services import tailnet
+    from .stations import _runs_the_server
+    if _runs_the_server(request) and tailnet.automatic():
+        tailnet.want(db, entry["id"])
     return {
         "key_id": entry["id"],
         "name": entry["name"],

@@ -4,10 +4,12 @@ open from "Try the demo" (POST /api/v1/auth/demo) without an account.
 
 build()  copies a curated snapshot of a source location into a new location
          flagged Instance.is_demo:
+           - only recordings from the site's own Raspberry Pi stations: no
+             cameras, feeders or other services;
            - recent days: up to PER_DAY recordings a day from the last
-             WINDOW_DAYS, chosen for strong, varied birds;
-           - history: each species' first recording, so not every bird
-             looks new;
+             WINDOW_DAYS, sure of the bird and clear to listen to;
+           - history: each species' clearest earlier recording, so not
+             every bird looks new;
            - bird profiles, regional field-guide data, the latest journals,
              and the stations as placeholders (name, mics, version only).
          Files go to <data_dir>/demo/<instance id>/, outside the recordings
@@ -44,7 +46,10 @@ from sqlalchemy.orm import sessionmaker
 logger = logging.getLogger("chirp.demo")
 
 WINDOW_DAYS = 14
-PER_DAY = 20
+PER_DAY = 12
+MIN_CONF = 0.8          # of the best bird in a recording
+MIN_CLARITY = 15.0      # dB, the call above the quiet parts (_clarity)
+KEEP_CONF = 0.5         # weaker guesses in a chosen recording are left out
 DEMO_NAME = "Chirp Demo"
 DEMO_USER = "chirp-demo"
 DEMO_PLACE = "Concord, Massachusetts"
@@ -105,9 +110,31 @@ def demo_instance(reg):
 
 # ── build ────────────────────────────────────────────────────────────────────
 
+def _clarity(path: str, d) -> float:
+    """How far a call stands above the quiet parts of its few seconds, in dB."""
+    try:
+        import numpy as np
+        import soundfile as sf
+        from scipy.signal import butter, sosfiltfilt
+        with sf.SoundFile(path) as f:
+            sr = f.samplerate
+            a = max(0, int(((d.start_time or 0) - 1.5) * sr))
+            f.seek(min(a, max(0, f.frames - sr)))
+            x = f.read(int(6 * sr), dtype="float32", always_2d=True).mean(axis=1)
+        if len(x) < sr or np.abs(x).max() > 0.995:      # too short, or clipped
+            return 0.0
+        lo, hi = (150, 1000) if re.search(r"owl|dove", d.common_name or "", re.I) else (1000, min(9500, sr / 2 * 0.95))
+        y = sosfiltfilt(butter(4, [lo, hi], "band", fs=sr, output="sos"), x)
+        n = int(sr * 0.03)
+        e = 10 * np.log10((y[:len(y) // n * n].reshape(-1, n) ** 2).mean(axis=1) + 1e-12)
+        return float(np.percentile(e, 97) - np.percentile(e, 25))
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
 def _pick(src, min_conf: float):
-    """Recent recordings (by local day) and one first-ever recording per species."""
-    from ..models import AppSettings, Detection, Recording
+    """Recent recordings (by local day) and one earlier recording per species."""
+    from ..models import AppSettings, Detection, Device, Recording
     tz = ZoneInfo((src.query(AppSettings).first().timezone or "UTC"))
     since = datetime.utcnow() - timedelta(days=WINDOW_DAYS)
     usable = (Recording.deleted_at.is_(None), Recording.archived_at.is_(None), Recording.is_bat.isnot(True),
@@ -115,8 +142,11 @@ def _pick(src, min_conf: float):
               Recording.haikubox_detection_id.is_(None), Recording.bird_buddy_media_id.is_(None),
               Recording.birdweather_soundscape_id.is_(None), Recording.birdnetgo_key.is_(None), Recording.device_id.isnot(None))
 
+    pis = [i for (i,) in src.query(Device.id).filter(Device.platform.ilike("%raspberry%"), Device.api_key_id.isnot(None))]
+    usable += (Recording.device_id.in_(pis),)
+
     def ok(r):
-        dets = [d for d in r.detections if (d.confidence or 0) >= min_conf and d.common_name]
+        dets = [d for d in r.detections if (d.confidence or 0) >= max(min_conf, KEEP_CONF) and d.common_name]
         if not dets or any(NOT_BIRDS.search(d.common_name or "") or NOT_BIRDS.search(d.label or "") for d in r.detections):
             return None
         if not r.wav_path or not os.path.exists(r.wav_path):
@@ -126,28 +156,41 @@ def _pick(src, min_conf: float):
     by_day = defaultdict(list)
     for r in src.query(Recording).filter(Recording.trigger_timestamp >= since, *usable).yield_per(500):
         dets = ok(r)
-        if dets:
+        best = max(dets, key=lambda d: d.confidence) if dets else None
+        if best and best.confidence >= MIN_CONF:
             day = r.trigger_timestamp.replace(tzinfo=ZoneInfo("UTC")).astimezone(tz).date()
-            by_day[day].append((len({d.common_name for d in dets}), max(d.confidence for d in dets), r.id))
+            by_day[day].append((best.confidence, len({d.common_name for d in dets}), r.id, r.wav_path, best))
     recent = []
-    for day, rows in by_day.items():
-        rows.sort(reverse=True)
-        recent += [rid for _, _, rid in rows[:PER_DAY]]
+    for day, rows in sorted(by_day.items()):
+        rows.sort(key=lambda x: -x[0])
+        clear = [(c, x) for x in rows[:80] if (c := _clarity(x[3], x[4])) >= MIN_CLARITY]
+        # Best first, but no bird takes more than a third of the day.
+        clear.sort(key=lambda t: -(t[0] + 40 * t[1][0]))
+        taken, count = [], defaultdict(int)
+        for _, x in clear:
+            if len(taken) < PER_DAY and count[x[4].common_name] < PER_DAY // 3:
+                taken.append(x[2])
+                count[x[4].common_name] += 1
+        recent += taken
 
-    # Each species' first recording (outside the window), for history.
-    first = {}
-    q = (src.query(Detection.common_name, Recording.id, Recording.trigger_timestamp)
+    # Each species' clearest earlier recording, for history.
+    tops = defaultdict(list)
+    q = (src.query(Detection, Recording.id, Recording.wav_path)
          .join(Recording, Detection.recording_id == Recording.id)
-         .filter(Detection.confidence >= min_conf, Recording.trigger_timestamp < since, *usable)
-         .order_by(Recording.trigger_timestamp))
-    for name, rid, ts in q.yield_per(2000):
-        if name and name not in first and not NOT_BIRDS.search(name):
-            first[name] = rid
+         .filter(Detection.confidence >= MIN_CONF, Recording.trigger_timestamp < since, *usable)
+         .order_by(Detection.confidence.desc()))
+    for d, rid, path in q.yield_per(2000):
+        if d.common_name and len(tops[d.common_name]) < 12 and not NOT_BIRDS.search(d.common_name):
+            tops[d.common_name].append((rid, path, d))
     history = []
-    for rid in dict.fromkeys(first.values()):
-        r = src.get(Recording, rid)
-        if r and ok(r):
-            history.append(rid)
+    for name, rows in tops.items():
+        rated = sorted(((_clarity(path, d), rid) for rid, path, d in rows if path and os.path.exists(path)), reverse=True)
+        for c, rid in rated:
+            r = src.get(Recording, rid)
+            if c >= MIN_CLARITY - 5 and r and ok(r):
+                if rid not in history:
+                    history.append(rid)
+                break
     return recent, history
 
 
@@ -276,6 +319,8 @@ def build(source_name: str) -> str:
                            ai_reanalysis_note=_scrub_text(r.ai_reanalysis_note))
                 D.execute(insert(Recording).values(**row))
                 for d in r.detections:
+                    if (d.confidence or 0) < KEEP_CONF:
+                        continue
                     drow = {c: getattr(d, c) for c in dcols}
                     drow["clip_path"] = _copy_file(d.clip_path, os.path.join(files, "clips"))
                     D.execute(insert(Detection).values(**drow))

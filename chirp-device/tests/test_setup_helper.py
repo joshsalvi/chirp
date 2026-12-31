@@ -9,7 +9,7 @@ import time
 import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from chirp import setup_helper as h  # noqa: E402
+from chirp import pi_scan, setup_helper as h  # noqa: E402
 
 
 def locked(public_key, text):
@@ -58,8 +58,8 @@ def test_neighbours(tmp_path):
     f.write_text("IP address       HW type     Flags       HW address            Mask     Device\n"
                  "192.168.1.60     0x1         0x2         2C:CF:67:00:11:22     *        wlan0\n"
                  "192.168.1.61     0x1         0x0         00:00:00:00:00:00     *        wlan0\n")
-    n = h.neighbours(str(f))
-    assert n == {"192.168.1.60": "2c:cf:67:00:11:22"} and n["192.168.1.60"].startswith(h.PI_MACS)
+    n = pi_scan.neighbours(str(f))
+    assert n == {"192.168.1.60": "2c:cf:67:00:11:22"} and n["192.168.1.60"].startswith(pi_scan.PI_MACS)
 
 
 def test_find_then_install(monkeypatch):

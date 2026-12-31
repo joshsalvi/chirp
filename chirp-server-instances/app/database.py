@@ -701,6 +701,7 @@ def _migrate_columns(target_engine=None):
             ("managed_config",         "JSON"),
             ("config_version",         "INTEGER"),
             ("config_applied_version", "INTEGER"),
+            ("problem",                "VARCHAR"),
             ("ssh_username",           "VARCHAR"),
             ("ssh_password",           "VARCHAR"),
             ("created_at",             "DATETIME"),

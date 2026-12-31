@@ -1,3 +1,28 @@
+## 0.9.2.a — 2026-12-31 — FEATURE — Clearer stations, and a website in plain words
+
+- A station with no microphone says so on the Devices page. Before, it restarted over and over and only showed "Config pending".
+- New stations can join your Tailscale network by themselves on a server with the bundled Headscale. Anywhere else, paste an auth key on the station's page.
+- Delete a station any time. Its recordings stay, and the same Pi can be set up again here, on another site or on another server.
+- Security: a station's saved SSH password is no longer sent to browsers or to the station. Signed-in members of the same site could have read it before. Only admins can delete a station.
+- The demo uses only a Raspberry Pi station's clearest recordings.
+- Website: spectrogram examples from a Massachusetts yard, a way back from each guide, a shorter front page heading, and rewritten text.
+
+## 1.6.2 (chirp-device) — 2026-12-31 — BUGFIX — Waits for a microphone
+
+- Without a microphone the station stays online and starts by itself once one is plugged in.
+- Reports why it can't start listening, and shows zero mics when there are none.
+- Joins a Tailscale network when the server offers a key, and leaves it when the station moves to another server.
+
+## 0.9.1.b — 2026-12-31 — CRITICAL — New stations install again
+
+- Setting up a new Raspberry Pi no longer stops with "No module named 'pyaudioop'".
+- Add a station finds newer Raspberry Pis, including ones Chirp doesn't recognize yet (listed as "Might be a Pi").
+
+## 1.6.1 (chirp-device) — 2026-12-31 — CRITICAL — Installs on Python 3.13
+
+- Installs two packages BirdNET needs that Python 3.13 and newer libraries stopped including.
+- Finds newer Raspberry Pis when setting up another station.
+
 ## 0.9.1.a — 2026-12-31 — FEATURE — A station can set up the next one
 
 - Add a station has a new way: a station you already have finds a new Raspberry Pi on its network, signs in once and installs Chirp. It works from ourchirp.com, with nothing to open on your router.

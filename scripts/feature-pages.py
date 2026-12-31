@@ -24,21 +24,21 @@ V = open(os.path.join(ROOT, "chirp-server-instances", "VERSION")).read().strip()
 #   logo:A,B|NAME    logos from scripts/logos/, or the icon NAME while a file is missing
 # Keep screenshots to the few that say more than the words do.
 FEATURES = [
-    ("listen", "Listening", "It listens so you don't have to", [
+    ("listen", "Listening", "What it can hear", [
         ("24/7 listening stations", "A Raspberry Pi and a USB microphone sit in your yard and listen around the clock. Each bird call goes to your Chirp server. If you want it faster, add a Google Coral.", "icon:radio", ""),
         ("9,500+ species, and a choice of AI models", "The server gives every recording a second, more careful listen with BirdNET v3, and it knows where you are and what month it is. You can switch to Google Perch v2 or BirdNET 2.4 if you'd rather.", "shot:17-recording-top", "A recording with its detected birds"),
-        ("Night flight calls", "Migrating birds call to each other as they pass over in the dark, and most of us never hear it. Turn on Nighthawk and Chirp picks out those short calls, naming 82 species or groups.", "icon:moon", ""),
+        ("Night flight calls", "Migrating birds call to each other as they pass over in the dark, and most of us never notice. If you turn on Nighthawk, Chirp picks out those calls and sorts them into 82 species or groups.", "icon:moon", ""),
         ("Owls and low calls", "Hoots and drumming sit at the very bottom of a normal spectrogram. The low-pitch view spreads that part out, so you can see an owl instead of a smudge.", "icon:audio-lines", ""),
         ("Live Detect on your phone", "Hold up your phone and Chirp names birds as they sing. What it hears goes in with your other recordings.", "icon:mic", ""),
-        ("Listen live through any station", "Stuck at work? Listen to your yard from there, and watch the names come up as birds call.", "shot:20-live-station", "Listening through the ChirpPi station, which has just heard a Tufted Titmouse"),
+        ("Listen live through any station", "You can listen to your yard from work, and see the names come up as the birds call.", "shot:20-live-station", "Listening through the ChirpPi station, which has just heard a Tufted Titmouse"),
         ("Chirp Live for walks", "A separate iPhone app for walks and trips. It does the naming on the phone, so it works anywhere in the world, and it saves each walk.", "icon:footprints", ""),
         ("Bats (experimental)", "Add an ultrasonic microphone and Chirp records bat echolocation. It'll suggest a species too, but treat that as a guess.", "icon:ear", ""),
     ]),
-    ("birds", "Your birds", "What it does with all that sound", [
-        ("A dashboard for today", "Who's singing, who's been by today, and when it was busy. There are three styles, from simple to every chart we have.", "shot:18-standard", "Dashboard: 15 birds today, the latest an American Robin"),
+    ("birds", "Your birds", "Looking back at what it heard", [
+        ("A dashboard for today", "Who's singing, who's been by today, and when it was busy. There are three styles, from simple to every chart there is.", "shot:18-standard", "Dashboard: 15 birds today, the latest an American Robin"),
         ("Recordings with spectrograms", "Every call is saved with its audio and a picture of the sound. Drag through it, and you'll see each bird marked where it sings.", "shot:21-recording-four", "A recording with four birds, each marked in its color on the spectrogram"),
-        ("Recordings you can filter", "Looking for that one Wood Thrush from May? Filter by bird, station, date or confidence, and leave yourself a note.", "icon:filter", ""),
-        ("Life list", "Every species your stations have heard, how often, and the first and last time. You don't have to keep it up; it does that itself.", "icon:list-checks", ""),
+        ("Recordings you can filter", "You can filter by bird, station, date or confidence, which helps when you're trying to find that one Wood Thrush from May.", "icon:filter", ""),
+        ("Life list", "Every species your stations have heard, how often, and the first and last time. It keeps itself up to date.", "icon:list-checks", ""),
         ("Bird profiles", "Photos, songs from Xeno-canto, facts from Wikipedia, eBird frequency for your area and range maps from three sources.", "shot:23-barred-owl", "Barred Owl profile"),
         ("Field Guide for your area", "The birds you'd expect where you live, month by month, from eBird. The ones you've already heard are marked, so you can see who's missing.", "icon:book-open", ""),
         ("Statistics and diversity", "When your yard is busy, by hour and by month, and how the mix of species changes over time.", "shot:22-stats-hours", "Recordings by month and by hour of day"),
@@ -46,19 +46,19 @@ FEATURES = [
         ("Daily digest", "Yesterday's birds, how many times each was heard, and the best recording of the day.", "icon:bar-chart-3", ""),
         ("Alerts", "By push or email, for new species or just the birds you're waiting on.", "icon:bell", ""),
     ]),
-    ("share", "Share and contribute", "Send your birds where they count", [
+    ("share", "Share and contribute", "Sharing your birds", [
         ("iNaturalist in one tap", "Send a recording in as a sound observation. The place and date are already filled in.", "logo:inaturalist|leaf", ""),
         ("eBird export", "Download your life list as a CSV that eBird imports.", "logo:ebird|download", ""),
         ("BirdWeather", "Send your detections to BirdWeather's public map, or bring a BirdWeather station's sound into Chirp.", "logo:birdweather|map-pinned", ""),
-        ("BirdNET-Go", "Already running BirdNET-Go? Keep it. Chirp reads its clips and leaves everything there as it was.", "logo:birdnetgo|audio-waveform", ""),
+        ("BirdNET-Go", "If you're already running BirdNET-Go, there's no need to give it up. Chirp reads its clips and doesn't change anything there.", "logo:birdnetgo|audio-waveform", ""),
         ("Bird Buddy and Haikubox", "Photos and sightings from a Bird Buddy feeder, and detections from a Haikubox, appear next to your own.", "logo:birdbuddy,haikubox|camera", ""),
         ("Shared links", "Send anyone a link to a recording or your yard's birds, no account needed.", "icon:link", ""),
     ]),
-    ("apps", "Apps", "Phone, watch, TV, browser", [
+    ("apps", "Apps", "Where you can use it", [
         ("iPhone and iPad", "A native app with alerts. Sign in to ourchirp.com or to a server you run.", "shot:19-standard-birds", "Chirp on iPhone"),
         ("Apple Watch", "The latest bird on your wrist, with a tap to hear it.", "shot:watch-heard", "Chirp on Apple Watch"),
         ("Apple TV", "Today's birds on the big screen, with photos and songs.", "shot:tv-today", "Chirp on Apple TV"),
-        ("Chirp Lite for the family", "Big photos, today's birds, nothing to configure. For the people in your house who don't care about spectrograms.", "shot:lite-today", "Chirp Lite today view"),
+        ("Chirp Lite for the family", "Big photos of today's birds and nothing to set up, for the people in your house who don't care about spectrograms.", "shot:lite-today", "Chirp Lite today view"),
         ("Web app on anything", "It works in any browser, and you can install it like an app on Android, Windows, Mac and Linux.", "icon:globe", ""),
         ("Bird names in 43 languages", "Choose a language for the whole site or just your device. 24 languages name nearly every species.", "icon:languages", ""),
     ]),
@@ -68,7 +68,7 @@ FEATURES = [
         ("OBS overlay and detection log", "Put the latest bird on a feeder livestream, or follow a plain-text log of every detection.", "logo:obsstudio|cctv", ""),
         ("Home cameras and network mics", "If your security camera has a microphone, it can be a listening station. The Chirp camera bridge does that, and network microphones work too.", "icon:cctv", ""),
     ]),
-    ("run", "Run it your way", "Your server or ours", [
+    ("run", "Run it your way", "At home, or hosted", [
         ("Your data stays under your control", "Run Chirp at home and your recordings stay there unless you share them. On ourchirp.com, you can export or delete everything whenever you like.", "icon:shield-check", ""),
         ("Self-host or hosted", "One Docker container on Unraid, a NAS or any Linux box, an all-in-one image, or a site on ourchirp.com. The hosted one is free too.", "logo:docker,unraid|server", ""),
         ("Sets up your Raspberry Pi", "Pick the Pi from a list and Chirp installs itself, or let it make two files for a blank memory card. A station that's lost its Wi-Fi can get it back over Bluetooth.", "icon:wrench", ""),
@@ -77,7 +77,7 @@ FEATURES = [
         ("Many sites, many people", "Run several yards on one server, invite family or a club, and choose who can change what.", "icon:users", ""),
         ("Stations away from home", "A cabin, a school or a friend's yard can send to your server over a private network.", "icon:tent-tree", ""),
         ("Backup, restore and export", "One-click backups and restore, plus CSV and audio downloads of your birds.", "icon:archive-restore", ""),
-        ("Help when you need it", "Write to us from inside the app, with a screenshot if it helps. The reply shows up there too.", "icon:message-circle", ""),
+        ("Help when you need it", "You can write to me from inside the app and attach a screenshot. My reply shows up there too.", "icon:message-circle", ""),
     ]),
 ]
 
@@ -328,7 +328,7 @@ def features_page():
     out.append(f"""  <header>
     <div class="eyebrow">Features</div>
     <h1>What Chirp <em>does</em>.</h1>
-    <p class="lede">There's a lot here ({n} things, if you're counting), so jump to the part you care about.</p>
+    <p class="lede">This has grown into a long list ({n} things so far), so feel free to skip to the part you care about.</p>
     <div class="cta"><a class="btn btn-primary" href="/demo">Try the demo</a><a class="btn btn-ghost" href="compare.html">Compare with others</a></div>
     <div class="jump">{''.join(f'<a href="#{g[0]}">{html.escape(g[1])}</a>' for g in FEATURES)}</div>
   </header>
@@ -383,7 +383,7 @@ def compare_page():
     out.append("""  <header>
     <div class="eyebrow">Compare</div>
     <h1>How Chirp <em>compares</em>.</h1>
-    <p class="lede">All five name birds by sound, and they're all good at it. We make one of them, so take the table with that in mind, but we've tried to be fair.</p>
+    <p class="lede">All five of these name birds by sound, and they're all good at it. I make one of them, so take this with a grain of salt, but I've tried to be fair.</p>
   </header>
   <section id="table">
     <div class="tablewrap">

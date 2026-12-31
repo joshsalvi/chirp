@@ -97,7 +97,8 @@ def answer(t: dict, body: dict) -> None:
     if state in ("failed", "unknown"):
         t["error"] = str(body.get("error") or "The station couldn't do that.")[:300]
     if t["kind"] == "find" and state == "done":
-        t["found"] = [{"ip": str(d.get("ip"))[:45], "hostname": (str(d["hostname"])[:80] if d.get("hostname") else None), "ssh": bool(d.get("ssh"))}
+        t["found"] = [{"ip": str(d.get("ip"))[:45], "hostname": (str(d["hostname"])[:80] if d.get("hostname") else None), "ssh": bool(d.get("ssh")),
+                       "sure": d.get("sure") is not False}
                       for d in (body.get("found") or [])[:60] if isinstance(d, dict)]
         t["public_key"] = str(body.get("public_key") or "")[:2000]
     if t["kind"] == "install":

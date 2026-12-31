@@ -238,6 +238,21 @@ def list_real_fallback_devices() -> List[AudioDevice]:
     return [d for d in list_all_devices() if _is_real_capture_device(d.name, d.max_input_channels)]
 
 
+def microphones(config: dict) -> List[AudioDevice]:
+    """Everything AudioCapture.start() would try, hint matches first."""
+    hints = [h.lower() for h in (config.get("audio") or {}).get("device_name_hints") or []]
+    named = [d for d in list_all_devices() if any(h in d.name.lower() for h in hints)]
+    seen = {d.index for d in named}
+    return named + [d for d in list_real_fallback_devices() if d.index not in seen]
+
+
+def look_again() -> None:
+    """PortAudio lists devices once, when it starts. This makes it list them
+    again, for a mic plugged in since. Only while nothing is recording."""
+    sd._terminate()
+    sd._initialize()
+
+
 def find_usb_devices(hints: List[str], max_devices: int) -> List[AudioDevice]:
     all_devices = list_all_devices()
     matched = []

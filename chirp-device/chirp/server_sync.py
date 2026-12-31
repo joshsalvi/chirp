@@ -166,7 +166,10 @@ def _get_mic_info(config: Dict) -> Tuple[int, List[str]]:
             if d["max_input_channels"] > 0:
                 if any(h.lower() in d["name"].lower() for h in hints):
                     names.append(d["name"])
-        return (len(names) or 1), names
+        if not names:
+            from .audio import microphones
+            names = [m.name for m in microphones(config)]
+        return len(names), names
     except Exception:
         return 1, []
 
@@ -408,6 +411,8 @@ class ServerSync:
 
         self._device_id: Optional[str] = None
         self._paired: bool = False
+        # Why the station isn't listening, shown on the Devices page. None: it is.
+        self.problem: Optional[str] = None
 
         self._on_config_update = on_config_update
         # Called fresh at each heartbeat, not captured once at construction
@@ -486,6 +491,17 @@ class ServerSync:
         self._stop_event.set()
         if self._thread:
             self._thread.join(timeout=10)
+
+    def set_problem(self, text: Optional[str]) -> None:
+        """Shown on the Devices page from the next check-in, within 30 seconds."""
+        self.problem = text[:200] if text else None
+        self._mic_count, self._mic_names = _get_mic_info(self._base_config)
+
+    def report_and_wait(self, text: str, seconds: float = 45.0) -> None:
+        """Before giving up on a start: time for a check-in to carry the reason."""
+        self.set_problem(text)
+        if self.enabled and self.server_url:
+            time.sleep(seconds)
 
     def is_paired(self) -> bool:
         return self._paired and self._device_id is not None
@@ -615,6 +631,8 @@ class ServerSync:
                 "status": "online",
                 "config_applied_version": self._applied_version,
                 "mic_count": self._mic_count,
+                "mic_names": self._mic_names,
+                "problem": self.problem or "",
                 "coral_present": self._coral,
                 "coral_form_factor": self._coral_form,
                 "coral_model_present": self._coral_model,
@@ -630,6 +648,8 @@ class ServerSync:
                 _ts_ip = _ts_mgr.get_ip()
                 if _ts_ip:
                     payload["tailscale_ip"] = _ts_ip
+                if _ts_mgr.error:
+                    payload["tailscale_error"] = _ts_mgr.error
             try:
                 import shutil
                 free = shutil.disk_usage(
@@ -664,6 +684,8 @@ class ServerSync:
                     self.updater.heartbeat_ok()
                     self.updater.offer(data.get("update"))
                 self.helper.take(data.get("task"))
+                if _ts_mgr is not None and data.get("tailnet"):
+                    _ts_mgr.join(data["tailnet"])
                 return data.get("config_update_available", False)
             else:
                 logger.debug("Heartbeat HTTP %d", resp.status_code)
