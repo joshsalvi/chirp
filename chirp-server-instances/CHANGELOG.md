@@ -1,3 +1,9 @@
+## 0.9.0.b — 2026-12-31 — ENHANCEMENT — A journal that sounds like a person
+
+- The daily and weekly journal and the notes on bird pages use plain words. One that still comes out stiff is written again before it's saved.
+- "Try the demo" links work again in a browser with an old demo sign-in.
+- New App Store screenshots and text.
+
 ## 0.9.0.a — 2026-12-31 — MAJOR — Stations that set themselves up, and a faster Chirp
 
 - Devices → Add a station sets up a Raspberry Pi for you. For a new one it makes two files for the memory card; one that's already on your network it finds and installs over SSH; one without Wi-Fi gets it over Bluetooth.

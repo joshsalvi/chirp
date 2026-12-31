@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.9.0.a',
+  version: '0.9.0.b',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.9.0.a',
@@ -41,6 +41,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.9.0.b', summary: 'The journal and the notes on bird pages sound more like a person wrote them.' },
     { version: '0.9.0.a', summary: 'Chirp sets up and updates your Raspberry Pi stations, pages open faster, and Settings search finds everything.' },
     { version: '0.8.1.c', summary: 'A simpler ourchirp.com, and AI notes on bird pages that match the count above them.' },
     { version: '0.8.1.b', summary: 'Setup commands for Linux, macOS, Windows, Unraid and Home Assistant, and bird pages and a comparison page that fit a phone.' },

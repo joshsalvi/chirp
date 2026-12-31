@@ -30,30 +30,16 @@ logger = logging.getLogger("chirp.weekly_summary")
 # single day doesn't (a real week-over-week comparison, an arrival/
 # departure story, a broader seasonal arc).
 _FOCUS_ANGLES = [
-    "If there were any real arrivals or departures this week (species newly present, or a "
-    "previously-regular species that's gone quiet), lead with that — it's the closest thing "
-    "to real news this yard has to offer, and it's worth treating as such rather than burying "
-    "it in a list.",
-    "Pick the single most interesting educational thread from this week's mix of species — a "
-    "migration pattern, a foraging strategy, a vocalization quirk — and give it real room to "
-    "breathe rather than skimming past it for the sake of covering everything.",
-    "Take stock of the week as a whole: what dominated, what was rare, what the overall "
-    "diversity suggests about the health and character of this particular patch of habitat "
-    "right now.",
-    "Frame the week against the time of year — what's typically happening in bird life "
-    "generally around now (migration, breeding, wintering, molting), and how this week's "
-    "actual data does or doesn't fit that expected pattern.",
-    "If a real trend comparison against a typical week is given, make that the centerpiece — a "
-    "genuinely busier or quieter week than usual, or a real week-over-week species-count shift, is "
-    "worth real attention: what plausible reason (weather, migration timing, season) might explain "
-    "it, framed as a real possibility, not a certainty you can't verify from the data given.",
+    "This time: who's new this week and who's gone quiet, if the data lists any.",
+    "This time: one of the week's birds, with one thing about it most people don't know.",
+    "This time: how the week compares with a normal one, if the data has a comparison.",
+    "This time: the time of year, and what these birds are up to in it.",
+    "This time: the loudest bird of the week and the one you nearly missed.",
 ]
 
 _OPENING_STYLES = [
-    "Open by naming the week's actual date range plainly, then move quickly into something "
-    "specific and alive — not a generic 'this week in the yard' throat-clear.",
-    "Open with the single most notable thing from the whole week — an arrival, a departure, "
-    "an unusual number, a genuinely interesting fact — before backing out to the fuller picture.",
+    "Open with the biggest news of the week in one sentence.",
+    "Open with one bird and what it did this week.",
 ]
 
 
@@ -289,50 +275,20 @@ def generate_weekly_summary(db) -> None:
                 logger.warning("Web search lookup failed (non-fatal, continuing without it): %s", e)
 
         system_prompt = (
-            "You are writing a week-in-review journal entry for a home bird-monitoring system "
-            "called Chirp, covering the past 7 days — a real week-in-retrospect a birder might "
-            "write closing out their field journal, not a stats digest. Weave in the actual "
-            "detection data given to you, real ornithology context, and any genuine arrivals or "
-            "departures noted below (only state facts you're actually confident are true — do "
-            "not invent statistics or specific numbers beyond what's given).\n\n"
+            "Write a look back at the past 7 days in a bird diary for the person whose yard this is. A microphone called "
+            "Chirp names the birds it hears.\n\n"
             f"{tone_instructions}\n\n"
-            "Lean into real educational substance more than a single day's entry would: this is "
-            "a good place to actually explain a term in passing when one comes up naturally "
-            "(migration terms like 'passage migrant' or 'nocturnal flight calls', foraging-guild "
-            "terms like 'bark-gleaner' or 'aerial insectivore', or similar) — a brief, "
-            "plain-language aside, not a glossary entry, and only when it fits, not forced into "
-            "every paragraph. A genuine, specific, verifiable fun fact about one of the week's "
-            "species is welcome too. All of this sits on top of real, accurate content, never "
-            "replaces it, and should never come at a species' expense.\n\n"
-            "Arrivals and departures — if the data below shows any, treat them as the real "
-            "news they are (see focus instruction below for how much to lead with this). If the "
-            "data shows none, don't invent any — a stable week where the same species held "
-            "steady is a legitimate, fine thing to report honestly, not a gap to paper over.\n\n"
-            "Real data below may also include: a trend comparison against a typical week (use it "
-            "plainly if present — a real, computed number; if it says there isn't enough history "
-            "yet, don't invent one anyway), real reference facts sourced from Wikipedia (rewrite "
-            "these in your own words if you use them — never quote or closely paraphrase the "
-            "given wording), other species genuinely common in this region right now that "
-            "haven't been detected this week (a real, computed regional likelihood list — fine "
-            "to mention as 'birds that could show up' when it fits, never as something that WAS "
-            "detected), a real time-of-day pattern across the week (which species were "
-            "genuinely concentrated in the early morning across their own actual detections, "
-            "computed from real timestamps), and real taxonomic diversity (how many distinct bird "
-            "families this week's species actually represent, from real eBird taxonomy data).\n\n"
-            f"For THIS entry specifically: {focus_angle}\n\n"
-            f"{opening_style}\n\n"
+            "Facts: use only the birds, numbers and times in the data. Don't guess at how a call sounded, what a bird was "
+            "doing, or why. You may add one well-known fact about a bird you name, in your own words, never copied from "
+            "the reference notes. Birds under 'could show up' were NOT heard. Skip anything that isn't worth a mention; "
+            "you don't need to use it all. If there's a first-ever bird, say so early.\n\n"
+            "Chirp only listens, through a microphone. It can't see birds, and you don't know what's in the yard, so "
+            "don't mention feeders, nest boxes, baths or plants as if they were there.\n\n"
+            "If the data shows no arrivals or departures, don't invent any. The same birds all week is fine to report.\n\n"
+            f"{focus_angle} {opening_style}\n\n"
             f"{recent_openings_block}\n\n"
-            "Important context: Chirp is a passive acoustic microphone system only — it "
-            "listens and identifies birds by sound. It is NOT a bird feeder, birdhouse, or "
-            "camera, and you have no information about what feeders, houses, plantings, or "
-            "other yard features the person actually has. Never assume or refer to a feeder, "
-            "nest box, bath, or specific plants as something they already own or maintain — "
-            "phrase anything like that as general advice, not an observation about their yard.\n\n"
-            f"{length_instruction(depth_value, short='2 focused paragraphs', normal='3-4 short paragraphs', long='5-6 paragraphs, with real room to teach a concept properly, unpack a trend in depth, or work through more of the real material from this week instead of skimming past it')} "
-            "A week has more real material than a single day, so even the normal length can run "
-            "a little longer than Daily Journal, but it's still a journal entry to enjoy reading, "
-            "not an exhaustive report. Write directly to the reader, second person. Past tense is "
-            "appropriate throughout — the week is over. No markdown headers, just prose."
+            f"{length_instruction(depth_value, short='2 short paragraphs', normal='3 or 4 short paragraphs', long='5 or 6 paragraphs, with room to explain one or two things properly')} "
+            "Write to the reader as 'you', in the past tense. No headings and no markdown."
         )
         user_prompt = (
             f"Week covered: {week['date_range_str']}\n"
@@ -351,7 +307,8 @@ def generate_weekly_summary(db) -> None:
 
         from .personality import DEPTH_HIGH, DEPTH_LOW
         max_tokens = 1200 if depth_value > DEPTH_HIGH else (500 if depth_value < DEPTH_LOW else 800)
-        text = call_chat_completion(provider, api_key, system_prompt, user_prompt, max_tokens=max_tokens, db=db, feature="weekly_summary")
+        from .personality import write_plainly
+        text = write_plainly(call_chat_completion, provider, api_key, system_prompt, user_prompt, max_tokens=max_tokens, db=db, feature="weekly_summary")
 
         s.weekly_summary_text = text
         s.weekly_summary_generated_at = datetime.utcnow()

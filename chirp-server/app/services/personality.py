@@ -25,6 +25,10 @@ about wording, not something a test can assert on the way tdoa.py's
 position-error test can — see the note at the bottom of this file for
 what testing this actually looks like given that constraint.
 """
+import logging
+import re
+
+logger = logging.getLogger("chirp.personality")
 
 FRIENDLINESS_LOW = 25
 FRIENDLINESS_HIGH = 75
@@ -47,33 +51,21 @@ def _band(value: int, low_cutoff: int, high_cutoff: int) -> str:
 
 
 _FRIENDLINESS_TEXT = {
-    "low": "Keep the tone fairly neutral and matter-of-fact — clear and pleasant, but not "
-           "effusive or personal. Skip endearments and exclamation-heavy enthusiasm.",
-    "mid": "Warm, personable tone — like a friendly, knowledgeable birder sharing notes with "
-           "someone they like talking to. Genuine enthusiasm is welcome, without overdoing it.",
-    "high": "Very warm and personal — write like this is going to a close friend who shares "
-            "your love of birds. Real affection and enthusiasm for the subject can come through "
-            "openly, not just politely.",
+    "low": "Keep it neutral and matter-of-fact.",
+    "mid": "Be friendly, like you know the reader a little.",
+    "high": "Be warm, like you're writing to a close friend.",
 }
 
 _INFORMATIONAL_TEXT = {
-    "low": "Lean toward atmosphere, mood, and scene-setting over data density — the feeling of "
-           "the morning/day matters more here than packing in specifics. Still stay accurate; "
-           "just don't force in facts that don't serve the mood.",
-    "mid": "Balance concrete facts and data with atmospheric, narrative prose — neither a dry "
-           "stats report nor pure mood-writing with no substance.",
-    "high": "Prioritize concrete facts, real data points, and specific ornithological detail — "
-            "keep atmospheric/narrative flourishes light-touch and in service of the information, "
-            "not the other way around.",
+    "low": "Go light on numbers: one or two at most.",
+    "mid": "Use a few numbers where they help.",
+    "high": "Use plenty of the numbers and times in the data.",
 }
 
 _IRREVERENCE_TEXT = {
-    "low": "Stay fairly straight and sincere — minimal joking, no wry asides. Sincerity over wit.",
-    "mid": "A bit of wit and warmth is welcome — a wry aside here and there, the kind of "
-           "affectionate humor one birder shares with another. Never at a species' expense.",
-    "high": "Feel free to lean into playful, tongue-in-cheek humor and more pointed wit than "
-            "usual — still affectionate toward the subject, never mocking, but don't hold back "
-            "on personality for the sake of restraint.",
+    "low": "No jokes.",
+    "mid": "One dry joke is fine if it comes naturally.",
+    "high": "Be playful and a bit cheeky, never mean about a bird.",
 }
 
 # A fourth, genuinely different axis from the original three: how much
@@ -89,15 +81,9 @@ _IRREVERENCE_TEXT = {
 # length, so this band text is deliberately generic enough to layer on
 # top of whichever baseline the caller states in its own prompt.
 _DEPTH_TEXT = {
-    "low": "Keep this genuinely brief — shorter than you might default to, favoring one sharp, "
-           "well-chosen observation over covering everything. Cut anything that isn't earning "
-           "its place.",
-    "mid": "Normal length for this feature — enough room for real substance without padding.",
-    "high": "Take real extra room here — more than the usual length for this feature. Use the "
-            "extra space for genuine depth: actually teach a concept properly rather than "
-            "mentioning it in passing, unpack a trend or pattern instead of just naming it, work "
-            "in an additional real fact or two. More material, not just more words around the "
-            "same material — don't pad with repetition or filler to hit a length.",
+    "low": "Keep it short: the one or two things worth saying.",
+    "mid": "Keep to the normal length.",
+    "high": "Take more room than usual, for more facts and not more words.",
 }
 
 # A fifth axis, distinct from all four above: WHY vs. WHAT. The other
@@ -108,19 +94,9 @@ _DEPTH_TEXT = {
 # perfectly fine and not a lesser mode — a straightforward account of
 # today's activity is a legitimate, complete entry on its own.
 _CURIOSITY_TEXT = {
-    "low": "Stick to reporting what actually happened — which birds, how many, when. Skip "
-           "digressions into why or how; a clear, grounded account of the day is complete on "
-           "its own, nothing missing by not speculating further.",
-    "mid": "Where it fits naturally, touch on a genuine 'why' behind something in today's "
-           "activity — a plausible ecological or behavioral reason, stated as a real "
-           "possibility rather than a certainty you can't actually verify from the data given.",
-    "high": "Actively lean into real curiosity — when something in the data invites a deeper "
-            "question (why this species and not another, what a pattern might actually mean, "
-            "how a behavior evolved, what's genuinely still not well understood about it), "
-            "follow that thread rather than just noting the observation and moving on. Real "
-            "intellectual engagement with the natural world, not trivia for its own sake — and "
-            "still honest about the difference between an established fact and an interesting "
-            "possibility.",
+    "low": "Say what happened and skip the why.",
+    "mid": "If there's a likely reason for something, mention it once and say 'probably'.",
+    "high": "Follow one 'why' a bit further. Say what's known and what's only a guess.",
 }
 
 
@@ -230,8 +206,8 @@ if __name__ == "__main__":
     # (unlike depth, exploring a "why" doesn't require more room).
     brief_text = personality_instructions(brief=True)
     assert "2-3 sentences" in brief_text
-    assert "take real extra room" not in brief_text.lower(), "brief=True must not include the depth 'high' instruction — it contradicts the format"
-    assert "where it fits naturally, touch on a genuine" in brief_text.lower() or "stick to reporting" in brief_text.lower() or "actively lean into real curiosity" in brief_text.lower(), "brief=True must still include a curiosity instruction — unlike depth, it doesn't contradict a short format"
+    assert _DEPTH_TEXT["mid"] not in brief_text, "brief=True must not include the depth 'high' instruction — it contradicts the format"
+    assert any(t in brief_text for t in _CURIOSITY_TEXT.values()), "brief=True must still include a curiosity instruction"
     print("PASS: brief=True omits the depth instruction but correctly still includes a curiosity instruction")
 
     # Confirm the depth dimension alone produces genuinely different
@@ -240,8 +216,8 @@ if __name__ == "__main__":
     depth_low = personality_instructions(depth=0)
     depth_high = personality_instructions(depth=100)
     assert depth_low != depth_high
-    assert "brief" in depth_low.lower() or "shorter" in depth_low.lower()
-    assert "extra room" in depth_high.lower()
+    assert _DEPTH_TEXT["low"] in depth_low
+    assert _DEPTH_TEXT["high"] in depth_high
     print("PASS: the depth slider alone produces genuinely distinct text at low vs. high settings")
 
     # Confirm the curiosity dimension alone produces genuinely different
@@ -249,8 +225,8 @@ if __name__ == "__main__":
     curiosity_low = personality_instructions(curiosity=0)
     curiosity_high = personality_instructions(curiosity=100)
     assert curiosity_low != curiosity_high
-    assert "stick to reporting" in curiosity_low.lower()
-    assert "real curiosity" in curiosity_high.lower()
+    assert _CURIOSITY_TEXT["low"] in curiosity_low
+    assert _CURIOSITY_TEXT["high"] in curiosity_high
     print("PASS: the curiosity slider alone produces genuinely distinct text at low vs. high settings")
 
     # Confirm the five extreme corners produce genuinely different text
@@ -265,3 +241,44 @@ if __name__ == "__main__":
 
     print("\nAll deterministic checks pass. Actual tone-shift validation still requires generating "
           "real output against a live AI provider — not something this sandbox can do without an API key.")
+
+
+# ── Plain writing ────────────────────────────────────────────────────────────
+# Goes last in every writing prompt, so it wins over anything above it.
+PLAIN_WRITING = (
+    "HOW TO WRITE IT. This matters more than anything above. Sound like a neighbor who watches birds, "
+    "talking to a friend. Use contractions, plain words and short sentences, with a longer one now and then. "
+    "Start with a bird or a moment, never with a comment about the data. Say what happened and stop: no moral, "
+    "no summing up at the end, no telling the reader what it means or how to feel. Don't use dashes to join "
+    "sentences. Never write: tapestry, symphony, testament, signature, landscape, soundscape, presence, noteworthy, "
+    "remarkable, fascinating, vibrant, bustling, delve, acoustic, activity, sheer, 'making themselves heard', 'it's interesting how', 'a reminder that', 'not just X but Y'.\n"
+    "Bad: 'It's interesting how today's acoustic signature suggests a surprisingly broad ecological tapestry.'\n"
+    "Good: 'The titmice started before seven and didn't let up. 96 calls by ten o'clock. A Brown Creeper got in one "
+    "quiet note around six, which is easy to miss.'\n"
+    "Bad: 'This sustained presence is noteworthy, as your observations extend well past the typical peak.'\n"
+    "Good: 'You've had bluebirds since June, and they're still around in December. Most people see them in spring.'"
+)
+_TELLS = re.compile(
+    r"tapestry|symphony|testament|acoustic (?:signature|landscape|space|record|profile)|soundscape|noteworthy|"
+    r"sustained presence|presence pattern|\bdelv|vibrant|bustling|ecological|a reminder (?:that|of)|"
+    r"it(?:'|\u2019)s (?:interesting|remarkable|fascinating|worth noting)|not (?:just|only|merely) [^.]{3,80} but|"
+    r"acoustic|sheer|verticality|continued existence|density of|general flurry|making themselves (?:heard|known)|"
+    r"there(?:'|\u2019)s something (?:about|almost)", re.I)
+
+
+def write_plainly(call, provider, api_key, system_prompt, user_prompt, **kw) -> str:
+    """One AI-written entry in plain words. If the first try still reads like
+    a brochure, it's asked once to say the same thing plainly."""
+    system = f"{system_prompt}\n\n{PLAIN_WRITING}"
+    text = call(provider, api_key, system, user_prompt, **kw)
+    if _TELLS.search(text or ""):
+        try:
+            again = call(provider, api_key, system,
+                         f"{user_prompt}\n\nHere's a draft that sounds stiff:\n\n{text}\n\n"
+                         "Say the same things the way you'd tell a friend. Keep the facts and numbers, and about the same "
+                         "length. Send only the new version.", **kw)
+            text = again or text
+        except Exception as e:  # noqa: BLE001  the draft is better than nothing
+            logger.info("Plain rewrite skipped: %s", e)
+    # Joined-up dashes read as machine-written; a comma does the same job.
+    return re.sub(r"\s+[\u2014\u2013]\s+|\u2014", ", ", text or "").strip()

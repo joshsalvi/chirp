@@ -135,7 +135,8 @@ def generate_profile_summary(db, profile) -> None:
             "\nWrite the presence-pattern note."
         )
 
-        text = call_chat_completion(provider, api_key, system_prompt, user_prompt, max_tokens=300, db=db, feature="profile_summary")
+        from .personality import write_plainly
+        text = write_plainly(call_chat_completion, provider, api_key, system_prompt, user_prompt, max_tokens=300, db=db, feature="profile_summary")
 
         profile.ai_presence_summary = text
         profile.ai_presence_summary_generated_at = datetime.utcnow()

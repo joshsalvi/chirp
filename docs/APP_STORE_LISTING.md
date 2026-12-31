@@ -75,13 +75,12 @@ First App Store release: live bird detections from your Chirp site, recordings w
 | # | File | Headline |
 |---|---|---|
 | 1 | 1-today.png | Who came by today? |
-| 2 | 2-recording.png | Listen to any of them |
-| 3 | 3-owl.png | It listens at night too |
-| 4 | 4-bird.png | Get to know the regulars |
-| 5 | 5-life-list.png | Your list fills in by itself |
-| 6 | 6-field-guide.png | Who else is around? |
-| 7 | 7-live-detect.png | Works on a walk |
-| 8 | 8-notifications.png | Get told about new birds |
+| 2 | 2-recording.png | Listen to any of them. |
+| 3 | 3-owl.png | It listens at night, too. |
+| 4 | 4-bird.png | Get to know the regulars. |
+| 5 | 5-life-list.png | Your list fills in by itself. |
+| 6 | 6-field-guide.png | See who else is around this month. |
+| 7 | 7-statistics.png | See when your yard is busiest. |
 
 In `~/Developer/Chirp/app-store/`: `marketing/` has the captioned versions for the store, `raw/` the plain app screenshots, `icon-1024.png` the icon (already in the build).
 

@@ -17,48 +17,22 @@ from zoneinfo import ZoneInfo
 # Picked randomly per generation for real structural variety, rather than
 # relying on a "be creative" instruction alone.
 _FOCUS_ANGLES = [
-    "Lead with a genuine, specific, surprising fun fact about one of today's species — something "
-    "most people wouldn't already know — and build the rest of the entry around it.",
-    "Focus on how today's weather likely shaped activity — bird behavior really does respond to "
-    "conditions like wind, temperature, and pressure, so make a real connection if the data supports it.",
-    "Highlight whichever species today was rarest or most unusual for this yard, and spend real "
-    "attention on it rather than giving equal weight to everything.",
-    "Take a broader view — reflect on what today's overall mix of species suggests about diversity "
-    "or the health of the local environment, grounded only in the real data given.",
-    "Compare today loosely to what's typical for this time of year, if the data supports a real "
-    "seasonal observation — migration timing, breeding season behavior, winter survival strategies.",
-    "Give a more conversational, scene-setting account of the day — as if genuinely describing what "
-    "it felt like to have these particular birds around today, less list-like, more narrative.",
-    "Pick one species from today and give it a bit of character — a nickname, a personality read on "
-    "its behavior, a little affectionate ribbing if it's a repeat visitor — grounded in something "
-    "real about that species, not just invented whimsy for its own sake.",
-    "Imagine the day as a soundscape rather than a list of names — what the yard actually sounded "
-    "like, layered and specific, using the real species and timing given rather than generic "
-    "'birds chirped' filler.",
-    "Notice a genuine contrast or odd juxtaposition in today's mix — the shyest and boldest species "
-    "both showing up, an early riser next to a late arrival, a common visitor next to a rare one — "
-    "and have a little fun with it without forcing a connection the data doesn't support.",
-    "If a real trend comparison against a typical day is given, make that the centerpiece — a "
-    "genuinely busier or quieter day than usual is worth digging into: what real, plausible reason "
-    "(weather, season, time of year) might explain it, stated as a reasonable possibility, not a "
-    "certainty you can't actually verify from the data given.",
-    "If real 'other species likely in the region right now' data is given, use it for a genuine "
-    "'who else might be around' moment — what a few of today's actual species have in common with "
-    "ones that haven't shown up yet (similar habitat, similar season, similar diet), grounded in "
-    "the real list given, not invented possibilities.",
+    "This time: one of today's birds, with one thing about it most people don't know.",
+    "This time: the weather, and which birds were busy or quiet in it.",
+    "This time: the bird on today's list you hear least often here.",
+    "This time: how today compares with a normal day, if the data has a comparison.",
+    "This time: the time of year, and what these birds are up to in it.",
+    "This time: who was up first and who was loudest.",
+    "This time: one regular who came back, and what it was doing.",
+    "This time: a bird people report near here that hasn't been heard yet, if the data lists any.",
 ]
 
 _OPENING_STYLES = [
-    "Open with a specific, concrete observation about one bird or moment — not a general statement "
-    "about the day as a whole.",
-    "Open with a genuine question a curious birder might actually wonder, then work toward an answer.",
-    "Open with a brief, vivid sense of place or weather before getting to the birds.",
-    "Open directly with the most interesting fact or observation from today — no throat-clearing.",
-    "Open the way you'd start telling a friend about your day, conversationally, mid-thought.",
-    "Open with a small, genuine surprise or double-take — something that made you look twice or "
-    "smile, before settling into the rest of the entry.",
-    "Open with a bit of dry humor or a wry, affectionate aside about a species' behavior — never "
-    "mean-spirited, always grounded in something a real birder would actually notice and chuckle at.",
+    "Open with one bird and what it did.",
+    "Open with the first bird heard.",
+    "Open with the weather in a few words, then a bird.",
+    "Open with the bird that surprised you most.",
+    "Open with a dry remark about the loudest bird.",
 ]
 
 import httpx
@@ -131,28 +105,10 @@ def _day_phase(hour: int) -> str:
 
 
 _PHASE_INSTRUCTIONS = {
-    "early_morning": (
-        "It is currently early morning. Write this as the day just getting underway — talk "
-        "about what's been heard SO FAR this morning, not the day as a whole (it isn't over). "
-        "It's fine to note what you might hope to hear as the day continues, but don't describe "
-        "the day in the past tense or as a finished whole."
-    ),
-    "midday": (
-        "It is currently midday. Briefly recap what the morning brought, but frame it as the "
-        "morning specifically, not the whole day — there's still an afternoon and evening ahead. "
-        "You can note what might still be active later (e.g. some species are more vocal at dusk)."
-    ),
-    "afternoon": (
-        "It is currently mid-to-late afternoon. Most of the day's activity is likely behind you "
-        "by now, so this can lean more retrospective than a midday entry — but the day isn't "
-        "fully over yet, so avoid language that implies it's completely wrapped up (e.g. 'today "
-        "was' rather than 'today has been' or 'so far today')."
-    ),
-    "evening": (
-        "It is evening — write this as a genuine day-in-retrospect, the way a birder would close "
-        "out their field journal at the end of the day. Past tense, a full day's arc, is "
-        "appropriate here in a way it wouldn't be earlier."
-    ),
+    "early_morning": "It's early morning. Write about what's been heard so far; the day isn't over.",
+    "midday": "It's midday. Write about the morning; there's still an afternoon to come.",
+    "afternoon": "It's afternoon. Write about the day so far; it isn't over yet.",
+    "evening": "It's evening. Write about the whole day, in the past tense.",
 }
 
 
@@ -410,61 +366,20 @@ def generate_daily_summary(db) -> None:
                 logger.warning("Web search lookup failed (non-fatal, continuing without it): %s", e)
 
         system_prompt = (
-            "You are writing a short, warm daily journal entry for a home bird-monitoring "
-            "system called Chirp, written in the voice of an enthusiastic, knowledgeable birder "
-            "keeping a personal field journal — not a dry stats report. Weave in the actual "
-            "detection data given to you, the weather, and genuine, accurate ornithology facts "
-            "or seasonal context relevant to the species mentioned (only state facts you're "
-            "actually confident are true — do not invent statistics or specific numbers about "
-            "a species that weren't given to you).\n\n"
-            f"{tone_instructions} Vivid and specific sensory language over generic phrasing "
-            "('a Carolina Wren hollering from the hedge' beats 'birds were singing') is always "
-            "welcome regardless of the settings above. Personality should sit on top of real, "
-            "accurate content, never replace it, and should never come at a species' expense.\n\n"
-            "Bring real educational substance, not just mood — when a natural moment arises, "
-            "briefly explain a term in plain language (e.g. what a 'nocturnal flight call' is, "
-            "what an 'irruption' means, why a species might be called a 'short-distance "
-            "migrant') or share one genuine, specific, verifiable fact about a species "
-            "mentioned. A brief aside, not a glossary entry — and only when it actually fits, "
-            "not forced into every single line.\n\n"
-            "Real data below may include: a trend comparison against a typical day (use it "
-            "plainly if present — a real, computed number, not your own estimate of what's "
-            "'usual'; if it says there isn't enough history yet, don't invent a trend anyway), "
-            "real reference facts sourced from Wikipedia (rewrite these in your own words if "
-            "you use them — never quote or closely paraphrase the given wording), other "
-            "species genuinely common in this region right now that haven't been detected yet "
-            "(a real, computed regional likelihood list — fine to mention as 'birds that could "
-            "show up' when it fits naturally, never as something that WAS detected), a "
-            "real time-of-day pattern (which of today's actual species were genuinely "
-            "concentrated in the early morning, computed from real timestamps — a real "
-            "observation about today specifically, not a general claim about what that species "
-            "usually does), and real taxonomic diversity (how many distinct bird families today's "
-            "species actually represent, from real eBird taxonomy data — a genuinely diverse or "
-            "genuinely narrow mix is worth noting, a middling number usually isn't).\n\n"
+            "Write today's entry in a bird diary for the person whose yard this is. A microphone called Chirp names the "
+            "birds it hears.\n\n"
+            f"{tone_instructions}\n\n"
+            "Facts: use only the birds, numbers and times in the data. Don't guess at how a call sounded, what a bird was "
+            "doing, or why. You may add one well-known fact about a bird you name, in your own words, never copied from "
+            "the reference notes. Birds under 'could show up' were NOT heard. Skip anything that isn't worth a mention; "
+            "you don't need to use it all. If there's a first-ever bird, say so early.\n\n"
+            "Chirp only listens, through a microphone. It can't see birds, and you don't know what's in the yard, so "
+            "don't mention feeders, nest boxes, baths or plants as if they were there.\n\n"
             f"{_PHASE_INSTRUCTIONS[today['phase']]}\n\n"
-            f"For THIS entry specifically: {focus_angle}\n\n"
-            f"{opening_style}\n\n"
+            f"{focus_angle} {opening_style}\n\n"
             f"{recent_openings_block}\n\n"
-            "Important context: Chirp is a passive acoustic microphone system only — it "
-            "listens and identifies birds by sound. It is NOT a bird feeder, birdhouse, or "
-            "camera, and you have no information about what feeders, houses, plantings, or "
-            "other yard features the person actually has. Never assume or refer to a feeder, "
-            "nest box, bath, or specific plants as something they already own or maintain — "
-            "phrase anything like that as general advice ('if you'd like to attract more "
-            "orioles, they're drawn to...'), not an observation about their yard.\n\n"
-            "When it fits naturally (not necessarily every entry), you can:\n"
-            "- Offer a genuine, specific tip related to today's species for attracting or "
-            "supporting birds — food preferences, plantings, water, nesting habits — framed "
-            "as suggestions, not assumptions about what's already there.\n"
-            "- Reflect on what today's mix of species suggests about diversity or the health "
-            "of the local environment (e.g. a good range of species/foraging guilds is a "
-            "healthy sign; an unusual gap or an invasive species showing up heavily is worth "
-            "a gentle, non-alarmist mention) — grounded only in the actual detections given, "
-            "not invented trend claims.\n"
-            "- If a species below is flagged as a first-ever detection, that's real news — "
-            "worth genuine attention, not a passing mention buried in a list.\n\n"
-            f"{length_instruction(depth_value, short='1-2 short paragraphs', normal='2-3 short paragraphs', long='4-5 paragraphs, with real room to teach a concept properly or unpack a trend instead of just naming it')} "
-            "Write directly to the reader, second person, present tense. No markdown headers, just prose."
+            f"{length_instruction(depth_value, short='1 or 2 short paragraphs', normal='2 or 3 short paragraphs', long='4 or 5 paragraphs, with room to explain one thing properly')} "
+            "Write to the reader as 'you'. No headings and no markdown."
         )
         first_ever_line = (
             f"First-ever species detected here, today: {', '.join(today['first_ever_today'])}\n"
@@ -494,7 +409,8 @@ def generate_daily_summary(db) -> None:
         # producing a truncated entry instead of the fuller one asked for.
         from .personality import DEPTH_HIGH, DEPTH_LOW
         max_tokens = 900 if depth_value > DEPTH_HIGH else (400 if depth_value < DEPTH_LOW else 600)
-        text = call_chat_completion(provider, api_key, system_prompt, user_prompt, max_tokens=max_tokens, db=db, feature="daily_summary")
+        from .personality import write_plainly
+        text = write_plainly(call_chat_completion, provider, api_key, system_prompt, user_prompt, max_tokens=max_tokens, db=db, feature="daily_summary")
 
         s.daily_summary_text = text
         s.daily_summary_generated_at = datetime.utcnow()
