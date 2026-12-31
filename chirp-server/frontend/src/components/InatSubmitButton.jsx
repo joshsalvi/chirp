@@ -140,7 +140,7 @@ export default function InatSubmitButton({ recordingId, detectionId, speciesName
       // default — iNaturalist tokens expire every 24h and that's overwhelmingly
       // the most common failure here, so defaulting to the actionable link is
       // more useful than a wall of red text the user can't act on.
-      setError(isStructural ? (msg || 'Submission failed.') : 'AUTH_ERROR:' + (msg || 'Submission failed — your iNaturalist token may need to be refreshed.'))
+      setError(isStructural ? (msg || 'Submission failed.') : 'AUTH_ERROR:' + (msg || 'That didn’t go through. Your iNaturalist token may have run out.'))
     } finally {
       setSubmitting(false)
     }
@@ -151,7 +151,7 @@ export default function InatSubmitButton({ recordingId, detectionId, speciesName
   // blocker regardless of who's looking at it.
   if (!hasAudio) {
     return (
-      <div title="This recording has been archived — its audio file was deleted, so it can't be submitted." className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg cursor-not-allowed select-none"
+      <div title="This recording's sound has been deleted to save space, so it can't be sent." className="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg cursor-not-allowed select-none"
            style={{ background: 'var(--bg-raised)', color: 'var(--text-tertiary)', border: '1px solid var(--border-subtle)', opacity: 0.55 }}>
         <Archive size={11}/>
         Submit to iNaturalist
@@ -227,7 +227,7 @@ export default function InatSubmitButton({ recordingId, detectionId, speciesName
                      style={{ background: 'rgb(var(--accent-500-rgb) / .08)', border: '1px solid rgb(var(--accent-500-rgb) / .2)' }}>
                   <CheckCircle size={18} style={{ color: 'var(--accent-600)', flexShrink: 0, marginTop: 1 }}/>
                   <div>
-                    <p className="text-sm font-semibold" style={{ color: 'var(--accent-600)' }}>Submitted successfully!</p>
+                    <p className="text-sm font-semibold" style={{ color: 'var(--accent-600)' }}>Sent to iNaturalist</p>
                     <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
                       Observation #{result.inat_id} created on iNaturalist.
                     </p>
@@ -249,7 +249,7 @@ export default function InatSubmitButton({ recordingId, detectionId, speciesName
                 <div className="text-xs p-3 rounded-xl space-y-1"
                      style={{ background: 'var(--bg-raised)', border: '1px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
                   <p>This will create a <strong style={{ color: 'var(--text-primary)' }}>Sound observation</strong> on iNaturalist with the recording attached (and the spectrogram as a second photo, if selected below).</p>
-                  <p className="mt-1">Location and timestamp are taken from the recording. The species identification will be submitted as a suggestion — iNaturalist community will confirm it.</p>
+                  <p className="mt-1">The time and place come from the recording. Your bird goes in as a suggestion for people on iNaturalist to agree with.</p>
                 </div>
 
                 {/* Notes */}
@@ -299,7 +299,7 @@ export default function InatSubmitButton({ recordingId, detectionId, speciesName
                       <div>
                         <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Include AI second opinion</p>
                         <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                          Posts the AI's spectrogram sanity-check as a separate comment on the observation, clearly labeled as AI-generated — not an official identification.
+                          Adds the AI model's note about the spectrogram as a comment, labeled as AI.
                         </p>
                       </div>
                     </label>
@@ -312,7 +312,7 @@ export default function InatSubmitButton({ recordingId, detectionId, speciesName
                       <div>
                         <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Use enhanced (noise-reduced) audio</p>
                         <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                          Off submits the original recording — generally preferred for citizen-science accuracy. On submits the noise-reduced version instead.
+                          Off sends the original recording, which most reviewers prefer. On sends the cleaned-up one.
                         </p>
                       </div>
                     </label>

@@ -4,11 +4,12 @@ Station setup codes (services/station_setup.py).
   POST /api/v1/devices/setup-code   admin: new key + code + the one-line command
   POST /api/v1/devices/camera-key   admin: new key for a Chirp Network Bridge camera
   GET  /install/{code}              public: the setup script for that code
+  GET  /install/{code}/package      public: the station software, while the code works
 """
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -87,3 +88,15 @@ def install_script(code: str, request: Request):
         station_setup.mark_fetched(db, entry["id"])
     return PlainTextResponse(text, headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex",
                                             "Content-Type": "text/x-shellscript; charset=utf-8"})
+
+
+@public_router.get("/install/{code}/package")
+def install_package(code: str):
+    from ..services import station_updates
+    with station_setup.open_code(code) as (db, entry):
+        if entry is None:
+            raise HTTPException(410, "This setup code has expired.")
+    entry = station_updates.find(station_updates.latest())
+    if not entry:
+        raise HTTPException(404, "This server has no station software to give out.")
+    return FileResponse(entry["path"], media_type="application/gzip", filename=entry["file"], headers={"Cache-Control": "no-store"})

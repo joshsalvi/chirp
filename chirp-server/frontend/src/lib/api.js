@@ -45,13 +45,16 @@ export { tokenStore, mediaUrl }
 //   buttons, WebSocket-driven reloads) always go to the network.
 // - Any write (non-GET), a new detection, a notification or a settings save
 //   empties the cache.
-const CACHE_TTL_MS = 30_000
+const CACHE_TTL_MS = 120_000
+const LIVE_TTL_MS = 30_000   // for what changes without telling the app
+const LIVE = /^\/(devices|stations|bridges|diagnostics|logs|settings\/(deleted|empty)|recordings\/storage)/
 const NAV_WINDOW_MS = 1500
 const getCache = new Map()   // key → { at, data }
 const inflight = new Map()   // key → Promise
 let navAt = 0
+let navRoute = null
 
-export function markNavigation() { navAt = Date.now() }
+export function markNavigation(route) { navAt = Date.now(); navRoute = route || null }
 export function clearApiCache() { getCache.clear() }
 
 if (typeof window !== 'undefined') {
@@ -63,11 +66,15 @@ if (typeof window !== 'undefined') {
 // POSTs that record or warm something but change no data a page shows.
 const KEEPS_CACHE = /^\/(auth\/activity\/ping|auth\/logout|recordings\/ai-warm|diagnostics\/client|push\/(register|unregister|test)-native)\b/
 
+const keyFor = path => `${tokenStore.get() || ''}|${path}`
+const fresh = (hit, path) => !!hit && Date.now() - hit.at < (LIVE.test(path) ? LIVE_TTL_MS : CACHE_TTL_MS)
+
 function cachedGet(path, load) {
-  const key = `${tokenStore.get() || ''}|${path}`
+  const key = keyFor(path)
   const copy = d => (d == null ? d : structuredClone(d))
   const hit = getCache.get(key)
-  if (hit && Date.now() - navAt < NAV_WINDOW_MS && Date.now() - hit.at < CACHE_TTL_MS) {
+  if (Date.now() - navAt < NAV_WINDOW_MS) remember(path)
+  if (fresh(hit, path) && Date.now() - navAt < NAV_WINDOW_MS) {
     return Promise.resolve(copy(hit.data))
   }
   if (inflight.has(key)) return inflight.get(key).then(copy)
@@ -76,6 +83,63 @@ function cachedGet(path, load) {
     .finally(() => inflight.delete(key))
   inflight.set(key, p)
   return p.then(copy)
+}
+
+// ── Reading ahead ────────────────────────────────────────────────────────────
+// The app remembers what each main page asks the server for when it opens,
+// and asks for it a little early: as soon as a finger or pointer goes down
+// on a link to that page, and in quiet moments for the tabs. The page then
+// finds its data in the cache above.
+const READS_KEY = 'chirp_page_reads'
+const TABS = ['/', '/recordings', '/library', '/regional']
+const READ_AHEAD = /^\/(|recordings|library|regional|statistics|notifications|devices|journal|night-calls|digest|notes|watched|settings)$/
+let pageReads = {}
+try { pageReads = JSON.parse(localStorage.getItem(READS_KEY) || '{}') || {} } catch {}
+
+function remember(path) {
+  if (!navRoute || !READ_AHEAD.test(navRoute) || /[?&](start|end|date)=/.test(path)) return
+  const seen = pageReads[navRoute] || []
+  if (seen[0] === path) return
+  pageReads[navRoute] = [path, ...seen.filter(p => p !== path)].slice(0, 8)
+  clearTimeout(remember.t)
+  remember.t = setTimeout(() => { try { localStorage.setItem(READS_KEY, JSON.stringify(pageReads)) } catch {} }, 1000)
+}
+
+export function readAhead(route) {
+  if (!tokenStore.get() && !pageReads[route]) return
+  for (const path of pageReads[route] || []) {
+    const key = keyFor(path)
+    if (inflight.has(key) || fresh(getCache.get(key), path)) continue
+    const list = path.match(/^\/recordings\?(.*)#list$/)
+    cachedGet(path, () => (list ? api.recordings._list(list[1]) : sendRequest(path))).catch(() => {})
+  }
+}
+
+// Asks for the tabs' data one page at a time, only while someone is using the app.
+let touchedAt = Date.now()
+let aheadTimer = null
+function readTabsAhead(wait) {
+  clearTimeout(aheadTimer)
+  if (navigator.connection?.saveData) return
+  let i = 0
+  const next = () => {
+    if (document.hidden || Date.now() - touchedAt > 120_000 || i >= TABS.length) return
+    if (TABS[i] !== window.location.pathname) readAhead(TABS[i])
+    i++
+    aheadTimer = setTimeout(next, 250)
+  }
+  aheadTimer = setTimeout(next, wait)
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', e => {
+    touchedAt = Date.now()
+    const link = e.target.closest?.('a[href^="/"], [data-to]')
+    const to = link && (link.getAttribute('href') || link.dataset.to).split(/[?#]/)[0]
+    if (to && READ_AHEAD.test(to)) readAhead(to)
+  }, { capture: true, passive: true })
+  window.addEventListener('load', () => readTabsAhead(3000))
+  window.addEventListener('chirp-new-detection', () => readTabsAhead(2500))
 }
 
 async function request(path, options = {}) {
@@ -330,7 +394,7 @@ export const api = {
           body: fd,
         })
       } catch (e) {
-        throw new Error('Network error — could not reach the server')
+        throw new Error('Can’t reach the server')
       }
       // 100, not 1 — ManualUpload.jsx renders this directly as `${progress}%`
       // (a 0-100 scale). The XHR version this replaced called back with
@@ -506,7 +570,7 @@ export const api = {
             body: fd,
           })
         } catch (e) {
-          throw new Error('Network error — could not reach the server')
+          throw new Error('Can’t reach the server')
         }
         if (onProgress) onProgress(1)
         if (res.status < 300) {
@@ -552,6 +616,17 @@ export const api = {
     list: () => request('/bridges'),
     remove: (id) => request(`/bridges/${id}`, { method: 'DELETE' }),
   },
+  // Setting up, updating and rolling back stations (api/stations.py).
+  stations: {
+    network: () => request('/stations/network'),
+    find: () => request('/stations/find'),
+    install: (body) => request('/stations/install', { method: 'POST', body: JSON.stringify(body) }),
+    installStatus: (job) => request(`/stations/install/${job}`),
+    updates: () => request('/stations/updates'),
+    update: (id, version, serverUrl) => request(`/stations/${id}/update`, { method: 'POST', body: JSON.stringify({ version, server_url: serverUrl }) }),
+    autoUpdate: (id, enabled) => request(`/stations/${id}/auto-update`, { method: 'PUT', body: JSON.stringify({ enabled }) }),
+    updateCommand: (id, serverUrl) => request(`/stations/${id}/update-command`, { method: 'POST', body: JSON.stringify({ server_url: serverUrl }) }),
+  },
   devices: {
     list: () => request('/devices'),
     // Add a station: a new key and the one-line command for the Pi (services/station_setup.py).
@@ -566,8 +641,6 @@ export const api = {
     syncLocation: (id) => request(`/devices/${id}/sync-location`, { method: 'POST' }),
     dismissPendingConfig: (id) => request(`/devices/${id}/dismiss-pending-config`, { method: 'POST' }),
     unpair: (id) => request(`/devices/${id}`, { method: 'DELETE' }),
-    discover: (timeout = 3.0) => request(`/devices/discover?timeout=${timeout}`),
-    pushCredentials: (body) => request('/devices/push-credentials', { method: 'POST', body: JSON.stringify(body) }),
     syncAllFromSettings: () => request('/devices/sync-all-from-settings', { method: 'POST' }),
     exportConfigProfile: (id) => `/api/v1/devices/${id}/config-profile`,  // direct download URL
     importConfigProfile: (id, config) => request(`/devices/${id}/config-profile`, {

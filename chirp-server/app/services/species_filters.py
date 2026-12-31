@@ -45,3 +45,15 @@ def exclude_haikubox_only(query, db):
     """query filtered to species with at least one non-Haikubox detection."""
     names = haikubox_only_species(db)
     return query.filter(~Detection.common_name.in_(names)) if names else query
+
+
+def heard_before(db, names, when, floor: float = 0.0, deleted: bool = False) -> set:
+    """Which of these birds have a detection from before `when`. Stops at the
+    first one for each bird, so a common bird costs next to nothing."""
+    from sqlalchemy import text
+    sql = text("SELECT 1 FROM detections d CROSS JOIN recordings r ON r.id = d.recording_id "
+               "WHERE d.common_name = :name AND d.confidence >= :floor AND r.trigger_timestamp < :before"
+               + ("" if deleted else " AND r.deleted_at IS NULL") + " LIMIT 1")
+    before = when.strftime("%Y-%m-%d %H:%M:%S.%f")   # how SQLite stores it
+    con = db.connection()
+    return {n for n in names if con.execute(sql, {"name": n, "floor": floor, "before": before}).first()}

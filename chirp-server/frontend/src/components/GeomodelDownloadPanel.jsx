@@ -50,9 +50,7 @@ export default function GeomodelDownloadPanel({ allowRedownload = false }) {
             </span>
           </p>
           <p className="text-xs text-gray-500 mt-1">
-            Download iNaturalist's bird range prediction models once (~2–5 GB each).
-            Once downloaded, bird profiles can show a locally-rendered range map based
-            on the species' iNaturalist taxon ID — no internet required per view.
+            Download iNaturalist's range models once (2–5 GB each) and bird profiles draw their maps from them, with no internet needed.
           </p>
         </div>
       </div>
@@ -93,7 +91,7 @@ export default function GeomodelDownloadPanel({ allowRedownload = false }) {
         {allReady && !anyDownloading && (
           <p className="text-xs text-chirp-400 flex items-center gap-1.5 flex-1">
             <CheckCircle size={12}/>
-            Ready — iNat Model available on bird profiles.
+            Ready. Bird profiles now have the iNat map.
           </p>
         )}
         {(!allReady || allowRedownload) && (

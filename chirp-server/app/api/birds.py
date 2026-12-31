@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func, or_, and_
 
 from ..config import settings
+from ..cache import refreshing
 from ..database import get_db
 from ..models import BirdProfile, Detection, Recording, AppSettings, Comment, BirdPhoto
 
@@ -192,19 +193,45 @@ class BirdLikelihood(BaseModel):
     has_local_photo: bool
 
 
-def profile_to_out(profile: BirdProfile, db: Session) -> BirdProfileOut:
-    from ..services.profile_summary import species_filters
-    stats = (
-        db.query(
-            func.count(Detection.id).label("count"),
-            func.avg(Detection.confidence).label("avg_conf"),
-            func.max(Detection.confidence).label("max_conf"),
-            func.max(Recording.trigger_timestamp).label("last_seen"),
+@refreshing(60)
+def _count_rows(db: Session) -> list:
+    from ..services.profile_summary import shown_filters
+    return [tuple(r) for r in
+            db.query(Detection.common_name, Detection.label, func.count(Detection.id), func.sum(Detection.confidence),
+                     func.max(Detection.confidence), func.max(Recording.trigger_timestamp))
+            .join(Recording, Detection.recording_id == Recording.id)
+            .filter(*shown_filters(db))
+            .group_by(Detection.common_name, Detection.label)
+            .all()]
+
+
+def profile_counts(profiles: list, db: Session) -> dict:
+    """{profile id: (count, average, best, last heard)} for a list of profiles
+    from one query; the same detections as species_filters()."""
+    by_name, by_label = {}, {}
+    for r in _count_rows(db):
+        by_name.setdefault(r[0], []).append(r)
+        by_label.setdefault(r[1], []).append(r)
+    out = {}
+    for p in profiles:
+        mine = {id(r): r for r in by_name.get(p.common_name, []) + by_label.get(p.label, [])}.values()
+        n = sum(r[2] for r in mine)
+        out[p.id] = (n, sum(r[3] for r in mine) / n if n else 0.0, max((r[4] for r in mine), default=0.0),
+                     max((r[5] for r in mine if r[5]), default=None))
+    return out
+
+
+def profile_to_out(profile: BirdProfile, db: Session, counts: Optional[tuple] = None) -> BirdProfileOut:
+    if counts is None:
+        from ..services.profile_summary import species_filters
+        counts = tuple(
+            db.query(func.count(), func.avg(Detection.confidence), func.max(Detection.confidence), func.max(Recording.trigger_timestamp))
+            .select_from(Detection)
+            .join(Recording, Detection.recording_id == Recording.id)
+            .filter(*species_filters(db, profile))
+            .one()
         )
-        .join(Recording, Detection.recording_id == Recording.id)
-        .filter(*species_filters(db, profile))
-        .first()
-    )
+    n, average, best, last = counts
 
     photo_url = None
     has_local = False
@@ -261,10 +288,10 @@ def profile_to_out(profile: BirdProfile, db: Session) -> BirdProfileOut:
         range_maps_enabled=bool(getattr(_s, 'range_maps_enabled', False)) if _s else False,
         observation_heatmap_enabled=bool(getattr(_s, 'observation_heatmap_enabled', False)) if _s else False,
         show_deleted_detections=bool(getattr(_s, 'show_deleted_detections', False)) if _s else False,
-        total_detections=stats.count if stats else 0,
-        avg_confidence=float(stats.avg_conf) if stats and stats.avg_conf else 0.0,
-        max_confidence=float(stats.max_conf) if stats and stats.max_conf else 0.0,
-        last_detected=stats.last_seen.isoformat() if stats and stats.last_seen else None,
+        total_detections=n or 0,
+        avg_confidence=float(average or 0.0),
+        max_confidence=float(best or 0.0),
+        last_detected=last.isoformat() if last else None,
         ai_presence_summary=profile.ai_presence_summary,
         ai_presence_summary_enabled=bool((_s.ai_feature_providers or {}).get("profile_summary")) if _s else False,
         ai_presence_summary_error=profile.ai_presence_summary_error,
@@ -308,7 +335,8 @@ def list_bird_profiles(
             BirdProfile.scientific_name.ilike(f"%{search}%")
         )
     profiles = q.order_by(BirdProfile.common_name).offset(skip).limit(limit).all()
-    return [profile_to_out(p, db) for p in profiles]
+    counts = profile_counts(profiles, db)
+    return [profile_to_out(p, db, counts[p.id]) for p in profiles]
 
 
 @router.get("/likely")
@@ -908,6 +936,7 @@ def get_profile_by_label(
 # ── Life List ─────────────────────────────────────────────────────────────────
 
 @router.get("/life-list")
+@refreshing()
 def get_life_list(background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     """
     All bird species ever detected at this location.

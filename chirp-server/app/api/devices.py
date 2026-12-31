@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import AppSettings, Device
-from .auth import require_admin
+from .auth import get_current_user, require_admin
 
 logger = logging.getLogger("chirp.api.devices")
 router = APIRouter()
@@ -250,6 +250,8 @@ class HeartbeatRequest(BaseModel):
     tailscale_ip: Optional[str] = None   # Tailscale/Headscale IP self-reported by the device (see chirp-device's tailscale_manager.py)
     bat_status: Optional[Dict[str, Any]] = None  # from BatDetector.get_status(), see chirp-device
     source_status: Optional[Dict[str, Any]] = None  # Chirp Network Bridge camera status
+    device_version: Optional[str] = None             # 1.5.0+: it changes without pairing again
+    update_status: Optional[Dict[str, Any]] = None   # chirp-device's updater.py
 
 
 class ManagedConfigUpdate(BaseModel):
@@ -470,6 +472,15 @@ def device_heartbeat(
         device.bat_status = body.bat_status
     if body.source_status is not None:
         device.source_status = body.source_status
+    if body.device_version:
+        device.device_version = body.device_version[:20]
+    if body.update_status is not None:
+        device.update_status = body.update_status
+    from ..services import station_updates
+    update = None
+    if station_updates.is_station(device):
+        tz = db.query(AppSettings.timezone).filter(AppSettings.id == 1).scalar() if device.auto_update else None
+        update = station_updates.offer(device, tz)
 
     # Determine the best IP to store for this device.
     #
@@ -545,6 +556,7 @@ def device_heartbeat(
         "ok": True,
         "config_update_available": config_update_available,
         "config_version": device.config_version,
+        "update": update,
     }
 
 
@@ -776,6 +788,12 @@ async def device_ssh_terminal(
             await websocket.close()
         except Exception:
             pass
+
+
+def _admin_only(request: Request, user=Depends(get_current_user)):
+    from .auth import who_is
+    if not who_is(request, user)[1]:
+        raise HTTPException(status_code=403, detail="Only an admin can do that.")
 
 
 @router.put("/{device_id}/ssh-credentials")
@@ -1038,7 +1056,7 @@ def set_device_ip(device_id: str, body: dict, db: Session = Depends(get_db)):
 
 
 @router.post("/{device_id}/setup-ssh-key")
-def setup_ssh_key(device_id: str, body: dict, db: Session = Depends(get_db)):
+def setup_ssh_key(device_id: str, body: dict, db: Session = Depends(get_db), _=Depends(_admin_only)):
     """
     Generate an SSH keypair on the server (if not already present) and install
     the public key on the Pi using ssh-copy-id with the provided password.
@@ -1173,6 +1191,11 @@ def list_devices(db: Session = Depends(get_db)):
 
 # ── Pi auto-discovery ─────────────────────────────────────────────────────────
 
+def _network(request: Request, user=Depends(get_current_user)):
+    from .stations import may_use_network
+    may_use_network(request, user)
+
+
 class DiscoverResult(BaseModel):
     ip: str
     hostname: Optional[str] = None
@@ -1234,7 +1257,7 @@ def _deep_merge_dicts(base: dict, override: dict) -> dict:
     return result
 
 @router.get("/discover", response_model=List[DiscoverResult])
-def discover_devices(timeout: float = 8.0, db: Session = Depends(get_db)):
+def discover_devices(timeout: float = 8.0, db: Session = Depends(get_db), _=Depends(_network)):
     """
     Scan the local network for Raspberry Pi devices running chirp-device.
     Uses three strategies in order:
@@ -1449,7 +1472,7 @@ class PushCredentialsRequest(BaseModel):
 
 
 @router.post("/push-credentials", status_code=200)
-def push_credentials(body: PushCredentialsRequest, db: Session = Depends(get_db)):
+def push_credentials(body: PushCredentialsRequest, db: Session = Depends(get_db), _=Depends(_network)):
     """
     Generate a device API key and write it to the Pi's config.yaml via SSH.
     The Pi does NOT need to be manually configured — this handles it end-to-end.

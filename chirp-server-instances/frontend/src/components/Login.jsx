@@ -176,7 +176,7 @@ function DemoButton({ onLogin }) {
         {busy ? <RefreshCw size={14} className="animate-spin inline mr-2"/> : null}Try the demo
       </button>
       <p className="text-xs mt-2" style={{ color: 'var(--text-tertiary)' }}>
-        Look around a real yard's birds. No account needed.
+        Look around someone's yard. No account needed.
       </p>
       {error && <p className="text-xs mt-2" style={{ color: 'var(--error, #f87171)' }}>{error}</p>}
     </div>
@@ -218,7 +218,7 @@ export default function Login({ onLogin }) {
         <DemoButton onLogin={onLogin}/>
 
         <p className="text-xs text-center mt-4" style={{ color: 'var(--text-tertiary)' }}>
-          {mode === 'login' ? 'No account yet? Switch to Register above.' : 'You can sign in right away — no approval needed.'}
+          {mode === 'login' ? 'No account yet? Switch to Register above.' : 'You can sign in right away.'}
         </p>
         <p className="text-xs text-center mt-3">
           <a href="https://ourchirp.com/about" target="_blank" rel="noopener" style={{ color: 'var(--accent-400)' }}>What is Chirp? ↗</a> <span style={{ color: 'var(--text-tertiary)' }}>·</span>{' '}

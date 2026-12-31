@@ -8,31 +8,29 @@ The whole Chirp stack in one container:
 - **Headscale + Caddy**: stations anywhere in the world reach your server (only when you set a domain)
 
 
-See every feature at https://ourchirp.com/features.html and how Chirp compares with BirdNET-Pi, BirdWeather, BirdNET-Go and Haikubox at https://ourchirp.com/compare.html.
+## How it compares
 
-## Everything BirdNET-Go does, and more
+| | Chirp | BirdNET-Pi | BirdWeather PUC | BirdNET-Go | Haikubox |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Base cost | $0 + a DIY station | $0 + a Pi | $399 · $499 with bats | $0 + hardware | $199–299 + $59/yr for full features |
+| No subscription needed for full features | ✓ | ✓ | ✓ | ✓ |  |
+| Your data under your control | ✓ Self-host, or hosted with export anytime | ✓ |  | ✓ |  |
+| Species it can name, default model | 9,500+ | 6,522 | 6,522 | 6,522 | 6,000+ |
+| Night flight call species | 82 | 0 | 0 | 0 | 0 |
+| Bats | ✓ |  | ✓ $499 Bat Edition | ✓ | ✓ Bird + bat model |
+| Home cameras and network mics as stations | ✓ | ✓ RTSP |  | ✓ RTSP |  |
+| Native apps | iPhone · iPad · Watch · TV |  | iOS · Android |  | iOS · Android |
+| Life list with new-species alerts | ✓ | partly | — | ✓ | ✓ |
+| Field guide of expected birds by month | ✓ |  |  |  |  |
+| Home Assistant (MQTT auto-discovery) | ✓ | partly (Add-on) | partly | ✓ |  |
+| iNaturalist submission | ✓ |  |  |  |  |
+| eBird export | ✓ |  | — |  |  |
+| Many stations in one view | ✓ |  | ✓ | partly | — |
+| Many sites and people with roles | ✓ |  | partly |  | partly (Share link) |
 
-| | BirdNET-Go | Chirp |
-|---|:-:|:-:|
-| 24/7 realtime analysis | ✓ | ✓ every station, plus a second server pass |
-| 6,500+ species | ✓ | ✓ 9,500+ with BirdNET v3; Perch v2 and BirdNET 2.4 optional |
-| Local processing, your data on your server | ✓ | ✓ |
-| Web UI | ✓ | ✓ web app, PWA and iPhone app |
-| Species names in 40+ languages | ✓ | ✓ 43, per site or per device |
-| Live audio | ✓ | ✓ live detect from any station |
-| BirdWeather | ✓ | ✓ upload and import |
-| MQTT / Home Assistant | ✓ | ✓ with auto-discovery sensors |
-| OBS overlay, detection log | ✓ | ✓ |
-| Prometheus endpoint | ✓ | ✓ plus a Grafana image with a dashboard |
-| Low resource, Pi 3 and up | ✓ | ✓ stations on Pi 3/4/5, Coral optional |
-| SQLite | ✓ | ✓ one database per site |
-| Night flight calls, bats | | ✓ Nighthawk, BatDetect2 |
-| Spectrograms, life list, alerts, journals | | ✓ |
-| iNaturalist, eBird, Bird Buddy, Haikubox | | ✓ |
-| Home cameras and network mics as stations | | ✓ camera bridge |
-| Many sites and users on one server | | ✓ |
+We make Chirp, so check our work: the [full comparison](https://ourchirp.com/compare.html) goes line by line, and there's a [tour of the features](https://ourchirp.com/features.html) with screenshots.
 
-Built for everyone from tinkerers to birders: a Raspberry Pi and a mic for one yard, or a hosted hub for a club.
+Everything is free for personal use: the server, the apps, and a hosted site on ourchirp.com if you'd rather not run a server. No subscription, no ads.
 
 ## Quick start
 

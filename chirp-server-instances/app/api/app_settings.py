@@ -12,6 +12,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Qu
 from pydantic import Field, BaseModel
 from sqlalchemy.orm import Session
 from ..database import get_db
+from ..cache import refreshing
 from ..models import AppSettings
 from .auth import get_current_user
 
@@ -995,6 +996,7 @@ def _empty_recording_query(db, mode: str):
 
 
 @router.get("/empty-recordings-count")
+@refreshing(60, current=True)
 def get_empty_recordings_count(db: Session = Depends(get_db)):
     """How many recordings show 0 detections (candidates for purge). See
     _empty_recording_query for what counts."""
@@ -1030,7 +1032,11 @@ def _delete_recordings(db, targets: list, delete_files: bool = True,
     from ..services.file_cleanup import delete_recordings
     if not targets:
         return {"purged": 0, "removed_files": 0, "freed_bytes": 0, "freed_mb": 0.0}
-    return delete_recordings(db, targets, delete_files, batch_size, pause)
+    try:
+        return delete_recordings(db, targets, delete_files, batch_size, pause)
+    finally:
+        from ..cache import invalidate_detection_caches
+        invalidate_detection_caches()
 
 
 def sweep_empty_recordings(db, min_age_minutes: int = 10) -> int:

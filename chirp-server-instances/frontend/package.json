@@ -1,11 +1,11 @@
 {
   "name": "chirp-frontend",
-  "version": "0.8.1.c",
+  "version": "0.9.0.a",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/stamp-sw-version.mjs",
+    "prebuild": "node scripts/stamp-sw-version.mjs && node scripts/settings-index.mjs",
     "build": "vite build",
     "postbuild": "node scripts/bundle-budget.mjs",
     "preview": "vite preview"

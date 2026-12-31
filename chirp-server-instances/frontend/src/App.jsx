@@ -75,7 +75,7 @@ const WatchedBirds       = lazyPage(() => import('./components/WatchedBirds'))
 // Page code fetched in the background once the app is up, so the first tap
 // on a tab doesn't wait for its chunk. Most-used pages first.
 const PREFETCH = [RecordingsList, RecordingDetail, LiveDetect, LifeList, Notifications,
-                  BirdProfilePage, RegionalLibrary, SettingsPage, Journal]
+                  BirdProfilePage, RegionalLibrary, SettingsPage, Journal, Statistics]
 function prefetchPages() {
   let i = 0
   const next = () => {
@@ -105,7 +105,7 @@ function DemoBanner({ onExit }) {
   return (
     <div className="flex items-center justify-center gap-2 px-3 py-1.5 text-xs flex-wrap text-center"
          style={{ background: 'var(--nav-active-bg)', color: 'var(--text-secondary)', borderBottom: '1px solid var(--border-subtle, var(--border-default))' }}>
-      <span><strong style={{ color: 'var(--accent-400)' }}>Demo</strong> · a real yard's birds, read-only</span>
+      <span><strong style={{ color: 'var(--accent-400)' }}>Demo</strong> · one yard's birds, look only</span>
       <a href="https://ourchirp.com/about#start" target="_blank" rel="noopener" style={{ color: 'var(--accent-400)', fontWeight: 600 }}>Get your own ↗</a>
       <button type="button" onClick={onExit}
               className="ml-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-semibold transition-colors"
@@ -637,7 +637,7 @@ export default function App() {
 
   // Runs before the new page's own effects, so its first data requests can
   // be answered from the short-lived GET cache in lib/api.js.
-  useLayoutEffect(() => { markNavigation() }, [location.key])
+  useLayoutEffect(() => { markNavigation(location.pathname) }, [location.key])
 
   const signedIn = authChecked && (!requiresAuth || !!currentUser)
   useEffect(() => { if (signedIn) prefetchPages() }, [signedIn])

@@ -119,6 +119,7 @@ def invalidate_settings():
     statistics_cache.clear()
     regional_library_cache.clear()
     slow_stats_cache.clear()
+    forget_answers()
 
 
 def invalidate_detection_caches():
@@ -135,9 +136,122 @@ def invalidate_detection_caches():
     statistics_cache.clear()
     life_list_cache.clear()
     species_filter_cache.clear()
+    _new_data()
 
 
 def invalidate_user(username: str):
     """Call when a user is disabled or password changed."""
     # We don't store token→username mapping, so just clear the whole cache
     user_token_cache.clear()
+
+
+# ── Answer now, refresh behind ───────────────────────────────────────────────
+# A busy station uploads every minute or two, and each upload clears the
+# caches above, so the slow totals (life list, statistics, Dashboard) used to
+# be worked out from scratch on nearly every visit. Endpoints under
+# @refreshing keep their last answer. An upload has the ones people are
+# looking at worked out again right away, in the background; a visit gets the
+# last answer without waiting. A settings change clears them, so filters
+# apply at once.
+_generation: dict = {}
+_running: dict = {}          # (scope, key) -> threading.Event, set when that refresh is done
+_refresh_lock = threading.Lock()
+LOOKED_AT = 180.0            # seconds after a visit during which uploads keep an answer current
+
+
+def _scope():
+    try:
+        from .instance_registry import _current_instance_db_filename
+        return _current_instance_db_filename.get()
+    except Exception:
+        return None
+
+
+def _new_data() -> None:
+    """Something was heard, changed or removed at this location."""
+    scope = _scope()
+    _generation[scope] = _generation.get(scope, 0) + 1
+    now = time.monotonic()
+    for (sc, _), entry in list(_answers.items()):
+        if sc == scope and now - entry["asked"] < LOOKED_AT:
+            entry["again"]()
+
+
+_answers: dict = {}          # (scope, key) -> {value, at, gen, asked, again}
+
+
+def forget_answers(everywhere: bool = False) -> None:
+    scope = _scope()
+    for k in list(_answers):
+        if everywhere or k[0] == scope:
+            _answers.pop(k, None)
+
+
+def refreshing(fresh: float = 45.0, keep: float = 6 * 3600.0, current: bool = False, most: int = 64):
+    """For read-only endpoints. `fresh`: seconds before it's worked out again.
+    `keep`: how old an answer may be and still be shown while that happens.
+    `current`: after an upload, wait (briefly) for the new answer instead of
+    showing the last one; for pages that react to uploads as they happen."""
+    import contextvars
+    import functools
+    import inspect
+    import logging
+    log = logging.getLogger("chirp.cache")
+
+    def wrap(fn):
+        sig = inspect.signature(fn)
+
+        @functools.wraps(fn)
+        def endpoint(*a, **kw):
+            kw = sig.bind(*a, **kw).arguments
+            args = {k: v for k, v in kw.items() if k not in ("db", "background_tasks")}
+            scope = _scope()
+            key = (scope, (fn.__qualname__, tuple(sorted(args.items()))))
+            ctx = contextvars.copy_context()
+
+            def work():
+                from .database import SessionLocal
+                db = SessionLocal()
+                try:
+                    extra = {}
+                    if "background_tasks" in sig.parameters:
+                        from fastapi import BackgroundTasks
+                        extra["background_tasks"] = BackgroundTasks()
+                    gen = _generation.get(scope, 0)
+                    value = fn(**args, **extra, db=db)
+                    entry = _answers.get(key)
+                    if entry is not None:
+                        entry.update(value=value, at=time.monotonic(), gen=gen)
+                except Exception as e:  # noqa: BLE001  the last answer stays
+                    log.warning("Refreshing %s failed: %s", fn.__name__, e)
+                finally:
+                    db.close()
+                    with _refresh_lock:
+                        _running.pop(key).set()
+
+            def again():
+                with _refresh_lock:
+                    if key in _running:
+                        return _running[key]
+                    done = _running[key] = threading.Event()
+                threading.Thread(target=ctx.copy().run, args=(work,), name=f"refresh-{fn.__name__}", daemon=True).start()
+                return done
+
+            now = time.monotonic()
+            entry = _answers.get(key)
+            if entry is not None and now - entry["at"] < keep:
+                entry["asked"] = now
+                changed = entry["gen"] != _generation.get(scope, 0)
+                if changed or now - entry["at"] >= fresh:
+                    done = again()
+                    if changed and current:
+                        done.wait(3.0)
+                return entry["value"]
+            gen = _generation.get(scope, 0)
+            value = fn(**kw)
+            if len(_answers) >= most:
+                _answers.pop(min(_answers, key=lambda k: _answers[k]["asked"]), None)
+            _answers[key] = {"value": value, "at": time.monotonic(), "gen": gen, "asked": now, "again": again}
+            return value
+        return endpoint
+    return wrap

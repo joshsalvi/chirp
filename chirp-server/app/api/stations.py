@@ -1,0 +1,202 @@
+"""
+Stations: find a Raspberry Pi on this network and set it up, and update or
+roll back the ones that are running.
+
+  GET  /stations/network            may this server look for Pis on its own network?
+  GET  /stations/find               Pis on this network
+  POST /stations/install            sign in to one and install Chirp
+  GET  /stations/install/{job}      how that's going
+  GET  /stations/updates            per station: version, what's available, status
+  POST /stations/{id}/update        install a version (newest by default; an older one rolls back)
+  PUT  /stations/{id}/auto-update   on or off
+  POST /stations/{id}/update-command   one command, for stations the server can't sign in to
+  GET  /devices/{id}/package/{v}    the package itself, with the station's own key
+"""
+import ipaddress
+import logging
+from typing import Optional
+
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from ..database import get_db
+from ..models import AppSettings, Device
+from ..services import station_install, station_setup, station_updates
+from .auth import get_current_user, who_is
+
+logger = logging.getLogger("chirp.stations")
+router = APIRouter()
+
+
+def _admin(request: Request, user) -> None:
+    if not who_is(request, user)[1]:
+        raise HTTPException(403, "Only an admin can do that.")
+
+
+def _runs_the_server(request: Request) -> bool:
+    """One household's server: its admins may use the network it sits on."""
+    return True
+
+
+def may_use_network(request: Request, user=Depends(get_current_user)) -> None:
+    """For anything that scans or signs in to the server's own network."""
+    _admin(request, user)
+    if not _runs_the_server(request):
+        raise HTTPException(403, "This server is shared, so it can't reach your home network. Use the setup card or the one-line command instead.")
+
+
+def _private(host: str) -> str:
+    try:
+        ip = ipaddress.ip_address(host.strip())
+    except ValueError:
+        raise HTTPException(400, "Enter the Pi's IP address, such as 192.168.1.50.")
+    if ip.version != 4 or not (ip.is_private or ip in ipaddress.ip_network("100.64.0.0/10")) or ip.is_loopback or ip.is_link_local:
+        raise HTTPException(400, "That isn't an address on a home network.")
+    return str(ip)
+
+
+@router.get("/stations/network")
+def network(request: Request, user=Depends(get_current_user)):
+    return {"available": who_is(request, user)[1] and _runs_the_server(request)}
+
+
+@router.get("/stations/find")
+def find(db: Session = Depends(get_db), _=Depends(may_use_network)):
+    from .devices import discover_devices
+    mine = {d.ip_address: d.name for d in db.query(Device).filter(Device.ip_address.isnot(None)).all()}
+    out = []
+    for d in discover_devices(timeout=6.0, db=db):
+        if d.ip.startswith("127."):
+            continue
+        out.append({"ip": d.ip, "hostname": d.hostname, "ssh": d.ssh_available, "chirp": d.chirp_device, "station": mine.get(d.ip)})
+    return sorted(out, key=lambda x: (bool(x["station"]), x["chirp"], not x["ssh"], x["ip"]))
+
+
+class InstallIn(BaseModel):
+    ip: str
+    username: str
+    password: str
+    name: Optional[str] = None
+    server_url: Optional[str] = None
+
+
+@router.post("/stations/install", status_code=202)
+def install(body: InstallIn, request: Request, db: Session = Depends(get_db), _=Depends(may_use_network)):
+    from .station_setup import _origin
+    host = _private(body.ip)
+    if not body.username.strip() or not body.password or "\n" in body.password:
+        raise HTTPException(400, "Enter the username and password you set for the Pi.")
+    server = _origin(request, body.server_url)
+    try:   # sign in first, so a typo doesn't leave an unused key behind
+        station_install.connect(host, body.username.strip(), body.password).close()
+        entry = station_setup.create(db, body.name or "Station")
+        job = station_install.start(host, body.username.strip(), body.password, station_setup.script(server, entry))
+    except HTTPException:
+        raise
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(400, station_install.why(e))
+    return {**job, "key_id": entry["id"], "name": entry["name"]}
+
+
+@router.get("/stations/install/{job}")
+def install_status(job: str, _=Depends(may_use_network)):
+    j = station_install.get(job)
+    if not j:
+        raise HTTPException(404, "That setup isn't being followed any more. If it finished, the station is in the list.")
+    return j
+
+
+# ── Updates ──────────────────────────────────────────────────────────────────
+def _device(db, device_id: str) -> Device:
+    d = db.query(Device).filter(Device.id == device_id).first()
+    if not d or not station_updates.is_station(d):
+        raise HTTPException(404, "That isn't a station Chirp can update.")
+    return d
+
+
+@router.get("/stations/updates")
+def updates(db: Session = Depends(get_db), user=Depends(get_current_user)):
+    out = {d.id: station_updates.summary(d) for d in db.query(Device).all()}
+    return {"versions": [{k: v for k, v in e.items() if k in ("version", "date", "title", "notes")} for e in station_updates.versions()],
+            "stations": {k: v for k, v in out.items() if v}}
+
+
+class UpdateIn(BaseModel):
+    version: Optional[str] = None
+    server_url: Optional[str] = None
+
+
+@router.post("/stations/{device_id}/update")
+def update(device_id: str, body: UpdateIn, request: Request, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    _admin(request, user)
+    d = _device(db, device_id)
+    version = body.version or station_updates.latest()
+    entry = station_updates.find(version)
+    if not entry:
+        raise HTTPException(404, "This server doesn't have that version.")
+    if version == d.device_version:
+        raise HTTPException(400, f"{d.name} is already on {version}.")
+    if station_updates.key(version) < station_updates.key(d.device_version):
+        d.auto_update = False   # or it would go straight back to the newest
+    if station_updates.can_self_update(d):
+        d.update_target, d.update_retry = version, True
+        db.commit()
+        return {"how": "check-in", "message": f"{d.name} picks this up at its next check-in, within a minute."}
+    # Before 1.5.0: this server signs in and does it, where it can.
+    from ..services import device_net
+    from .station_setup import _origin
+    host, key = device_net.device_address(d), _key(db, d)
+    on_tailnet = bool(host) and device_net.is_tailnet(host)
+    if not host or not key or not d.ssh_username or not (on_tailnet or _runs_the_server(request)):
+        raise HTTPException(409, "This station is too old to update itself. Run the one-line command on it once; after that, updates come from here.")
+    try:
+        station_install.update_over_ssh(host, d.ssh_username, d.ssh_password, _origin(request, body.server_url), key, d.id, entry)
+    except ValueError as e:
+        raise HTTPException(409, f"{e} You can run the one-line command on the station instead.")
+    d.update_status = {"state": "restarting", "from": d.device_version, "to": version}
+    db.commit()
+    return {"how": "ssh", "message": f"{d.name} is restarting on {version}."}
+
+
+def _key(db, d: Device) -> Optional[str]:
+    s = db.query(AppSettings).first()
+    return next((k.get("key") for k in (s.device_api_keys or []) if k.get("id") == d.api_key_id), None) if s else None
+
+
+class AutoIn(BaseModel):
+    enabled: bool
+
+
+@router.put("/stations/{device_id}/auto-update")
+def auto_update(device_id: str, body: AutoIn, request: Request, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    _admin(request, user)
+    d = _device(db, device_id)
+    d.auto_update = body.enabled
+    db.commit()
+    return {"id": d.id, "auto": bool(d.auto_update)}
+
+
+@router.post("/stations/{device_id}/update-command")
+def update_command(device_id: str, body: UpdateIn, request: Request, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    _admin(request, user)
+    from .station_setup import _origin
+    d = _device(db, device_id)
+    entry = station_setup.renew(db, d.api_key_id)
+    if not entry:
+        raise HTTPException(409, "This station's key was removed. Add it again as a new station.")
+    server = _origin(request, body.server_url)
+    return {"command": f"curl -fsSL {server}/install/{entry['setup_code']} | bash", "expires_at": entry["setup_expires"] + "Z"}
+
+
+@router.get("/devices/{device_id}/package/{version}")
+def package(device_id: str, version: str, db: Session = Depends(get_db), x_api_key: Optional[str] = Header(None, alias="X-API-Key")):
+    from .devices import _get_device_auth
+    if not x_api_key:
+        raise HTTPException(401, "Missing X-API-Key")
+    _get_device_auth(device_id, db, x_api_key)
+    entry = station_updates.find(version)
+    if not entry:
+        raise HTTPException(404, "This server doesn't have that version.")
+    return FileResponse(entry["path"], media_type="application/gzip", filename=entry["file"])

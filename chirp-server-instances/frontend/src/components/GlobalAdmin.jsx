@@ -199,7 +199,7 @@ function InstanceCard({ instance, usage, onDeleted }) {
   }
 
   const removeMember = async (membershipId, username) => {
-    if (!confirm(`Remove ${username} from ${instance.name}? They'll no longer be able to switch into this location.`)) return
+    if (!confirm(`Remove ${username} from ${instance.name}? They won't be able to open this location.`)) return
     try {
       await api.admin.removeMembership(membershipId)
       setMembers(prev => prev.filter(m => m.membership_id !== membershipId))
@@ -331,7 +331,7 @@ function NewInstanceModal({ onClose, onCreated }) {
       }
       onCreated()
     } catch (e) {
-      setError(e.message || 'Could not create the location.')
+      setError(e.message || 'Couldn’t create the location.')
       setLoading(false)
     }
   }
@@ -383,10 +383,10 @@ function NewInstanceModal({ onClose, onCreated }) {
           {mode === 'import' && (
             <>
               <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                Every recording, detection, and setting in the file is copied in as-is. Users already in the file are kept.
+                Everything in the file is copied, including its users.
               </p>
               <p className="text-xs" style={{ color: 'var(--pastel-amber)' }}>
-                This only imports the database — audio files and spectrograms are NOT included (a database upload can't carry them). Copy this location's recordings/spectrograms/clips folders over separately on the server, or spectrograms and playback will be unavailable until you do.
+                This brings in the database only. To play the recordings and see their spectrograms, also copy the recordings, spectrograms and clips folders to the server.
               </p>
             </>
           )}
@@ -488,7 +488,7 @@ function InstancesTab({ librarySpecies = 0 }) {
       {showNew && <NewInstanceModal onClose={() => setShowNew(false)} onCreated={handleCreated}/>}
       {error && <p className="text-sm" style={{ color: 'var(--pastel-red)' }}>{error}</p>}
       {!error && instances === null && <div className="space-y-2">{[0,1].map(i => <div key={i} className="skeleton h-16 rounded-xl"/>)}</div>}
-      {!error && instances?.length === 0 && <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>No instances exist on this server yet.</p>}
+      {!error && instances?.length === 0 && <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>No locations yet.</p>}
       {!error && instances?.length > 0 && instances.map(inst => <InstanceCard key={inst.id} instance={inst} usage={usage ? (usage[inst.id] || false) : null} onDeleted={handleDeleted}/>)}
       {librarySpecies > 0 && (
         <p className="text-[11px] pt-1" style={{ color: 'var(--text-tertiary)' }}>
@@ -721,7 +721,7 @@ export default function GlobalAdmin() {
     return (
       <div className="page-root max-w-2xl mx-auto">
         <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
-          This page is only available to a server-wide global admin.
+          Only the server's global admin can open this page.
         </p>
       </div>
     )
@@ -782,7 +782,7 @@ function NetworkTab() {
   if (!status.binary_installed) {
     return (
       <p className="text-sm" style={{ color: 'var(--pastel-amber)' }}>
-        The tailscale client isn't installed in this image yet — rebuild from the current Dockerfile.
+        This server's image doesn't include Tailscale. Update to the current one.
       </p>
     )
   }
@@ -814,11 +814,7 @@ function NetworkTab() {
       </div>
 
       <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-        Reach this server from anywhere on your tailnet, not just its local network — one identity shared
-        by every location this server hosts. If you're using the bundled self-hosted Headscale (the
-        "headscale" service in docker-compose.yml), a reusable key is generated automatically — this
-        panel picks it up within seconds of `docker compose up`, no key needed here. Paste one in below
-        only if you'd rather point this at a real Tailscale.com account, or a different Headscale server.
+        Lets you open this server from anywhere on your Tailscale network. If you run the Headscale container that comes with Chirp, it makes the key for you and you can leave this blank. Paste a key to use tailscale.com or another Headscale server.
       </p>
 
       <label className="flex items-center gap-2.5 cursor-pointer">
@@ -827,9 +823,9 @@ function NetworkTab() {
       </label>
 
       <div className="space-y-2">
-        <label className="text-xs" style={{ color: 'var(--text-tertiary)' }}>Auth key (optional — leave blank to use the bundled Headscale's own key)</label>
+        <label className="text-xs" style={{ color: 'var(--text-tertiary)' }}>Auth key (leave blank to use the included Headscale's)</label>
         <input type="password" className="input w-full"
-               placeholder={status.enabled ? '•••••••••••••• (saved — leave blank to keep it)' : 'tskey-auth-...'}
+               placeholder={status.enabled ? 'Saved. Leave blank to keep it' : 'tskey-auth-...'}
                value={authKey} onChange={e => setAuthKey(e.target.value)}/>
       </div>
 
@@ -883,7 +879,7 @@ function HeadscaleNodesCard() {
     <div className="pt-2 border-t space-y-3" style={{ borderColor: 'var(--border-subtle)' }}>
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
-          Headscale network — who's connected
+          Who's on the Headscale network
         </p>
         <button onClick={load} disabled={refreshing} title="Refresh">
           <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} style={{ color: 'var(--text-tertiary)' }}/>
@@ -891,9 +887,7 @@ function HeadscaleNodesCard() {
       </div>
 
       <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-        Every device the bundled Headscale server knows about — chirp-server-instances itself,
-        chirp-server and chirp-device if pointed at this same Headscale, and anything else you've
-        joined to this tailnet.
+        Every device that has joined: this server, your stations and anything else you've added.
       </p>
 
       {error && <p className="text-xs" style={{ color: 'var(--pastel-red)' }}>{error}</p>}
@@ -907,7 +901,7 @@ function HeadscaleNodesCard() {
 
       {data && data.available && !data.error && data.nodes.length === 0 && (
         <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-          No devices have joined this tailnet yet.
+          Nothing has joined yet.
         </p>
       )}
 
@@ -989,10 +983,7 @@ function HeadscaleBasicAuthCard() {
       </div>
 
       <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-        Headscale's own /apple, /windows, and /linux pages show setup instructions with no login of
-        their own — anyone who finds this subdomain can see them. This adds Basic Auth in front of
-        just those pages, live, via Caddy — actual device registration keeps working either way,
-        since those endpoints aren't touched.
+        Headscale's /apple, /windows and /linux help pages are open to anyone who finds the address. This puts a password on them. Devices can still join.
       </p>
 
       {error && <p className="text-xs" style={{ color: 'var(--pastel-red)' }}>{error}</p>}
@@ -1010,7 +1001,7 @@ function HeadscaleBasicAuthCard() {
         </div>
         <div>
           <label className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-            Password{data?.password_set ? ' (saved — leave blank to keep it)' : ''}
+            Password{data?.password_set ? ' Saved. Leave blank to keep it' : ''}
           </label>
           <input type="password" className="input w-full mt-1" value={password}
                  onChange={e => setPassword(e.target.value)}
@@ -1022,7 +1013,7 @@ function HeadscaleBasicAuthCard() {
         <button onClick={save} disabled={saving} className="btn-primary text-sm px-4 py-2">
           {saving ? 'Saving…' : 'Save'}
         </button>
-        {saved && <span className="text-xs" style={{ color: '#4ade80' }}>Saved and applied live.</span>}
+        {saved && <span className="text-xs" style={{ color: '#4ade80' }}>Saved. It's on now.</span>}
       </div>
     </div>
   )

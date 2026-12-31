@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { Cpu, Wifi, WifiOff, MapPin, RefreshCw, Trash2, Edit2, Check, X, ChevronDown, ChevronUp, Radio, Mic, Zap, Activity, Copy, Plus, AudioLines, AlertCircle, Settings2, Info, ExternalLink, FileText, Server, Cloud, Key, Terminal, Camera, Pause, Play } from 'lucide-react'
 import { BirdBuddyIcon } from './BirdBatIcons'
 import MicFrequencyResponse from './MicFrequencyResponse'
-import BleDeviceSetup from './BleDeviceSetup'
+import StationUpdate from './StationUpdate'
 import AddStation from './AddStation'
 import LevelMeter from './LevelMeter'
 // Lazy-loaded: SSHTerminal pulls in xterm (a full terminal emulator),
@@ -140,20 +140,20 @@ function ConfigEditor({ config, onChange, device }) {
     <div className="space-y-3">
       {/* BirdNET */}
       <Section id="birdnet" title="BirdNET Analysis" icon={Activity}>
-        <ConfigField label="Min. Detection Confidence"
-          hint="Lower = more detections, more false positives. Default: 5%">
+        <ConfigField label="Lowest confidence to record"
+          hint="Lower finds more birds and more mistakes. Normally 5%.">
           <RangeSlider value={bn.min_confidence ?? 0.05} min={0.01} max={0.9} step={0.01}
             format={v => `${(v*100).toFixed(0)}%`}
             onChange={v => set('detection.birdnet.min_confidence', v)}/>
         </ConfigField>
 
-        <ConfigField label="Sensitivity" hint="BirdNET sensitivity. Higher lifts faint and distant calls (night owls). Default: 1.5">
+        <ConfigField label="Sensitivity" hint="Higher picks up faint and distant calls, like owls at night. Normally 1.5.">
           <RangeSlider value={bn.sensitivity ?? 1.5} min={0.5} max={1.5} step={0.05}
             format={v => v.toFixed(2)}
             onChange={v => set('detection.birdnet.sensitivity', v)}/>
         </ConfigField>
 
-        <ConfigField label="Window Overlap" hint="Overlap between consecutive 3s analysis windows. Default: 1.5s">
+        <ConfigField label="Window Overlap" hint="BirdNET listens in 3-second pieces. Overlap catches calls that fall on an edge. Normally 1.5 seconds.">
           <RangeSlider value={bn.overlap_seconds ?? 1.5} min={0} max={2.9} step={0.1}
             format={v => `${v.toFixed(1)}s`}
             onChange={v => set('detection.birdnet.overlap_seconds', v)}/>
@@ -161,10 +161,10 @@ function ConfigEditor({ config, onChange, device }) {
 
         <ConfigField label="Inference Backend"
           hint={!device?.coral_present
-            ? 'No Coral TPU detected on this device.'
+            ? 'This station has no Coral.'
             : device.coral_model_present === true
-              ? `Coral ${device.coral_form_factor === 'm2_pcie' ? 'M.2 PCIe' : device.coral_form_factor === 'usb' ? 'USB' : 'TPU'} detected — switch to Coral for ~8–10× faster inference.`
-              : 'Coral detected, but no compiled BirdNET EdgeTPU model is on the device (none exists upstream yet), so BirdNET runs on the CPU.'}>
+              ? `Coral ${device.coral_form_factor === 'm2_pcie' ? 'M.2 PCIe' : device.coral_form_factor === 'usb' ? 'USB' : 'TPU'} found. Switching to it makes BirdNET about 8 times faster.`
+              : 'There’s a Coral, but nobody has published a BirdNET model for it yet, so BirdNET uses the processor.'}>
           <div className="flex gap-2">
             {['cpu', 'coral'].map(b => (
               <button key={b}
@@ -194,20 +194,20 @@ function ConfigEditor({ config, onChange, device }) {
           </ConfigField>
         </div>
 
-        <ConfigField label="Energy Filter Threshold (dB)"
-          hint="Audio must exceed this level to reach BirdNET. More negative = more sensitive. Above -70 dB gates out distant owls at night. Default: -90 dB">
+        <ConfigField label="Quietest sound to check (dB)"
+          hint="BirdNET skips anything quieter. Lower numbers let more through; above -70 you'll miss distant owls. Normally -90.">
           <RangeSlider value={ef.threshold_db ?? -90} min={-100} max={-30} step={1}
             format={v => `${v.toFixed(0)} dB`}
             onChange={v => set('detection.energy_filter.threshold_db', v)}/>
         </ConfigField>
 
-        <ConfigField label="Energy Filter Low Cut (Hz)"
-          hint="Lowest frequency the energy gate listens to. Keep at 150 Hz or below for Great Horned and Barred Owl hoots.">
+        <ConfigField label="Lowest pitch to check (Hz)"
+          hint="Great Horned and Barred Owls hoot below 200 Hz, so keep this at 150 or less.">
           <NumberInput value={(ef.frequency_band_hz ?? [150, 12000])[0]} min={50} max={2000} step={10} unit="Hz"
             onChange={v => set('detection.energy_filter.frequency_band_hz', [v, (ef.frequency_band_hz ?? [150, 12000])[1]])}/>
         </ConfigField>
 
-        <ConfigField label="Cooldown Between Detections (s)">
+        <ConfigField label="Rest between recordings (s)">
           <NumberInput value={d.cooldown_seconds ?? 10} min={1} max={300} step={1} unit="seconds"
             onChange={v => set('detection.cooldown_seconds', v)}/>
         </ConfigField>
@@ -215,12 +215,12 @@ function ConfigEditor({ config, onChange, device }) {
 
       {/* Recording */}
       <Section id="recording" title="Recording" icon={Mic}>
-        <ConfigField label="Recording Duration" hint="How long to record after trigger">
+        <ConfigField label="Recording Duration" hint="How long to keep recording after a call">
           <NumberInput value={r.duration_seconds ?? 30} min={5} max={300} step={5} unit="seconds"
             onChange={v => set('recording.duration_seconds', v)}/>
         </ConfigField>
 
-        <ConfigField label="Max Duration (hard cap)">
+        <ConfigField label="Longest recording (s)">
           <NumberInput value={r.max_duration_seconds ?? 120} min={10} max={600} step={10} unit="seconds"
             onChange={v => set('recording.max_duration_seconds', v)}/>
         </ConfigField>
@@ -230,12 +230,12 @@ function ConfigEditor({ config, onChange, device }) {
             onChange={v => set('recording.max_disk_gb', v)}/>
         </ConfigField>
 
-        <ConfigField label="Auto-delete Local Recordings After" hint="0 = never">
+        <ConfigField label="Delete the station's copies after" hint="0 = never">
           <NumberInput value={r.auto_delete_days ?? 30} min={0} max={365} step={1} unit="days"
             onChange={v => set('recording.auto_delete_days', v)}/>
         </ConfigField>
 
-        <ConfigField label="Max Recordings Per Hour" hint="Rate limit on this device. 0 = unlimited.">
+        <ConfigField label="Most recordings an hour" hint="0 means no limit.">
           <NumberInput value={r.max_per_hour ?? 0} min={0} max={3600} step={1} unit="per hour"
             onChange={v => set('recording.max_per_hour', v)}/>
         </ConfigField>
@@ -246,7 +246,7 @@ function ConfigEditor({ config, onChange, device }) {
             onChange={e => set('recording.extend_on_activity', e.target.checked)}
             className="w-4 h-4 accent-chirp-500"/>
           <label htmlFor="extend_activity" className="text-sm text-gray-300">
-            Extend recording while bird continues calling
+            Keep recording while the bird is still calling
           </label>
         </div>
 
@@ -256,27 +256,27 @@ function ConfigEditor({ config, onChange, device }) {
             onChange={e => set('recording.delete_after_upload', e.target.checked)}
             className="w-4 h-4 accent-chirp-500"/>
           <label htmlFor="delete_after" className="text-sm text-gray-300">
-            Delete local copy after successful upload
+            Delete the station's copy once it's uploaded
           </label>
         </div>
       </Section>
 
       {/* Audio */}
       <Section id="audio" title="Audio" icon={Mic}>
-        <ConfigField label="Input Gain" hint="Software gain applied to all microphone inputs">
+        <ConfigField label="Input Gain" hint="Turns the microphones up or down">
           <RangeSlider value={a.input_gain_db ?? 6} min={-20} max={20} step={0.5}
             format={v => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`}
             onChange={v => set('audio.input_gain_db', v)}/>
         </ConfigField>
 
-        <ConfigField label="Max Microphone Count" hint="Maximum USB mics to use simultaneously">
+        <ConfigField label="Max Microphone Count" hint="How many USB mics to use at once">
           <NumberInput value={a.max_devices ?? 2} min={1} max={8} step={1}
             onChange={v => set('audio.max_devices', v)}/>
         </ConfigField>
 
         {(config?.respeaker?.xvf3800_output || device?.mic_names?.some(n => /3800|xvf|respeaker|seeed/i.test(n))) && (
-          <ConfigField label="ReSpeaker XVF3800 Output"
-            hint="Raw capsules skip the chip's voice processing (noise suppression, AGC, beamforming), which tends to erase faint, low, steady calls like owl hoots. Default: Raw">
+          <ConfigField label="ReSpeaker XVF3800 sound"
+            hint="The chip is made for voices, and its processing tends to erase faint, steady sounds like owl hoots. Raw skips it. Normally Raw.">
             <div className="flex gap-2">
               {[['raw', 'Raw mics'], ['processed', 'Processed beam']].map(([v, label]) => (
                 <button key={v}
@@ -303,7 +303,7 @@ function ConfigEditor({ config, onChange, device }) {
             reported having; nothing to show if none have been detected
             yet (e.g. right after first pairing, before a heartbeat). */}
         {device?.mic_names?.length > 0 && (
-          <ConfigField label="Active Microphones" hint="Uncheck a mic to exclude it from bird detection entirely, without unplugging it — useful for comparing setups.">
+          <ConfigField label="Active Microphones" hint="Uncheck a mic to stop using it without unplugging it.">
             <div className="space-y-2">
               {device.mic_names.map(name => {
                 const excludes = a.device_name_excludes || []
@@ -329,32 +329,32 @@ function ConfigEditor({ config, onChange, device }) {
 
       {/* Bat Detection */}
       <Section id="bat" title="Bat Detection" icon={Zap}>
-        <ConfigField label="Mic Gain" hint="Software gain applied to the ultrasonic (bat) mic only — separate from the bird mic's Input Gain above, since it's usually a different device with its own sensitivity. Raise this if the mic-check live level reads too quiet to reliably trigger detections. Takes effect immediately, no restart needed.">
+        <ConfigField label="Mic Gain" hint="Turns the bat mic up or down. Raise it if the mic check looks too quiet.">
           <RangeSlider value={bat.gain_db ?? 0} min={-20} max={20} step={0.5}
             format={v => `${v > 0 ? '+' : ''}${v.toFixed(1)} dB`}
             onChange={v => set('detection.bat_echolocation.gain_db', v)}/>
         </ConfigField>
-        <ConfigField label="Minimum Clip Length" hint="If clips are still coming out shorter than you'd like (e.g. under 1 second): raise this. A brief but genuine bat pass can naturally span well under a second; this is a hard floor — the clip's padding window is symmetrically expanded (equal time added before and after the detected pulses) until the total reaches this length, rather than only ever getting the small fixed padding below regardless of how short the actual pass was. Can only pad with real audio already captured in the rolling buffer, so right at startup there may occasionally be a little less than this available yet.">
+        <ConfigField label="Minimum Clip Length" hint="Raise this if bat clips come out too short. A pass can last less than a second, so Chirp adds the sound from before and after until it's this long.">
           <RangeSlider value={bat.snippet_min_seconds ?? 2.0} min={0.5} max={10} step={0.5}
             format={v => `${v.toFixed(1)}s`}
             onChange={v => set('detection.bat_echolocation.snippet_min_seconds', v)}/>
         </ConfigField>
-        <ConfigField label="Clip Padding" hint="Fixed buffer time added before the first pulse and after the last pulse of every event, regardless of how long the pass was. Raising this adds a bit more context to every clip, short or long.">
+        <ConfigField label="Clip Padding" hint="Extra sound before the first call and after the last one.">
           <RangeSlider value={bat.snippet_padding_seconds ?? 0.5} min={0} max={3} step={0.1}
             format={v => `${v.toFixed(1)}s`}
             onChange={v => set('detection.bat_echolocation.snippet_padding_seconds', v)}/>
         </ConfigField>
-        <ConfigField label="Maximum Clip Length" hint="Upper bound on total clip length, regardless of how long a continuous pulse train runs. A genuine continuous bat pass can legitimately run longer than a few seconds — raise this to capture longer real passes in full (more memory/upload per event); lower it to truncate anything longer to this length, keeping the most recent portion of the pass.">
+        <ConfigField label="Maximum Clip Length" hint="A long pass is cut here, keeping the end of it. Longer clips use more memory and take longer to upload.">
           <RangeSlider value={bat.snippet_max_seconds ?? 20} min={5} max={60} step={1}
             format={v => `${v.toFixed(0)}s`}
             onChange={v => set('detection.bat_echolocation.snippet_max_seconds', v)}/>
         </ConfigField>
-        <ConfigField label="Event Gap" hint="How long a gap of silence (no new pulse) means a bat's pass has actually ended, vs. just a brief pause within one continuous encounter. Raising this lets a single event span longer pauses — capturing more of a longer, intermittent pass as ONE event instead of splitting it into several — at the cost of delaying when a finished event actually gets saved, and a higher chance two genuinely separate passes get merged into one.">
+        <ConfigField label="Event Gap" hint="How long it has to be quiet before the pass is over. Longer keeps a bat that circles back in one clip, but two bats can end up together.">
           <RangeSlider value={bat.event_gap_seconds ?? 2.0} min={0.5} max={10} step={0.5}
             format={v => `${v.toFixed(1)}s`}
             onChange={v => set('detection.bat_echolocation.event_gap_seconds', v)}/>
         </ConfigField>
-        <ConfigField label="Minimum Pulses" hint="How many echolocation pulses must be detected before a pass counts as a real event at all (vs. noise or a single stray pulse). Doesn't affect clip length directly — only whether a pass gets recorded in the first place.">
+        <ConfigField label="Minimum Pulses" hint="How many calls it takes to count as a bat. One stray click shouldn't.">
           <NumberInput value={bat.min_pulses_for_event ?? 3} min={1} max={20} step={1}
             onChange={v => set('detection.bat_echolocation.min_pulses_for_event', v)}/>
         </ConfigField>
@@ -429,16 +429,16 @@ function IpField({ device, onUpdated }) {
     <button onClick={() => { setVal(device.ip_address || ''); setEditing(true) }}
             className="flex items-center gap-1.5 text-xs hover:text-chirp-400 transition-colors group"
             style={{ color: isIPv6 ? 'var(--pastel-amber)' : 'rgb(75 85 99)' }}
-            title={isIPv6 ? 'IPv6 detected — click to enter IPv4 address for SSH' : 'Click to edit IP'}>
+            title={isIPv6 ? 'This is an IPv6 address. Click to enter an IPv4 one for SSH' : 'Click to edit IP'}>
       <Wifi size={12}/>
       <span>{device.ip_address || 'Set IP…'}</span>
-      {isIPv6 && <span className="text-yellow-500 font-medium">(IPv6 — set IPv4)</span>}
+      {isIPv6 && <span className="text-yellow-500 font-medium">(IPv6, set IPv4)</span>}
       <Edit2 size={10} className="opacity-0 group-hover:opacity-60 transition-opacity"/>
     </button>
   )
 }
 
-function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh, onOpenLogs }) {
+function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh, onOpenLogs, update, versions, isAdmin, onChanged }) {
   const [expanded, setExpanded] = useState(false)
   const [showMicTest, setShowMicTest] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -498,7 +498,7 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
     try {
       onUpdated(await api.devices.setConnectVia(device.id, via))
     } catch (e) {
-      setError('Could not change connection: ' + e.message)
+      setError('Couldn’t change the connection: ' + e.message)
     } finally {
       setSavingVia(false)
     }
@@ -545,7 +545,7 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
     // the device genuinely hasn't applied it. Safe for a false-positive
     // pending state; not a way to skip a real one — the confirm below
     // says as much rather than letting this look like a silent fix.
-    if (!window.confirm("Mark this device's pending config as already applied?\n\nThis only updates what the server tracks — it doesn't send anything to the device. If the device genuinely hasn't applied this config yet, it'll show Pending again on its next heartbeat.")) return
+    if (!window.confirm("Clear the pending note for this station?\n\nNothing is sent to it. If it hasn't picked up the settings yet, the note comes back at its next check-in.")) return
     setDismissing(true)
     setError(null)
     try {
@@ -687,11 +687,11 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
           <span className="flex-1" style={{ color: 'var(--text-secondary)' }}>
             {coralFellBack
               ? (device.coral_model_present === false
-                  ? 'Coral is selected but there is no BirdNET EdgeTPU model on the device, so it runs on CPU. Switch the backend back to CPU.'
-                  : 'Coral is selected but the device is running BirdNET on CPU — the TPU failed to load. Check the device logs for "Coral".')
+                  ? 'Coral is chosen, but there’s no BirdNET model for it on the station. Switch back to CPU.'
+                  : 'Coral is chosen but didn’t load, so BirdNET is using the processor. Look for "Coral" in the station’s log.')
               : configuredBackend === 'coral'
-                ? 'Coral selected — waiting for the device to apply it.'
-                : 'Coral TPU detected but BirdNET is running on CPU. Coral is ~8× faster and avoids dropped windows at night.'}
+                ? 'Coral chosen. Waiting for the station to switch.'
+                : 'This station has a Coral that isn’t being used. It’s about 8 times faster.'}
           </span>
           {coralFellBack && !pendingConfig && (
             <button onClick={() => handleSwitchBackend('cpu')} disabled={switchingCoral}
@@ -710,6 +710,8 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
         </div>
       )}
 
+      <StationUpdate device={device} info={update} versions={versions} isAdmin={isAdmin} onChanged={onChanged}/>
+
       {/* Expanded: config editor */}
       {expanded && (
         <div className="border-t border-surface-700 px-4 py-4 space-y-4">
@@ -725,10 +727,10 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
             {pendingConfig
               ? (
                 <span className="flex items-center gap-2">
-                  <span className="text-yellow-400">Waiting for device to apply…</span>
+                  <span className="text-yellow-400">Waiting for the station…</span>
                   <button onClick={handleDismissPending} disabled={dismissing}
                           className="text-gray-500 hover:text-gray-300 underline underline-offset-2"
-                          title="Mark as already applied — only updates the server's own bookkeeping, doesn't send anything to the device">
+                          title="Clear this note. Nothing is sent to the station">
                     {dismissing ? 'Dismissing…' : 'Dismiss'}
                   </button>
                 </span>
@@ -740,7 +742,7 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
           <div className="flex items-center gap-2 p-3 rounded-lg bg-surface-800 border border-surface-700">
             <MapPin size={14} className="text-chirp-500 flex-shrink-0"/>
             <p className="text-xs text-gray-400 flex-1">
-              Sync server location (lat/lon/timezone) to this device's BirdNET config
+              Send the site's location and time zone to this station
             </p>
             <button
               onClick={handleSyncLocation}
@@ -797,7 +799,7 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
               {device.connect_address
                 ? <>Using <span className="font-mono">{device.connect_address}</span>{device.connect_address === device.tailscale_ip ? ' (Tailscale)' : ' (LAN)'}. </>
                 : 'No address yet. '}
-              Auto uses Tailscale when the server is on the tailnet and the device has a Tailscale IP, and falls back to the LAN IP.
+              Auto uses Tailscale when both ends have it, and your home network otherwise.
             </p>
           </div>
 
@@ -807,7 +809,7 @@ function DeviceCard({ device, onUpdated, onDeleted, serverHasLocation, onOpenSsh
               SSH Credentials
             </p>
             <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-              Used for log viewing. Saved with config — click Push Config to store.
+              For reading the station's log. Click Push Config to save it.
             </p>
             <div className="flex gap-2">
               <div className="flex-1">
@@ -1027,145 +1029,6 @@ function ThirdPartyDeviceGroup({ label, icon: Icon, devices, defaultOpen = false
   )
 }
 
-function DiscoveredDeviceRow({ result, onRefresh }) {
-  // Hooks must run unconditionally on every render — the guard for an
-  // invalid `result` prop was previously BEFORE these declarations, which
-  // is a React rules-of-hooks violation: if `result` is sometimes valid and
-  // sometimes not across renders of the same component instance (e.g. a
-  // live discovery scan re-rendering this row with updated/filtered data),
-  // React calls a different number of hooks on different renders, which can
-  // silently corrupt state (the wrong hook slot's value bleeding into a
-  // different state variable) or crash with "Rendered fewer hooks than
-  // expected". Moved the guard below, after all hooks, so it only affects
-  // what gets rendered, never which hooks get called.
-  const [pushing, setPushing] = useState(false)
-  const [pushed, setPushed] = useState(false)
-  const [error, setError] = useState(null)
-  const [showSsh, setShowSsh] = useState(false)
-  const [sshUser, setSshUser] = useState('pi')
-  const [sshPass, setSshPass] = useState('')
-  const [serverUrl, setServerUrl] = useState(window.location.origin)
-
-  if (!result || typeof result !== 'object') return null
-
-  const handlePush = async () => {
-    if (!sshPass && !pushed) { setShowSsh(true); return }
-    setPushing(true)
-    setError(null)
-    try {
-      const res = await api.devices.pushCredentials({
-        ip: result.ip,
-        ssh_user: sshUser,
-        ssh_password: sshPass,
-        key_name: result.hostname || result.ip,
-        server_url: serverUrl,
-      })
-      if (res.ok) {
-        setPushed(true)
-        setShowSsh(false)
-        setTimeout(onRefresh, 3000)  // check if device paired
-      } else {
-        setError(res.error || 'Push failed')
-      }
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setPushing(false)
-    }
-  }
-
-  return (
-    <div className="border border-surface-700 rounded-lg p-3 space-y-2">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className={`w-2 h-2 rounded-full flex-shrink-0 ${result.chirp_device ? 'bg-chirp-500' : 'bg-yellow-500'}`}/>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-white">{result.hostname || result.ip}</span>
-              {result.chirp_device && (
-                <span className="text-xs bg-chirp-900/40 text-chirp-400 border border-chirp-700/50 px-1.5 py-0.5 rounded">
-                  chirp-device
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-3 mt-0.5">
-              <span className="text-xs text-gray-500">{result.ip}</span>
-              {result.ssh_available && (
-                <span className="text-xs text-gray-600 flex items-center gap-1">
-                  <Check size={10}/> SSH
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-        {!pushed ? (
-          <button
-            onClick={handlePush}
-            disabled={pushing}
-            className="flex items-center gap-1.5 btn-primary py-1.5 px-3 text-xs">
-            {pushing ? <RefreshCw size={11} className="animate-spin"/> : <Zap size={11}/>}
-            {pushing ? 'Pushing…' : 'Auto-configure'}
-          </button>
-        ) : (
-          <span className="flex items-center gap-1.5 text-xs text-chirp-400">
-            <Check size={11}/> Configured — waiting for pair…
-          </span>
-        )}
-      </div>
-
-      {showSsh && !pushed && (
-        <div className="border-t border-surface-700 pt-2 space-y-2">
-          <p className="text-xs text-gray-400">
-            SSH credentials to write config to the Pi. The server generates a new API key,
-            writes it to <code className="text-chirp-400">config.yaml</code>, and restarts chirp-device.
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="text-xs text-gray-500 mb-1 block">SSH User</label>
-              <input value={sshUser} onChange={e => setSshUser(e.target.value)}
-                className="input w-full text-xs py-1.5" placeholder="pi"/>
-            </div>
-            <div>
-              <label className="text-xs text-gray-500 mb-1 block">SSH Password</label>
-              <input type="password" value={sshPass} onChange={e => setSshPass(e.target.value)}
-                className="input w-full text-xs py-1.5" placeholder="raspberry"
-                onKeyDown={e => e.key === 'Enter' && handlePush()}/>
-            </div>
-          </div>
-          <div>
-            <label className="text-xs text-gray-500 mb-1 block">Server URL (what Pi will connect to)</label>
-            <input value={serverUrl} onChange={e => setServerUrl(e.target.value)}
-              className="input w-full text-xs py-1.5 font-mono"/>
-          </div>
-          <div className="flex gap-2 justify-end">
-            <button onClick={() => setShowSsh(false)} className="btn-secondary px-3 py-1 text-xs">Cancel</button>
-            <button onClick={handlePush} disabled={pushing || !sshPass}
-              className="btn-primary px-3 py-1 text-xs flex items-center gap-1">
-              {pushing ? <RefreshCw size={11} className="animate-spin"/> : <Zap size={11}/>}
-              Push Credentials
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* No SSH terminal here — discovered devices connect via Auto-configure above */}
-      {result.ip && result.ssh_available && (
-        <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-          SSH available · use Auto-configure to pair
-        </p>
-      )}
-
-      {error && (
-        <p className="text-xs text-red-400 flex items-center gap-1.5">
-          <AlertCircle size={11}/> {error}
-        </p>
-      )}
-      </div>
-  )
-}
-
-// ── New device key modal ──────────────────────────────────────────────────────
-
 function NewKeyModal({ onClose, onCreate }) {
   const [name, setName] = useState('')
   const [created, setCreated] = useState(null)
@@ -1223,7 +1086,7 @@ function NewKeyModal({ onClose, onCreate }) {
         ) : (
           <>
             <div className="p-3 rounded-lg bg-chirp-900/30 border border-chirp-700/50">
-              <p className="text-xs text-chirp-400 mb-2 font-medium">⚠️ Copy this key now — it won't be shown again.</p>
+              <p className="text-xs text-chirp-400 mb-2 font-medium">Copy this key now. You won't see it again.</p>
               <div className="flex items-center gap-2">
                 <code className="text-xs text-gray-200 font-mono flex-1 break-all bg-surface-950 px-2 py-1.5 rounded">
                   {created.key}
@@ -1267,7 +1130,7 @@ function DeviceLogViewer({ device, onClose }) {
       setLogs(r.lines || [])
       setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
     } catch (e) {
-      setError(e.message || 'Could not fetch logs — check SSH access to the device.')
+      setError(e.message || 'Couldn’t get the log. Check that the server can sign in to the station over SSH.')
     }
     setLoading(false)
   }
@@ -1291,7 +1154,7 @@ function DeviceLogViewer({ device, onClose }) {
           <Server size={16} style={{ color: 'var(--accent-400)' }}/>
           <div>
             <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
-              {device.name} — Logs
+              {device.name}: logs
             </p>
             <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
               {device.ip_address || 'IP unknown'} · via SSH
@@ -1317,14 +1180,14 @@ function DeviceLogViewer({ device, onClose }) {
       {/* Log output */}
       <div className="flex-1 overflow-y-auto p-4"
            style={{ background: '#050a05', fontFamily: 'JetBrains Mono, monospace', fontSize: 12 }}>
-        {loading && <p style={{ color: 'var(--text-tertiary)' }}>Fetching logs via SSH…</p>}
+        {loading && <p style={{ color: 'var(--text-tertiary)' }}>Getting the log…</p>}
         {error && (
           <div className="rounded-xl p-4 mb-4" style={{ background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.2)', color: 'var(--pastel-red)' }}>
             {error}
           </div>
         )}
         {!loading && logs.length === 0 && !error && (
-          <p style={{ color: 'var(--text-tertiary)' }}>No log output received.</p>
+          <p style={{ color: 'var(--text-tertiary)' }}>The log is empty.</p>
         )}
         {logs.map((line, i) => (
           <div key={i} style={{ color: levelColor(line), lineHeight: 1.6, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
@@ -1345,12 +1208,9 @@ function DevicesInner() {
   const [showNewKey, setShowNewKey] = useState(false)
   const [showAdd, setShowAdd] = useState(false)
   const [serverHasLocation, setServerHasLocation] = useState(false)
-  const [discovering, setDiscovering] = useState(false)
-  const [discovered, setDiscovered] = useState([])
-  const [discoverError, setDiscoverError] = useState(null)
-  const [showDiscovery, setShowDiscovery] = useState(false)
   const [haikuboxOpen, setHaikuboxOpen] = useState(false)   // collapsed by default
   const [appSettings, setAppSettings] = useState(null)
+  const [updates, setUpdates] = useState(null)
   const [userRole, setUserRole] = useState('admin')
   useEffect(() => {
     // Determine current user role to gate admin-only sections — same
@@ -1379,10 +1239,12 @@ function DevicesInner() {
 
   const load = useCallback(async () => {
     try {
-      const [devs, settings] = await Promise.all([
+      const [devs, settings, upd] = await Promise.all([
         api.devices.list(),
         api.settings.get(),
+        api.stations.updates().catch(() => null),
       ])
+      setUpdates(upd)
       setDevices(devs)
       setServerHasLocation(!!(settings.latitude && settings.longitude))
       setAppSettings(settings)
@@ -1399,25 +1261,6 @@ function DevicesInner() {
     document.addEventListener('visibilitychange', back)
     return () => { clearInterval(iv); document.removeEventListener('visibilitychange', back) }
   }, [load])
-
-  const handleDiscover = async () => {
-    setDiscovering(true)
-    setDiscoverError(null)
-    setDiscovered([])
-    setShowDiscovery(true)
-    try {
-      const results = await api.devices.discover()
-      // Guard: backend may return error object instead of array
-      const list = Array.isArray(results) ? results : []
-      setDiscovered(list)
-      if (list.length === 0) setDiscoverError('No Raspberry Pi devices found on the local network. Make sure the Pi is on the same subnet as the server.')
-    } catch (e) {
-      setDiscovering(false)
-      setDiscoverError('Discovery failed: ' + (e.message || 'Unknown error'))
-    } finally {
-      setDiscovering(false)
-    }
-  }
 
   const handleUpdated = (updated) => {
     setDevices(ds => ds.map(d => d.id === updated.id ? updated : d))
@@ -1450,7 +1293,7 @@ function DevicesInner() {
     setHaikuboxSyncMsg(null)
     try {
       await api.settings.haikubox.sync()
-      setHaikuboxSyncMsg('Sync started — new detections will appear shortly.')
+      setHaikuboxSyncMsg('Sync started. New birds show up shortly.')
       setTimeout(() => {
         api.settings.haikubox.status().then(s => { setHaikuboxStatus(s); setHaikuboxSyncMsg(null) }).catch(() => {})
       }, 4000)
@@ -1479,29 +1322,10 @@ function DevicesInner() {
             {devices.length === 0 ? 'No paired devices' : `${devices.length} paired · ${onlineCount} online`}
           </p>
         </div>
-        {/* Reported directly: this row caused horizontal scroll on mobile —
-            three buttons (refresh, Discover, New Device Key) plus the title
-            block never fit one row below ~640px, and nothing here was
-            allowed to wrap or shrink, so "New Device Key" got clipped at
-            the viewport edge instead. Stacks under the title on narrow
-            screens now, and button labels hide below sm (same
-            icon-only-on-mobile convention already used elsewhere, e.g.
-            RecordingDetail.jsx's DetectionCard buttons) as a second margin
-            of safety, since even the button row alone was tight. */}
         <div className="flex items-center gap-2 flex-wrap">
 
           <button onClick={load} className="p-2 rounded-lg text-gray-500 hover:text-gray-300 hover:bg-surface-700 transition-colors flex-shrink-0">
             <RefreshCw size={16}/>
-          </button>
-          <button
-            onClick={handleDiscover}
-            disabled={discovering}
-            className="btn-secondary flex items-center gap-2 py-2 px-4 text-sm flex-shrink-0">
-            {discovering ? <RefreshCw size={14} className="animate-spin"/> : <Radio size={14}/>}
-            <span className="hidden sm:inline">{discovering ? 'Scanning…' : 'Discover'}</span>
-          </button>
-          <button onClick={() => setShowNewKey(true)} className="btn-secondary flex items-center gap-2 py-2 px-4 text-sm flex-shrink-0" title="A key for setting up a station by hand">
-            <Key size={14}/> <span className="hidden sm:inline">Device Key</span>
           </button>
           {isAdmin && (
             <button onClick={() => setShowAdd(true)} className="btn-primary flex items-center gap-2 py-2 px-4 text-sm flex-shrink-0">
@@ -1511,16 +1335,14 @@ function DevicesInner() {
         </div>
       </div>
 
-      <BleDeviceSetup/>
-
       {/* No location warning */}
       {!serverHasLocation && (
         <div className="flex items-start gap-3 p-4 rounded-lg bg-yellow-900/20 border border-yellow-700/40">
           <AlertCircle size={16} className="text-yellow-400 flex-shrink-0 mt-0.5"/>
           <div>
-            <p className="text-sm font-medium text-yellow-300">Server location not configured</p>
+            <p className="text-sm font-medium text-yellow-300">This site has no location yet</p>
             <p className="text-xs text-yellow-500/80 mt-0.5">
-              Set your location in <a href="/settings" className="underline hover:text-yellow-300">Settings</a> so devices can use location-based species filtering.
+              Set your location in <a href="/settings" className="underline hover:text-yellow-300">Settings</a> so stations know which birds live near you.
             </p>
           </div>
         </div>
@@ -1548,6 +1370,10 @@ function DevicesInner() {
             serverHasLocation={serverHasLocation}
             onOpenSsh={setSshDevice}
             onOpenLogs={setLogsDevice}
+            update={updates?.stations?.[d.id]}
+            versions={updates?.versions}
+            isAdmin={isAdmin}
+            onChanged={load}
           />
         ))}
       </div>
@@ -1643,7 +1469,7 @@ function DevicesInner() {
                       <Link to="/haikubox"
                             className="text-xs pl-4 hover:underline inline-block"
                             style={{ color: 'var(--accent-400)' }}>
-                        {haikuboxStatus.total_recordings.toLocaleString()} detection{haikuboxStatus.total_recordings !== 1 ? 's' : ''} imported — view them
+                        {haikuboxStatus.total_recordings.toLocaleString()} detection{haikuboxStatus.total_recordings !== 1 ? 's' : ''} brought in. See them
                       </Link>
                     )}
                   </div>
@@ -1656,34 +1482,31 @@ function DevicesInner() {
                   <p className="text-xs text-gray-400">{haikuboxSyncMsg}</p>
                 )}
                 <p className="text-xs text-gray-500">
-                  Chirp polls the Haikubox API every 15 minutes. Detections appear in Recordings and Bird Library
-                  tagged to this device. Only the last 24 hours are available through the API — no audio is included.
+                  Chirp checks your Haikubox every 15 minutes. Haikubox shares the last 24 hours and no sound.
                 </p>
               </>
             ) : haikuboxStatus?.disabled ? (
               <div className="flex items-start gap-2.5 p-3 rounded-lg text-xs" style={{ background: 'rgba(251,191,36,.08)', border: '1px solid rgba(251,191,36,.25)', color: 'var(--pastel-amber-light)' }}>
                 <Info size={14} className="flex-shrink-0 mt-0.5" style={{ color: 'var(--pastel-amber)' }}/>
                 <span>
-                  Haikubox is currently disabled. Your serial number is saved — turning it back on in{' '}
-                  <Link to="/settings" className="underline">Settings → Account &amp; Advanced</Link> resumes syncing
-                  immediately without needing to re-enter it. All previously imported detections will reappear.
+                  Haikubox is off. Your serial number is saved. Turn it back on in{' '}
+                  <Link to="/settings" className="underline">Settings → Account &amp; Advanced</Link> and its birds come back.
                 </span>
               </div>
             ) : (
               <>
                 <p>
-                  Haikubox publishes a public REST API at{' '}
+                  Haikubox shares its detections at{' '}
                   <a href="https://api.haikubox.com/docs" target="_blank" rel="noopener noreferrer"
                      className="text-chirp-400 hover:underline inline-flex items-center gap-1">
                     api.haikubox.com/docs <ExternalLink size={11}/>
                   </a>{' '}
-                  — no separate API key needed, just your device serial number. Chirp polls it
-                  every 15 minutes and imports detections as a virtual device so they show up
-                  alongside your Pi recordings.
+                  and all Chirp needs is your serial number. Every 15 minutes it brings in what the
+                  Haikubox heard, and the Haikubox shows up here as a station.
                 </p>
                 <p className="text-gray-500 text-xs">
-                  Note: data is CC BY-NC-SA 4.0 (non-commercial). Only the last 24 hours are
-                  available — there's no historical backfill.
+                  Haikubox shares the last 24 hours only, without sound. The data is for non-commercial use
+                  (CC BY-NC-SA 4.0).
                 </p>
               </>
             )}
@@ -1710,53 +1533,18 @@ function DevicesInner() {
                   </button>
                 </div>
                 <p className="text-xs text-gray-500">
-                  Also editable from Settings → API Keys. Saving triggers an immediate sync.
+                  Also in Settings → Integrations. Saving checks the Haikubox right away.
                 </p>
                 <Link to="/haikubox"
                       className="flex items-center gap-1.5 text-xs pt-1"
                       style={{ color: 'var(--accent-400)' }}>
-                  <Radio size={12}/> View Haikubox Detections →
+                  <Radio size={12}/> See what it heard →
                 </Link>
               </div>
             )}
           </div>
         )}
       </div>
-      )}
-
-      {/* Discovery panel */}
-      {showDiscovery && (
-        <div className="card p-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-              <Radio size={14} className="text-chirp-500"/> Network Discovery
-            </h2>
-            <button onClick={() => setShowDiscovery(false)} className="p-1 text-gray-600 hover:text-gray-400">
-              <X size={14}/>
-            </button>
-          </div>
-          <p className="text-xs text-gray-500">
-            Scanning local network for Raspberry Pi devices running chirp-device.
-            Devices with mDNS/Zeroconf active appear first; others found via ARP table.
-          </p>
-          {discovering && (
-            <div className="flex items-center gap-2 text-xs text-chirp-400">
-              <RefreshCw size={12} className="animate-spin"/> Scanning…
-            </div>
-          )}
-          {discoverError && (
-            <div className="flex items-center gap-2 text-xs text-yellow-400 bg-yellow-900/20 border border-yellow-700/40 rounded-lg px-3 py-2">
-              <AlertCircle size={12}/> {discoverError}
-            </div>
-          )}
-          {discovered.length > 0 && (
-            <div className="space-y-2">
-              {discovered.filter(Boolean).map((d, i) => (
-                <DiscoveredDeviceRow key={d.ip || i} result={d} onRefresh={load}/>
-              ))}
-            </div>
-          )}
-        </div>
       )}
 
       {/* Setup instructions */}
@@ -1766,24 +1554,21 @@ function DevicesInner() {
             <Radio size={16} className="text-chirp-500"/> Build your first station
           </h2>
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-            A Raspberry Pi 5 and a USB microphone. After the Pi is on your Wi-Fi, one command installs Chirp and connects it here.
+            All you need is a Raspberry Pi 5 and a USB microphone. Chirp sets up the rest.
           </p>
           {isAdmin ? (
             <button onClick={() => setShowAdd(true)} className="btn-primary flex items-center gap-2">
-              <Terminal size={14}/> Add a station
+              <Plus size={14}/> Add a station
             </button>
           ) : (
             <p className="text-sm text-gray-400">Ask an admin of this site to add a station.</p>
           )}
-          <p className="text-sm text-gray-400">
-            Prefer doing it by hand, or setting up over Bluetooth? See the{' '}
-            <a href="/setup.html" target="_blank" rel="noopener" style={{ color: 'var(--accent-400)' }}>setup guide ↗</a>.
-          </p>
         </div>
       )}
 
 
-      {showAdd && <AddStation onClose={() => { setShowAdd(false); load() }} onAdded={load}/>}
+      {showAdd && <AddStation onClose={() => { setShowAdd(false); load() }} onAdded={load}
+                                onManualKey={() => { setShowAdd(false); setShowNewKey(true) }}/>}
 
       {showNewKey && (
         <NewKeyModal

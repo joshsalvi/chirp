@@ -19,9 +19,11 @@ from fastapi import (APIRouter, BackgroundTasks, Depends, File, Form,
                      Header, HTTPException, Query, Request, Response, UploadFile, status)
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
+from sqlalchemy import func, text
 from sqlalchemy.orm import Session, selectinload
 
 from ..config import settings
+from ..cache import refreshing
 from ..database import get_db
 from ..models import Detection, Recording, BirdProfile, AppSettings, Comment
 from ..services.audio_processor import AudioProcessor, recommended_high_pass_hz, DSP_VERSION, compute_snr_db
@@ -1955,6 +1957,7 @@ def list_haikubox_recordings(
 
 
 @router.get("/haikubox/summary")
+@refreshing(120)
 def haikubox_summary(db: Session = Depends(get_db)):
     """
     Lightweight summary for surfaces that just need counts, not full
@@ -1999,6 +2002,7 @@ def haikubox_summary(db: Session = Depends(get_db)):
 
 
 @router.get("/stats")
+@refreshing(30, current=True)
 def recording_stats(
     period: str = Query("24h", description="Detection chart window: 6h,24h,48h,7d,30d"),
     db: Session = Depends(get_db),
@@ -2062,10 +2066,10 @@ def recording_stats(
     from ..services.species_filters import exclude_haikubox_only
     _det_base = exclude_haikubox_only(_det_base, db)
 
-    total_species = _det_base.with_entities(
-        func.count(Detection.common_name.distinct())).scalar()
-    total_detections = _det_base.with_entities(
-        func.count(Detection.id)).scalar()
+    # One pass for both: detections per bird, added up here.
+    _per_bird = _det_base.with_entities(Detection.common_name, func.count(Detection.id)).group_by(Detection.common_name).all()
+    total_species = len(_per_bird)
+    total_detections = sum(n for _, n in _per_bird)
 
     # Latest recording that shows a bird: the Dashboard's Live card and "Last
     # detection" link to it. Live Detect poll clips (deleted moments later
@@ -4499,9 +4503,9 @@ def storage_status(db: Session = Depends(get_db)):
 
     # ── Recordings DB accounting — the direct, real answer to "why does the
     #    file count not match my recording count?" ──────────────────────────
-    all_recs = db.query(Recording.id, Recording.wav_path, Recording.deleted_at).all()
-    db_rows_total = len(all_recs)
-    db_rows_active = sum(1 for r in all_recs if r.deleted_at is None)
+    db_rows_total = db.query(func.count(Recording.id)).scalar()
+    db_rows_active = db.query(func.count(Recording.id)).filter(Recording.deleted_at.is_(None)).scalar()
+    all_recs = db.execute(text("SELECT wav_path, deleted_at FROM recordings WHERE wav_path IS NOT NULL AND wav_path != ''")).all()
     db_rows_soft_deleted = db_rows_total - db_rows_active
 
     soft_deleted_with_file = 0
@@ -4560,11 +4564,12 @@ def _scan_enhanced(db: Session, delete: bool) -> dict:
     """enhanced_dir files whose owner is gone (deleted/archived recording or
     its detections) or whose DSP / AI Enhance version is out of date."""
     from ..services.storage_manager import scan_enhanced_cache
-    live_ids = {r.id for r in db.query(Recording.id).filter(
-        Recording.deleted_at.is_(None), Recording.archived_at.is_(None)).all()}
-    live_ids |= {d.id for d in db.query(Detection.id).join(
-        Recording, Detection.recording_id == Recording.id).filter(
-        Recording.deleted_at.is_(None), Recording.archived_at.is_(None)).all()}
+    folder = getattr(settings, "enhanced_dir", "")
+    live_ids = set()
+    if folder and os.path.isdir(folder) and any(os.scandir(folder)):   # nothing to compare with otherwise
+        live_ids = {i for (i,) in db.execute(text("SELECT id FROM recordings WHERE deleted_at IS NULL AND archived_at IS NULL"))}
+        live_ids |= {i for (i,) in db.execute(text("SELECT d.id FROM detections d JOIN recordings r ON r.id = d.recording_id "
+                                                   "WHERE r.deleted_at IS NULL AND r.archived_at IS NULL"))}
     return scan_enhanced_cache(getattr(settings, "enhanced_dir", ""), live_ids,
                                DSP_VERSION, ai_enhance.AI_ENHANCE_VERSION, delete=delete)
 
@@ -4576,8 +4581,7 @@ def _scan_spectrograms(db: Session, delete: bool) -> dict:
     s = db.query(AppSettings).filter(AppSettings.id == 1).first()
     key = str(int(round(float(getattr(s, "min_confidence_display", 0.0) or 0.0) * 100)))
     palette = getattr(s, "detection_color_palette", None) or "vivid"
-    recs = {r.id: bool(r.wav_path) and r.archived_at is None
-            for r in db.query(Recording.id, Recording.wav_path, Recording.archived_at).all()}
+    recs = {i: bool(w) and a is None for i, w, a in db.execute(text("SELECT id, wav_path, archived_at FROM recordings"))}
     return scan_spectrogram_cache(recs, key, palette, delete=delete)
 
 
@@ -5534,6 +5538,7 @@ def verify_inat_token(db: Session = Depends(get_db)):
 
 
 @router.get("/statistics/full")
+@refreshing(120)
 def full_statistics(
     heatmap_limit: int = Query(10, ge=1, le=500),
     metric: str = Query("detections", description="'detections' or 'recordings'"),
@@ -6107,25 +6112,10 @@ def _period_summary(db: Session, since: datetime, bucket_fmt: str, bucket_count:
             profile_map[p.common_name] = p
             profile_map[p.label] = p
 
-    # Per-species first-ever-detection timestamp (across ALL of that
-    # species' detections, not just within this period) — needed to
-    # honestly compute is_new below: a species only counts as new if its
-    # first-ever detection at this location falls within this period's
-    # window. Computed directly from the same Detection/Recording join
-    # already in scope, batched in one query rather than once per species.
-    # Deliberately does not call the separately-cached /life-list endpoint,
-    # which exists for a different purpose with its own cache timing.
-    first_detected_map = {}
-    if names_needed:
-        _first_q = (
-            db.query(Detection.common_name, func.min(Recording.trigger_timestamp).label("first_dt"))
-            .join(Recording, Detection.recording_id == Recording.id)
-            .filter(Detection.common_name.in_(names_needed))
-        )
-        if not _show_deleted:
-            _first_q = _first_q.filter(Recording.deleted_at.is_(None))
-        for row in _first_q.group_by(Detection.common_name).all():
-            first_detected_map[row.common_name] = row.first_dt
+    # New here: never heard before this period, over all of the bird's
+    # detections, not only the ones shown.
+    from ..services.species_filters import heard_before
+    known = heard_before(db, names_needed, since, deleted=_show_deleted)
 
     def _bird_card(row):
         prof = profile_map.get(row.common_name)
@@ -6135,7 +6125,6 @@ def _period_summary(db: Session, since: datetime, bucket_fmt: str, bucket_count:
                 photo_url = f"/api/v1/birds/{prof.id}/photo"
             elif prof.photo_url:
                 photo_url = prof.photo_url
-        first_dt = first_detected_map.get(row.common_name)
         return {
             "common_name": row.common_name,
             "scientific_name": row.scientific_name,
@@ -6143,7 +6132,7 @@ def _period_summary(db: Session, since: datetime, bucket_fmt: str, bucket_count:
             "avg_confidence": round(float(row.avg_conf or 0), 3),
             "photo_url": photo_url,
             "bird_profile_id": prof.id if prof else None,
-            "is_new": bool(first_dt and first_dt >= since),
+            "is_new": row.common_name not in known,
             "is_bat": bool(row.is_bat),
         }
 
@@ -6204,6 +6193,7 @@ def _period_summary(db: Session, since: datetime, bucket_fmt: str, bucket_count:
 
 
 @router.get("/statistics/dashboard-summary")
+@refreshing(30, current=True)
 def dashboard_summary(db: Session = Depends(get_db)):
     """
     Daily + weekly summary for the Dashboard: most common bird (with photo/
@@ -6433,6 +6423,7 @@ def _species_local_dates(db, base_filters, min_conf, tz, since=None) -> dict:
 
 
 @router.get("/statistics/yard-pulse")
+@refreshing(120)
 def yard_pulse(db: Session = Depends(get_db)):
     """
     Two Dashboard highlights distinct from the day/week summary above:
@@ -6850,6 +6841,7 @@ def diversity_trend(
 
 
 @router.get("/statistics/species-streaks")
+@refreshing(120)
 def species_streaks(db: Session = Depends(get_db)):
     """
     Per-species streaks for the Statistics page — two different things,

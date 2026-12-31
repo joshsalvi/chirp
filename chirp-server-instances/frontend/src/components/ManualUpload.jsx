@@ -48,7 +48,7 @@ function FileRow({ item, onRemove, onView, onWhen }) {
     done:       result?.detectionCount != null
                 ? (result.detectionCount > 0
                   ? `${result.detectionCount} detection${result.detectionCount !== 1 ? 's' : ''} found`
-                  : 'No detections — open to see details')
+                  : 'No birds found. Open it to look')
                 : 'Done',
     error:      error || 'Failed',
   }[status] || status
@@ -218,7 +218,7 @@ export default function ManualUpload({ onClose }) {
                   error: rec.processing_status === 'error'
                     ? 'Processing failed'
                     : noDetections
-                    ? 'No bird calls detected — open recording for details'
+                    ? 'No birds found. Open it to look'
                     : null,
                 })
                 resolve()
@@ -262,7 +262,7 @@ export default function ManualUpload({ onClose }) {
               Manual Recording Upload
             </h2>
             <p className="text-xs text-gray-400 mt-0.5">
-              WAV · MP3 · FLAC · OGG · M4A — analyzed server-side
+              WAV, MP3, FLAC, OGG or M4A
             </p>
           </div>
           <button onClick={onClose}
@@ -350,8 +350,7 @@ export default function ManualUpload({ onClose }) {
           )}
           {files.length > 0 && batDetectionEnabled && isBat && (
             <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-              Needs a genuine ultrasonic microphone recording (192kHz+) — a normal phone or bird-mic
-              recording (44.1/48kHz) can't physically contain bat echolocation calls and will be rejected.
+              Bat calls need an ultrasonic mic (192 kHz or more). A phone or a bird mic can't record them, so those files are turned away.
             </p>
           )}
 

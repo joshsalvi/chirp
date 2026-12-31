@@ -488,7 +488,7 @@ function EbirdRangeMap({ profileId, speciesCode, commonName, rangeMapUrl, rangeM
           return
         }
       }
-      setMapFetchError('Timed out — check server logs for errors')
+      setMapFetchError('Took too long. The server logs may say why.')
     } catch (e) {
       setMapFetchError((e?.message || String(e)).replace('API 400:', '').replace('API 500:', 'Server error:').trim())
     } finally {
@@ -743,7 +743,7 @@ function EbirdRangeMap({ profileId, speciesCode, commonName, rangeMapUrl, rangeM
                     ? <>Click the refresh icon above to try the Cornell CDN again, or try the
                         {' '}<strong style={{ color: 'var(--text-secondary)' }}>iNat</strong> or
                         {' '}<strong style={{ color: 'var(--text-secondary)' }}>BirdLife</strong> tab.</>
-                    : <>Needs an eBird species code on file — click <strong className="text-gray-400">Refresh All Data</strong> first.</>}
+                    : <>This bird has no eBird code yet. Click <strong className="text-gray-400">Refresh All Data</strong> first.</>}
                 </p>
               </div>
             )}
@@ -771,7 +771,7 @@ function EbirdRangeMap({ profileId, speciesCode, commonName, rangeMapUrl, rangeM
                 <MapPin size={22} className="text-gray-700"/>
                 <p className="text-sm text-gray-500">iNat model unavailable for this species</p>
                 <p className="text-xs text-gray-600">
-                  Ensure geopackages are downloaded in <strong style={{ color: 'var(--text-secondary)' }}>Settings → Range Maps</strong>,
+                  Download the map files first, in <strong style={{ color: 'var(--text-secondary)' }}>Settings → Range Maps</strong>,
                   and that this species has an iNat taxon ID.
                 </p>
               </div>
@@ -794,8 +794,7 @@ function EbirdRangeMap({ profileId, speciesCode, commonName, rangeMapUrl, rangeM
                 <MapPin size={22} className="text-gray-700"/>
                 <p className="text-sm text-gray-500">eBird S&T unavailable for this species</p>
                 <p className="text-xs text-gray-600">
-                  Requires an S&amp;T key in Settings → Range Maps (get one free at ebird.org/st/request),
-                  and an eBird species code on file — click <strong className="text-gray-400">Refresh All Data</strong> if missing.
+                  Needs a free key from ebird.org/st/request (Settings → Range Maps) and an eBird code for this bird. Click <strong className="text-gray-400">Refresh All Data</strong> if missing.
                 </p>
               </div>
             )}
@@ -1083,7 +1082,7 @@ function PhotoGallery({ photos, onRefresh, refreshing }) {
       headerRight={onRefresh && (
         <button onClick={e => { e.stopPropagation(); onRefresh() }} disabled={refreshing}
                 className="text-xs text-gray-500 hover:text-chirp-400 flex items-center gap-1 disabled:opacity-50"
-                title="Re-fetch this species' full profile data from iNaturalist/eBird/Wikipedia — picks up more photos if more are now available (same action as the 'Refresh All Data' button below)">
+                title="Get fresh photos and text for this bird">
           <RefreshCw size={11} className={refreshing ? 'animate-spin' : ''}/>
           {refreshing ? 'Refreshing…' : 'Refresh'}
         </button>
@@ -1184,7 +1183,7 @@ function BirdPhotoGallery({ profileId, commonName, currentUser }) {
   const doUpload = (file) => {
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      setError('Please choose an image file (JPEG, PNG, WebP, or GIF).')
+      setError('Pick a JPEG, PNG, WebP or GIF.')
       return
     }
     setError(null)
@@ -1365,7 +1364,7 @@ function BirdNotes({ profileId, initialNotes }) {
       <textarea
         className="input w-full resize-none text-sm"
         rows={5}
-        placeholder="Add your personal notes about this species — behaviour observations, habitat notes, equipment used…"
+        placeholder="What did you notice about this bird?"
         value={notes}
         onChange={handleChange}
         style={{ lineHeight: 1.6 }}
@@ -1538,7 +1537,7 @@ function BirdRecordings({ commonName, profileLabel }) {
                 wav_path), a Haikubox indicator shown in its place
                 instead, since there's nothing to play. */}
             {rec.has_audio === false ? (
-              <span title="From Haikubox — no audio available"
+              <span title="From Haikubox, which doesn't share the sound"
                     className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
                     style={{ background: 'var(--bg-base)', color: 'var(--text-tertiary)', border: '1px solid var(--border-subtle)' }}>
                 <Radio size={13}/>
@@ -1712,7 +1711,7 @@ function PresenceSummaryCard({ profile }) {
         </div>
       ) : (
         <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
-          {pollTick < 5 ? 'Generating a presence summary…' : 'Nothing generated yet — use the regenerate button below to try.'}
+          {pollTick < 5 ? 'Generating a presence summary…' : 'Nothing written yet. Use the button below.'}
         </p>
       )}
       <div className="flex items-center justify-between mt-2">
@@ -1985,7 +1984,7 @@ export default function BirdProfile() {
           <RefreshCw size={16} className="text-chirp-400 animate-spin flex-shrink-0"/>
           <div>
             <p className="text-sm font-medium text-chirp-300">Fetching profile data…</p>
-            <p className="text-xs text-chirp-600 mt-0.5">Cornell Lab · iNaturalist · eBird — ~20–30s</p>
+            <p className="text-xs text-chirp-600 mt-0.5">Cornell Lab, iNaturalist and eBird, about 20–30 seconds</p>
           </div>
         </div>
       )}
@@ -2335,7 +2334,7 @@ export default function BirdProfile() {
                 deleteFn={(cid) => api.birds.deleteComment(profile.id, cid)}
                 updateFn={(cid, body) => api.birds.updateComment(profile.id, cid, body)}
                 currentUser={currentUser}
-                placeholder="Add a note about this species — observations, habitat, equipment used…"
+                placeholder="What did you notice about this bird?"
                 emptyText="No notes yet. Be the first to add one!"
               />
             </div>

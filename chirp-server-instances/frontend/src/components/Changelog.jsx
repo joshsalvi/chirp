@@ -133,7 +133,7 @@ export default function Changelog() {
     : null
   const [dMajor, dMinor, dPatch, dLetter] = (latestVersionStr || '0.2.0.a').split('.')
   const VERSION_SCHEME = [
-    { part: dMajor,  label: 'Major',  desc: 'Not bumped yet — pre-1.0' },
+    { part: dMajor,  label: 'Major',  desc: 'Still 0 until 1.0' },
     { part: dMinor,  label: 'Minor',  desc: 'Bumped for larger feature work' },
     { part: dPatch,  label: 'Patch',  desc: 'One group per batch of related work' },
     { part: dLetter, label: 'Letter', desc: 'Every individual fix or change, a-z then aa, ab…' },

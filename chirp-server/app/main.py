@@ -87,6 +87,8 @@ _main_loop = None   # set at startup; used to schedule broadcasts from sync thre
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     log_buffer.install()   # capture all log records into ring buffer
+    from .services import station_updates as _station_updates
+    _station_updates.keep_copies()
     init_db()
     logger.info("Chirp Server starting on %s:%d", settings.host, settings.port)
     # Clear any mangled IP addresses stored by the old IPv6 port-stripping bug.
@@ -684,10 +686,7 @@ def _is_media_path(path: str) -> bool:
         r"|bridge/"                      # Chirp Network Bridge: own key or one-time code (api/bridges.py)
         r"|overlay/"                     # OBS overlay feed, by its own token (api/outputs.py)
         r"|support/threads"              # support conversations, by each thread's token (api/support.py)
-        r"|devices/[^/]+/(config|heartbeat)"
-        r"|devices/discover"
-        r"|devices/push-credentials"
-        r"|devices/[^/]+/ssh"
+        r"|devices/[^/]+/(config|heartbeat|package/[0-9.]+)$"   # the station's own key
         r"|auth/me/photo/[^/]+"
         r"|logs/server/stream)", path
     ))
@@ -1052,6 +1051,8 @@ app.include_router(_public_share.router, prefix="/api/v1", tags=["shares"])
 app.include_router(_public_share.public_router, tags=["shares"])
 app.include_router(_station_setup.router, prefix="/api/v1", tags=["devices"])
 app.include_router(_station_setup.public_router, tags=["devices"])
+from .api import stations as _stations
+app.include_router(_stations.router, prefix="/api/v1", tags=["devices"])
 from .api import bridges as _bridges
 app.include_router(_bridges.router, prefix="/api/v1", tags=["devices"])
 app.include_router(_bridges.public_router, tags=["devices"])

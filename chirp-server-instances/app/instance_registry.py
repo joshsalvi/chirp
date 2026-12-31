@@ -89,6 +89,8 @@ def get_engine_for_instance(db_filename: str):
             f"sqlite:///{db_path}",
             connect_args={"check_same_thread": False},
             echo=False,
+            pool_size=6,
+            max_overflow=-1,   # a burst of requests never waits for a free connection
         )
 
         @event.listens_for(engine, "connect")
@@ -96,7 +98,8 @@ def get_engine_for_instance(db_filename: str):
             cur = dbapi_conn.cursor()
             cur.execute("PRAGMA journal_mode=WAL")
             cur.execute("PRAGMA synchronous=NORMAL")
-            cur.execute("PRAGMA cache_size=-64000")
+            cur.execute("PRAGMA cache_size=-16000")
+            cur.execute("PRAGMA mmap_size=268435456")
             cur.execute("PRAGMA busy_timeout=15000")
             cur.close()
 

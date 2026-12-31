@@ -140,7 +140,7 @@ export default function Changelog() {
   const hasLetterSuffix = !!latestVersionMatch?.[2]
   const [dMajor, dMinor, dPatch, dLetter] = (latestVersionStr || '0.5.0').split('.')
   const VERSION_SCHEME = [
-    { part: dMajor,  label: 'Major',  desc: 'Not bumped yet — pre-1.0' },
+    { part: dMajor,  label: 'Major',  desc: 'Still 0 until 1.0' },
     { part: dMinor,  label: 'Minor',  desc: 'Bumped for larger feature work' },
     { part: dPatch,  label: 'Patch',  desc: hasLetterSuffix ? 'One group per batch of related work' : 'One bump per real, shipped change' },
     ...(hasLetterSuffix ? [{ part: dLetter, label: 'Letter', desc: 'Every individual fix or change, a-z then aa, ab…' }] : []),

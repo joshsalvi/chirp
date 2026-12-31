@@ -71,7 +71,7 @@ export default function DetectionModel({ form, setForm }) {
       </label>
       <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
         The server keeps a bird only if {perch ? 'Perch' : 'v3'} scores it at least this high, on recordings and in Live Detect.
-        Default 50%, which kept about 9 in 10 reports correct in testing. BirdNET v3 and Perch share this
+        Default 50%, which kept about 9 in 10 names right in testing. BirdNET v3 and Perch share this
         setting; it isn’t comparable to BirdNET 2.4’s minimum.
       </p>
       {st && <p className="text-xs" style={{ color: st.state === 'error' ? '#f87171' : 'var(--text-tertiary)' }}>{perch ? modelStatus(st, 'BirdNET v3', 413) : modelStatus(st, 'BirdNET 2.4', 557)}</p>}

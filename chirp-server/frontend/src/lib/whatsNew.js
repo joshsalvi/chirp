@@ -18,29 +18,30 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.8.1.c',
+  version: '0.9.0.a',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
-  popup: '0.8.1.b',
+  popup: '0.9.0.a',
   title: "What's new in Chirp",
   latest: {
-    intro: 'Chirp works with more of what you already use, and phones stop sliding around.',
+    intro: 'Adding a station got a lot easier, and Chirp got quicker.',
     sections: [
       {
-        heading: '🗺️ Share to BirdWeather',
-        body: 'Put your yard on BirdWeather’s public map, in Settings → Integrations. It’s off until you turn it on.',
+        heading: 'Add a Raspberry Pi',
+        body: 'Devices → Add a station can fill a memory card for a new Pi, or install Chirp on one that’s already on your network.',
       },
       {
-        heading: '🔌 Bring in BirdNET-Go',
-        body: 'Already running it? Chirp can read its clips and list the birds with yours. Same page in Settings.',
+        heading: 'Stations update from here',
+        body: 'Press Update on a station, or let it do that by itself in the afternoon. You can go back to an earlier version.',
       },
       {
-        heading: '📱 No more sideways scroll',
-        body: 'Bird pages with daily alerts used to slide around on a phone. They stay put now.',
+        heading: 'Search every setting',
+        body: 'The search box in Settings now looks through the help text too, and takes you to the right spot.',
       },
     ],
   },
   recent: [
+    { version: '0.9.0.a', summary: 'Chirp sets up and updates your Raspberry Pi stations, pages open faster, and Settings search finds everything.' },
     { version: '0.8.1.c', summary: 'A simpler ourchirp.com, and AI notes on bird pages that match the count above them.' },
     { version: '0.8.1.b', summary: 'Setup commands for Linux, macOS, Windows, Unraid and Home Assistant, and bird pages and a comparison page that fit a phone.' },
     { version: '0.8.1.a', summary: 'Share your birds to BirdWeather, and bring in clips from BirdNET-Go (Settings → Integrations).' },
@@ -52,6 +53,7 @@ export const WHATS_NEW = {
 }
 
 export const ERA_SUMMARIES = {
+  '0.9': 'Stations that set themselves up and stay updated.',
   '0.8': '9,500+ species worldwide.',
   '0.7': 'Cameras and mics as stations, worldwide use, outputs to other apps, and faster recordings.',
   '0.6': 'Virtual Stations: home cameras and network microphones as Chirp stations.',
@@ -64,7 +66,8 @@ export const ERA_SUMMARIES = {
 }
 
 export const GROUP_SUMMARIES = {
-  '0.8.1': 'Sharing to BirdWeather and importing from BirdNET-Go.',
+  '0.9.0': 'Guided Raspberry Pi setup, station updates from the server, faster pages and a better Settings search.',
+  '0.8.1': 'Sharing to BirdWeather, importing from BirdNET-Go, and setup commands for every system.',
   '0.8.0': 'About 3,000 more birds, reported only where they occur.',
   '0.7.1': 'Google Perch v2 as a choice of detection model, and corrected species counts.',
   '0.7.0': 'Faster recordings, re-analysis fixes, and feeder names that stay.',

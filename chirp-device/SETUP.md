@@ -551,20 +551,18 @@ python main.py
 
 ## Server Pairing
 
-Once the server is running, you can pair automatically (recommended) or manually.
+Let Chirp do it: open **Devices → Add a station** and pick what you're starting with.
 
-### Option A: Auto-discovery from server (easiest)
+- **A new Pi and a blank card.** Chirp makes two files for the memory card. The Pi installs everything when you switch it on.
+- **A Pi that's already on this network.** Pick it, sign in to it once, and the server installs Chirp over SSH. For a server at home.
+- **A station with no Wi-Fi.** Send it your Wi-Fi over Bluetooth.
+- **One command.** Paste it into a terminal on the Pi. Works with any server.
 
-1. Open the Chirp web UI → **Settings → Devices → Discover**
-2. The server scans the local network for Raspberry Pi devices via mDNS (`_chirp._tcp`) and ARP table
-3. Click **Auto-configure** next to your Pi
-4. Enter the Pi's SSH password (default: `raspberry` — change this!)
-5. The server generates an API key, writes it to `config.yaml`, and restarts `chirp-device`
-6. Your Pi appears in the Devices list within 60 seconds
+Later versions come from your server too: open the station in Devices and press Update, or let it update by itself.
 
-### Option B: Manual pairing
+### By hand
 
-1. In the Chirp web UI → **Settings → Devices → New Device Key** — generate a key
+1. In the Chirp web UI → **Settings → Access & Security → Device API Keys**: make a key
 2. Copy the key
 3. On the Pi, edit `~/chirp-device/config.yaml`:
 ```yaml

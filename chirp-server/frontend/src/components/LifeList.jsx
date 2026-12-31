@@ -296,7 +296,7 @@ export default function LifeList() {
                   }}
                    className="w-full flex flex-col gap-0.5 px-3 py-2.5 text-left transition-colors hover:bg-[var(--bg-card)]">
                   <span className="text-xs font-medium" style={{ color: 'var(--text-primary)' }}>JSON</span>
-                  <span className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>For your own use — not an eBird format</span>
+                  <span className="text-[11px]" style={{ color: 'var(--text-tertiary)' }}>For your own use. eBird can't read it</span>
                 </button>
                 <a href="https://ebird.org/submit" target="_blank" rel="noopener noreferrer"
                    onClick={() => setDownloadOpen(false)}

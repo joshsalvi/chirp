@@ -99,9 +99,7 @@ export default function HaikuboxDetections() {
            style={{ background: 'var(--nav-active-bg)', border: '1px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
         <Info size={14} className="flex-shrink-0 mt-0.5" style={{ color: 'var(--accent-400)' }}/>
         <span>
-          These detections come from your Haikubox's own cloud service, not your Chirp device — they have
-          no audio recording attached, just a species and timestamp. They supplement your Chirp device's
-          recordings; they don't replace them.
+          These come from your Haikubox. It shares the bird and the time, without the sound.
         </span>
       </div>
 

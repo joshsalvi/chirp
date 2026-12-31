@@ -110,7 +110,7 @@ function DashboardSectionsSettings() {
   return (
     <Section icon={LayoutDashboard} title="Dashboard Sections" id="settings-appearance-dashboard-sections">
       <p className="text-xs mb-4" style={{ color: 'var(--text-secondary)' }}>
-Choose which cards the Advanced dashboard shows. A hidden card's data isn't loaded, so turning off cards you don't use makes it faster. The Standard dashboard has a fixed, simple layout.
+Pick the cards you want on the Advanced dashboard. Hidden cards aren't loaded, so a shorter list opens faster. The Standard dashboard always looks the same.
 </p>
       <div className="grid grid-cols-1 gap-4">
         {['full'].map(which => (
@@ -177,7 +177,7 @@ function DashboardStyleSection() {
   return (
     <Section icon={LayoutDashboard} title="Dashboard" id="settings-appearance-dashboard">
       <p className="text-xs mb-4" style={{ color: 'var(--text-secondary)' }}>
-        {signedIn ? 'Personal to your account, on every device.' : 'Kept in this browser.'}
+        {signedIn ? 'Goes with your account, on every device.' : 'Kept in this browser.'}
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
         {[
@@ -284,7 +284,7 @@ function ThemeSection() {
   return (
     <Section icon={Palette} title="Theme" id="settings-appearance-theme">
       <p className="text-xs mb-5" style={{ color: 'var(--text-secondary)' }}>
-        Choose a color theme. Changes apply instantly.
+        Tap one to try it.
       </p>
       {groups.map(group => (
         <div key={group} className="mb-5 last:mb-0">
@@ -326,7 +326,7 @@ function ThemeSection() {
       ))}
       {activeTheme === 'contrast' && (
         <div className="mt-3 p-3 rounded-xl text-xs" style={{ background: 'rgba(255,255,0,.08)', border: '1px solid rgba(255,255,0,.3)', color: '#ffff99' }}>
-          High Contrast mode active — WCAG AA compliant. Grain and gradients disabled.
+          High Contrast is on. Grain and gradients are off.
         </div>
       )}
 
@@ -369,8 +369,8 @@ function CardExpandDefaultControl() {
   }
 
   return (
-    <Field label="Card expand/collapse default"
-           hint="Sets whether cards on Bird Profile, Settings, Statistics and Account start open or closed. A card you've opened or closed yourself keeps that.">
+    <Field label="Cards start"
+           hint="Whether cards start open or closed on bird profiles, Settings, Statistics and Account. Cards you've opened or closed yourself stay how you left them.">
       <div className="flex items-center gap-2 flex-wrap">
         {[[GLOBAL_DEFAULTS.EXPANDED, 'Expanded'], [GLOBAL_DEFAULTS.COLLAPSED, 'Collapsed']].map(([value, label]) => (
           <button key={value} type="button" onClick={() => choose(value)}
@@ -402,41 +402,34 @@ function BatMicInfoBox() {
     <div className="text-xs bg-amber-900/15 border border-amber-700/30 rounded px-3 py-2.5" style={{ color: 'var(--pastel-amber-soft)' }}>
       <button onClick={() => setOpen(o => !o)}
               className="w-full flex items-center justify-between gap-2 text-left font-semibold">
-        <span className="flex items-center gap-1.5">⚠️ Requires a separate ultrasonic USB microphone</span>
+        <span>You need a separate ultrasonic USB microphone for this</span>
         <ChevronDown size={14} className="flex-shrink-0 transition-transform duration-200"
                      style={{ transform: open ? 'rotate(180deg)' : 'none' }}/>
       </button>
       {open && (
         <div className="space-y-1.5 mt-2">
           <p style={{ color: 'var(--pastel-amber-light)' }}>
-Bat calls are about 15–120 kHz. A standard USB mic, including the ReSpeaker, records at 48 kHz and can't hear above 24 kHz. You need an ultrasonic mic that records at 192 kHz or more:
+Bats call at about 15–120 kHz. An ordinary USB mic, the ReSpeaker included, stops at 24 kHz. Get one that records at 192 kHz or more:
 </p>
           <ul className="space-y-1 pl-4 list-disc" style={{ color: 'var(--pastel-amber-light)' }}>
             <li>
-              <strong>AudioMoth USB Microphone</strong> (~$80–100) — cheapest option, not a
-              heterodyne toy: genuine full spectrum to 384kHz, open-source hardware, documented
-              to work plugged into a Raspberry Pi directly.
+              <strong>AudioMoth USB Microphone</strong> (about $80–100): the cheapest one worth buying. Full spectrum to 384 kHz, and it plugs straight into a Raspberry Pi.
             </li>
             <li>
-              <strong>Dodotronic UltraMic 192K/200K/250K</strong> (~$200–275) — same product
-              line at different sample rates; higher covers more high-frequency species.
+              <strong>Dodotronic UltraMic 192K/200K/250K</strong> (about $200–275): the same mic at three sample rates. Higher ones catch more of the high-pitched species.
             </li>
             <li>
-              <strong>Pettersson M500-384</strong> (~$430–470) — standard USB audio device, no
-              custom drivers, native Linux support, full spectrum to 384kHz. The safest
-              mainstream choice for this Pi-based setup.
+              <strong>Pettersson M500-384</strong> (about $430–470): full spectrum to 384 kHz and works on Linux with no drivers, so it's the safe pick for a Pi.
             </li>
             <li>
-              <strong>Dodotronic UltraMic Evo 384K</strong> (~$745–800) — top of the range, dual
-              omnidirectional sensors and the lowest self-noise of this lineup. Likely overkill
-              for casual backyard detection.
+              <strong>Dodotronic UltraMic Evo 384K</strong> (about $745–800): two sensors and very little hiss. More than most backyards need.
             </li>
           </ul>
           <p style={{ color: 'var(--pastel-amber-light)' }}>
-Without one this does nothing: the station checks the mic's sample rate at startup and won't start bat detection if it's too low.
+Without one, turning this on does nothing. The station checks the mic's sample rate when it starts and skips bats if it's too low.
 </p>
           <p style={{ color: 'var(--pastel-amber-light)' }}>
-It runs alongside the bird mic; the ultrasonic mic gets a separate audio stream.
+Your bird mic keeps working next to it.
 </p>
         </div>
       )}
@@ -569,7 +562,7 @@ function AppDiagnosticsCard() {
       <div className="flex-1 min-w-[200px]">
         <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>This {deviceName()} app</p>
         <p className="text-xs" style={{ color: state && state !== 'Collecting…' ? 'var(--pastel-red)' : 'var(--text-tertiary)' }}>
-          {state || 'A text file about the app, this device, notifications and recent errors, to send with a problem report. No passwords or sign-in tokens.'}
+          {state || 'A text file to send with a problem report. It has the app and phone versions, notification state and recent errors, and no passwords or sign-in tokens.'}
         </p>
       </div>
       <button onClick={run} disabled={state === 'Collecting…'} className="btn-secondary text-xs px-3 py-1.5 flex items-center gap-1.5">
@@ -780,7 +773,7 @@ function CustomThemeBuilder({ customThemes, activeTheme, onApply, onChange }) {
           </div>
 
           <p className="text-xs mb-4" style={{ color: 'var(--text-tertiary)' }}>
-Hover colors, secondary text, focus rings and shadows are made from these 5 colors.
+Chirp works out the other shades from these five.
 </p>
 
           <div className="flex items-center gap-2">
@@ -842,7 +835,7 @@ function BackupRestorePanel({ form, setForm }) {
   const fileRef = useRef(null)
 
   useEffect(() => {
-    api.backup.autoList().then(setAutoBackups).catch(e => setAutoBackupsErr(e.message || 'Failed to load backups'))
+    api.backup.autoList().then(setAutoBackups).catch(e => setAutoBackupsErr(e.message || 'Couldn’t load the backups'))
   }, [])
 
   const handleRunNow = async () => {
@@ -886,13 +879,13 @@ function BackupRestorePanel({ form, setForm }) {
   }
 
   const handleAutoRestore = async (filename) => {
-    if (!window.confirm(`Replace the entire Chirp database with the automatic backup "${filename}"?\n\nA pre-restore backup will be kept on the server. This cannot be easily undone.`)) return
+    if (!window.confirm(`Replace the entire Chirp database with the automatic backup "${filename}"?\n\nEverything recorded since that backup disappears from Chirp. The server keeps a copy of today's database first.`)) return
     setAutoBusyFile(filename)
     setRestoreMsg(null)
     setRestoreErr(null)
     try {
       const res = await api.backup.autoRestore(filename)
-      setRestoreMsg(res.message || 'Restored successfully. Reload the page to see your data.')
+      setRestoreMsg(res.message || 'Restored. Reload the page to see it.')
     } catch (err) {
       setRestoreErr(err.message || 'Restore failed')
     } finally {
@@ -906,7 +899,7 @@ function BackupRestorePanel({ form, setForm }) {
     const file = e.target.files?.[0]
     if (!file) return
     if (!window.confirm(
-      `Replace the entire Chirp database with "${file.name}"?\n\nA pre-restore backup will be kept on the server. This cannot be easily undone.`
+      `Replace the entire Chirp database with "${file.name}"?\n\nEverything recorded since that backup disappears from Chirp. The server keeps a copy of today's database first.`
     )) {
       e.target.value = ''
       return
@@ -918,7 +911,7 @@ function BackupRestorePanel({ form, setForm }) {
     fd.append('file', file)
     try {
       const res = await api.backup.restore(fd)
-      setRestoreMsg(`Restored successfully — ${res.tables?.length ?? '?'} tables loaded. Reload the page to see your data.`)
+      setRestoreMsg(`Restored: ${res.tables?.length ?? '?'} tables loaded. Reload the page to see your data.`)
     } catch (err) {
       setRestoreErr(err.message || 'Restore failed')
     } finally {
@@ -942,7 +935,7 @@ function BackupRestorePanel({ form, setForm }) {
   return (
     <div className="space-y-4">
       <p className="text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-Download a copy of the Chirp database, or upload a backup to restore it. It holds recordings and detections, species profiles, settings and notes; audio files aren't included.
+Save a copy of the database, or go back to an earlier one. It holds the list of recordings and detections, bird profiles, settings and notes. Audio files aren't in it.
 </p>
 
       {/* Backup download */}
@@ -990,7 +983,7 @@ Download a copy of the Chirp database, or upload a backup to restore it. It hold
           <div>
             <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Automatic Backups</p>
             <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
-On by default: backs up the database once a day and keeps the most recent copies. Audio and media aren't included; back those up with the server's disk backup.
+Copies the database once a day and keeps the latest few. For the audio, use whatever backs up the server's disk.
 </p>
           </div>
           <input type="checkbox"
@@ -1030,8 +1023,8 @@ On by default: backs up the database once a day and keeps the most recent copies
               ? <>
                   Last attempt: {new Date(form.auto_backup_last_run_at).toLocaleString()}
                   {form?.auto_backup_last_error
-                    ? <span style={{ color: 'var(--accent-danger, #f87171)' }}> — failed: {form.auto_backup_last_error}</span>
-                    : <span style={{ color: 'var(--pastel-green)' }}> — succeeded</span>}
+                    ? <span style={{ color: 'var(--accent-danger, #f87171)' }}> didn't work: {form.auto_backup_last_error}</span>
+                    : <span style={{ color: 'var(--pastel-green)' }}> worked</span>}
                 </>
               : 'Never run yet'}
           </div>
@@ -1073,7 +1066,7 @@ On by default: backs up the database once a day and keeps the most recent copies
           </div>
         )}
         {autoBackups.length === 0 && !autoBackupsErr && (
-          <p className="text-xs mt-3" style={{ color: 'var(--text-tertiary)' }}>No automatic backups yet — the first one runs at the configured hour above.</p>
+          <p className="text-xs mt-3" style={{ color: 'var(--text-tertiary)' }}>No automatic backups yet. The first runs at the hour above.</p>
         )}
       </div>
 
@@ -1095,9 +1088,7 @@ On by default: backs up the database once a day and keeps the most recent copies
       <div className="flex items-start gap-2 p-3 rounded-xl"
            style={{ background: 'rgba(251,146,60,.06)', border: '1px solid rgba(251,146,60,.18)' }}>
         <p className="text-xs" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-          <strong style={{ color: '#fdba74' }}>⚠️ Restore replaces all current data.</strong> The server saves a pre-restore
-          snapshot as <code style={{ color: 'var(--text-primary)' }}>chirp.db.pre-restore.bak</code> alongside the database
-          in case you need to roll back manually.
+          <strong style={{ color: '#fdba74' }}>Restoring replaces everything that's here now.</strong> The server first saves a copy as <code style={{ color: 'var(--text-primary)' }}>chirp.db.pre-restore.bak</code> next to the database, in case you want to go back.
         </p>
       </div>
     </div>
@@ -1106,10 +1097,10 @@ On by default: backs up the database once a day and keeps the most recent copies
 
 // ── ApiKeysPanel — admin can reveal full key values ───────────────────────────
 const AI_FEATURES = [
-  { key: 'photo_id', label: 'Photo ID Confirmation', desc: 'Sanity-checks a species when you upload a photo to a Bird Profile.' },
-  { key: 'call_reanalysis', label: 'AI Second Opinion', desc: 'A second opinion on a recording\u2019s spectrogram.' },
-  { key: 'daily_summary', label: 'Daily Journal Summary', desc: 'An AI-written recap of the day on the Dashboard, in a birder\u2019s-journal tone.' },
-  { key: 'weekly_summary', label: 'Weekly Journal Summary', desc: 'A weekly recap with arrivals and departures and more room for detail.' },
+  { key: 'photo_id', label: 'Photo ID Confirmation', desc: 'Checks that a photo you add to a bird’s profile shows that bird.' },
+  { key: 'call_reanalysis', label: 'AI Second Opinion', desc: 'Has an AI model look at a recording\u2019s spectrogram and say whether it agrees.' },
+  { key: 'daily_summary', label: 'Daily Journal Summary', desc: 'A few lines about the day on the Dashboard, like an entry in a birding notebook.' },
+  { key: 'weekly_summary', label: 'Weekly Journal Summary', desc: 'The week’s version, with who arrived and who left.' },
   { key: 'profile_summary', label: 'Bird Profile Summaries', desc: 'A short note at the top of each bird\u2019s profile about its visits to your yard.' },
 ]
 
@@ -1204,7 +1195,7 @@ function AiSettingsPanel({ form, setForm, settings }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-Keys and settings for Chirp's AI features. eBird, iNaturalist and station keys are under API Keys.
+Keys for the AI features. The ones for eBird, iNaturalist and stations are under Integrations and Access & Security.
 </p>
         <button onClick={handleReveal} disabled={revealing}
                 className="text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 flex-shrink-0 ml-3"
@@ -1217,22 +1208,19 @@ Keys and settings for Chirp's AI features. eBird, iNaturalist and station keys a
 
       <KeyField label="Anthropic API Key" formKey="anthropic_api_key" revealedKey="anthropic_api_key" testProvider="anthropic"
                 placeholder={settings?.anthropic_api_key || 'Enter Anthropic API key…'}
-                hint={<>Optional — powers AI species confirmation on user-uploaded bird photos
-                  (Bird Profile pages). Without this, photo upload still works, there's just no
-                  confirmation check. Get a key at{' '}
+                hint={<>Optional. Also used to check bird photos people add. Get a key at{' '}
                   <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer"
                      style={{color:'var(--accent-500)'}}>console.anthropic.com</a></>}/>
 
       <KeyField label="OpenAI API Key" formKey="openai_api_key" revealedKey="openai_api_key" testProvider="openai"
                 placeholder={settings?.openai_api_key || 'Enter OpenAI API key…'}
-                hint={<>Optional — an alternative provider for the AI features below. Assign
-                  each feature to whichever key you'd rather use. Get a key at{' '}
+                hint={<>Optional. Each feature below can use a different provider. Get a key at{' '}
                   <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer"
                      style={{color:'var(--accent-500)'}}>platform.openai.com</a></>}/>
 
       <KeyField label="Gemini API Key" formKey="gemini_api_key" revealedKey="gemini_api_key" testProvider="gemini"
                 placeholder={settings?.gemini_api_key || 'Enter Gemini API key…'}
-                hint={<>Optional — a third provider option for the AI features below. Get a key at{' '}
+                hint={<>Optional. Get a key at{' '}
                   <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer"
                      style={{color:'var(--accent-500)'}}>aistudio.google.com</a></>}/>
 
@@ -1300,7 +1288,7 @@ function AiUsageSection() {
       )}
 
       <p className="text-xs mt-3" style={{ color: 'var(--text-tertiary)' }}>
-Token counts come from each provider. Prices vary by model and change often, so check the provider's billing page for cost.
+The provider reports these counts. For the cost, look at its billing page.
 </p>
     </div>
   )
@@ -1448,10 +1436,10 @@ function OllamaSection({ form, setForm, settings }) {
             </button>
           </div>
           {pullState === 'loading' && (
-            <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>This can take several minutes for a large model — the page will update once it's done.</p>
+            <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>A big model takes several minutes. You can leave this page open; it updates when it's done.</p>
           )}
           {pullState === 'ok' && (
-            <p className="text-xs flex items-center gap-1" style={{ color: '#4ade80' }}><CheckCircle size={11}/> Downloaded successfully</p>
+            <p className="text-xs flex items-center gap-1" style={{ color: '#4ade80' }}><CheckCircle size={11}/> Downloaded</p>
           )}
           {pullState && pullState !== 'loading' && pullState !== 'ok' && (
             <p className="text-xs" style={{ color: '#f87171' }}>{pullState}</p>
@@ -1460,7 +1448,7 @@ function OllamaSection({ form, setForm, settings }) {
       )}
 
       <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-Optional: run models on an Ollama server you host; nothing leaves your network. Ollama has no sign-in of its own, so the API key is only for a server behind a proxy that checks one (sent as a Bearer token). Photo ID and AI Second Opinion need a vision model such as llava or llama3.2-vision.
+Optional. Runs the AI features on a computer of yours, for free, and nothing leaves your network. Leave the key blank unless a proxy in front of Ollama asks for one. Photo ID and AI Second Opinion need a model that can see pictures, such as llava or llama3.2-vision.
 </p>
     </div>
   )
@@ -1495,7 +1483,7 @@ function AiFeatureProviderSection({ form, setForm, settings }) {
   return (
     <div className="space-y-3">
       <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-Pick a provider for each AI feature, or turn it off. A feature that's off is hidden everywhere in the app.
+Pick who writes what. Anything set to Off disappears from the app.
 </p>
       {AI_FEATURES.map(feat => {
         const current = providers[feat.key] || ''
@@ -1530,17 +1518,17 @@ Pick a provider for each AI feature, or turn it off. A feature that's off is hid
                   Regenerate now
                 </button>
                 {refreshState === 'ok' && <span className="text-xs" style={{ color: '#4ade80' }}>Regenerated</span>}
-                {refreshState === 'error' && <span className="text-xs" style={{ color: '#f87171' }}>Failed — check the Dashboard card for details</span>}
+                {refreshState === 'error' && <span className="text-xs" style={{ color: '#f87171' }}>Didn't work. The Dashboard card says why.</span>}
               </div>
             )}
             {feat.key === 'profile_summary' && current && (
               <p className="text-xs mt-2 pt-2" style={{ borderTop: '1px solid var(--border-subtle)', color: 'var(--text-tertiary)' }}>
-Set per species: open a bird's profile and use the regenerate button next to its summary.
+To rewrite one, open the bird's profile and tap the refresh button by its summary.
 </p>
             )}
             {feat.key === 'call_reanalysis' && current && (
               <p className="text-xs mt-2 pt-2" style={{ borderTop: '1px solid var(--border-subtle)', color: 'var(--text-tertiary)' }}>
-Run per recording: open a recording and tap AI Second Opinion.
+Open a recording and tap AI Second Opinion.
 </p>
             )}
           </div>
@@ -1549,9 +1537,9 @@ Run per recording: open a recording and tap AI Second Opinion.
 
       {providers.daily_summary && (
         <div className="p-3 rounded-lg" style={{ background: 'var(--bg-raised)', border: '1px solid var(--border-subtle)' }}>
-          <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Daily Journal — generation times</p>
+          <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>When to write the daily journal</p>
           <p className="text-xs mt-0.5 mb-3" style={{ color: 'var(--text-tertiary)' }}>
-Times are in your time zone. The journal is rewritten at each time listed; add two for a morning and an evening entry. The Dashboard card also has a regenerate button.
+When to write it, in your time zone. Add a second time if you'd like a morning and an evening entry. To rewrite it now, use the button on the Dashboard card.
 </p>
           <div className="space-y-2">
             {(form.daily_summary_schedule_times?.length ? form.daily_summary_schedule_times : [form.daily_summary_schedule_time || '07:00']).map((t, i) => (
@@ -1587,9 +1575,9 @@ Times are in your time zone. The journal is rewritten at each time listed; add t
 
       {providers.weekly_summary && (
         <div className="p-3 rounded-lg" style={{ background: 'var(--bg-raised)', border: '1px solid var(--border-subtle)' }}>
-          <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Weekly Journal — generation time</p>
+          <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>When to write the weekly journal</p>
           <p className="text-xs mt-0.5 mb-3" style={{ color: 'var(--text-tertiary)' }}>
-Covers the last 7 days, in your time zone. The Dashboard card also has a regenerate button.
+Covers the last 7 days. To rewrite it now, use the button on the Dashboard card.
 </p>
           <div className="flex items-center gap-3">
             <label className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
@@ -1618,9 +1606,9 @@ Covers the last 7 days, in your time zone. The Dashboard card also has a regener
         <div className="p-3 rounded-lg" style={{ background: 'var(--bg-raised)', border: '1px solid var(--border-subtle)' }}>
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Bird Profile Summaries — auto-refresh</p>
+              <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Keep bird summaries up to date</p>
               <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
-Off: a species summary is written once, the first time its profile is opened, and never updated. On: once a day, summaries older than the interval below are rewritten. Failed ones are skipped; use Regenerate on the profile to retry.
+Off, a bird's summary is written the first time someone opens its profile and stays as it is. On, Chirp rewrites old ones overnight.
 </p>
             </div>
             <input type="checkbox"
@@ -1655,9 +1643,9 @@ Off: a species summary is written once, the first time its profile is opened, an
         <div className="p-3.5 rounded-lg" style={{ background: 'var(--bg-raised)', border: '1px solid var(--border-subtle)' }}>
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Web search grounding</p>
+              <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Look things up on the web</p>
               <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
-Off by default. On: the Daily and Weekly Journal can look up Wikipedia and recent news about the period's most notable species. The search runs from this server, so it works with any AI provider, and it's only used when relevant.
+Lets the journals look up Wikipedia and recent news about the most interesting birds. Your server does the searching, so it works with any provider, Ollama included.
 </p>
             </div>
             <input type="checkbox"
@@ -1677,32 +1665,32 @@ Off by default. On: the Daily and Weekly Journal can look up Wikipedia and recen
         <div className="p-4 rounded-lg" style={{ background: 'var(--bg-raised)', border: '1px solid var(--border-subtle)' }}>
           <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>AI Personality</p>
           <p className="text-xs mt-0.5 mb-4" style={{ color: 'var(--text-tertiary)' }}>
-Sets the tone of the Daily and Weekly Journal and Bird Profile summaries. The defaults keep the usual tone. AI Second Opinion isn't affected.
+How the journals and bird summaries should sound.
 </p>
           <PersonalitySlider
             label="Friendliness" formKey="ai_personality_friendliness" form={form} setForm={setForm}
             defaultValue={60} lowLabel="Neutral" highLabel="Very personal"
-            hint="How warm and personal the writing feels, vs. neutral and matter-of-fact."
+            hint="Friendly, or just the facts."
           />
           <PersonalitySlider
             label="Informational" formKey="ai_personality_informational" form={form} setForm={setForm}
             defaultValue={50} lowLabel="Atmospheric" highLabel="Fact-dense"
-            hint="Mood and narrative scene-setting vs. concrete facts and data points."
+            hint="Sets a scene, or sticks to numbers."
           />
           <PersonalitySlider
             label="Irreverence" formKey="ai_personality_irreverence" form={form} setForm={setForm}
             defaultValue={35} lowLabel="Sincere" highLabel="Playful"
-            hint="How much wit and tongue-in-cheek humor comes through, vs. staying fairly straight."
+            hint="Jokes, or none."
           />
           <PersonalitySlider
             label="Depth" formKey="ai_personality_depth" form={form} setForm={setForm}
             defaultValue={50} lowLabel="Brief" highLabel="In-depth"
-            hint="How long and detailed an entry is, not its tone. Higher explains trends instead of just naming them."
+            hint="A longer entry has room to explain what changed."
           />
           <PersonalitySlider
             label="Curiosity" formKey="ai_personality_curiosity" form={form} setForm={setForm}
             defaultValue={50} lowLabel="Just the facts" highLabel="Explores why"
-            hint="Whether entries only report what happened or also suggest why, framed as a possibility, not a fact."
+            hint="Only what happened, or also a guess at why. Guesses are worded as guesses."
           />
         </div>
       )}
@@ -1752,7 +1740,7 @@ function ServerUrlField({ form, setForm }) {
         )}
         {form.server_url && (
           <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-            Used to generate links in notification emails.
+            The address people use to open Chirp. Links in emails start with it.
           </p>
         )}
       </div>
@@ -1843,11 +1831,11 @@ function ApiKeysPanel({ form, setForm, settings, only = 'ebird' }) {
       {only === 'ebird' && <>
       <KeyField label="eBird API Key" formKey="ebird_api_key" revealedKey="ebird_api_key"
                 placeholder={settings?.ebird_api_key || 'Enter API key…'}
-                hint="Required for Regional Birds page. Get yours free at ebird.org/api/keygen"/>
+                hint="Free from ebird.org/api/keygen. The Field Guide needs it."/>
 
       <KeyField label="eBird S&T API Key" formKey="ebird_st_api_key" revealedKey="ebird_st_api_key"
                 placeholder={settings?.ebird_st_api_key || 'Enter S&T access key…'}
-                hint="Required for eBird Status & Trends range maps. Get yours at ebird.org/st/request"/>
+                hint="Free from ebird.org/st/request. Only for eBird's Status & Trends maps."/>
       </>}
 
       {/* Haikubox, Bird Buddy, and iNaturalist integration settings moved to their own Third-Party Integrations section — see HaikuboxCard, BirdBuddyCard, InatCard below */}
@@ -1898,7 +1886,7 @@ function ApiKeysPanel({ form, setForm, settings, only = 'ebird' }) {
         {revealErr && <span className="text-xs" style={{ color: 'var(--pastel-red)' }}>{revealErr}</span>}
         {revealed && (
           <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-            Keys are visible — close this tab when done.
+            Your keys are showing. Hide them when you're done.
           </span>
         )}
       </div>
@@ -1916,7 +1904,7 @@ export function InatRefreshInline() {
     try {
       const r = await api.settings.inat.refreshNow()
       setState('ok')
-      setMsg(r.status === 'skipped' ? 'Skipped — check credentials are saved first.' : 'Your personal token was refreshed.')
+      setMsg(r.status === 'skipped' ? 'Save your sign-in first.' : 'Got a new token.')
     } catch (e) {
       setState('error')
       setMsg(e.message || 'Refresh failed')
@@ -2012,7 +2000,7 @@ function HaikuboxSection({ form, setForm, settings }) {
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-4">
           <p className="text-xs flex-1" style={{ color: 'var(--text-tertiary)' }}>
-Checks your Haikubox every 15 minutes and imports its detections as a device. Turning this off hides the Haikubox and everything from it; the serial number below is kept for when you turn it back on.
+Every 15 minutes, brings in what your Haikubox heard and shows it as a station. Turn it off to hide the Haikubox and its birds; the serial number stays saved.
 </p>
           <input type="checkbox" checked={form.haikubox_enabled ?? false}
                  onChange={e => setForm(f => ({ ...f, haikubox_enabled: e.target.checked }))}
@@ -2036,7 +2024,7 @@ Checks your Haikubox every 15 minutes and imports its detections as a device. Tu
           ? <HaikuboxStatusPanel/>
           : (
             <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-              Enable and save a serial number above to test the connection.
+              Turn it on and save the serial number, then you can test it.
             </p>
           )}
       </div>
@@ -2051,7 +2039,7 @@ function BirdBuddySection({ form, setForm, settings }) {
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-4">
           <p className="text-xs flex-1" style={{ color: 'var(--text-tertiary)' }}>
-Checks your Bird Buddy every 15 minutes for new postcards and runs each video's audio through BirdNET, like an upload. Bird Buddy's species ID isn't used, so scores match the rest of Chirp.
+Every 15 minutes, picks up new Bird Buddy postcards and listens to the sound in each video. Chirp names the birds itself and ignores Bird Buddy's guess.
 </p>
           <input type="checkbox" checked={form.bird_buddy_enabled ?? false}
                  onChange={e => setForm(f => ({ ...f, bird_buddy_enabled: e.target.checked }))}
@@ -2071,8 +2059,8 @@ Checks your Bird Buddy every 15 minutes for new postcards and runs each video's 
         <div className="flex items-end gap-2">
           <div className="flex-1">
             <MaskedField label="Bird Buddy Password" formKey="bird_buddy_password" revealedKey="bird_buddy_password"
-                         placeholder={settings?.bird_buddy_password || 'Enter Bird Buddy account password…'}
-                         hint="Stored on the server — never sent back to the browser in plain text once saved."
+                         placeholder={settings?.bird_buddy_password || 'Bird Buddy password'}
+                         hint="Kept on the server. After saving you'll only see dots here."
                          form={form} setForm={setForm} revealed={revealed}/>
           </div>
           <RevealButton revealed={revealed} revealing={revealing} onClick={handleReveal}/>
@@ -2085,7 +2073,7 @@ Checks your Bird Buddy every 15 minutes for new postcards and runs each video's 
           ? <BirdBuddyStatusPanel settings={settings}/>
           : (
             <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-              Enable and save your email/password above to test the connection.
+              Turn it on and save your sign-in, then you can test it.
             </p>
           )}
       </div>
@@ -2317,7 +2305,7 @@ function InatSection({ form, setForm, settings }) {
     try {
       const r = await api.settings.inat.test()
       setTestState('ok')
-      setTestMsg(`✓ Valid — logged in as ${r.login} (${r.source === 'personal' ? 'your personal token' : 'global fallback token'})`)
+      setTestMsg(`Works. Signed in as ${r.login} (${r.source === 'personal' ? 'your token' : "the site's token"})`)
     } catch (e) {
       setTestState('error')
       setTestMsg(e.message || 'Test failed')
@@ -2328,7 +2316,7 @@ function InatSection({ form, setForm, settings }) {
     <Section icon={INatIcon} title="iNaturalist" id="settings-integrations-inat">
       <div className="space-y-4">
         <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-Used for photos, range data and submitting sound observations. The site token below is used by anyone without a personal token (set on their Profile page); a personal token always wins for that person's submissions.
+For photos, range data and sending your sound recordings to iNaturalist. Anyone who hasn't added a token on their Account page uses this one.
 </p>
 
         {/* iNat token age warning */}
@@ -2338,8 +2326,8 @@ Used for photos, range data and submitting sound observations. The site token be
           if (ageH < 20) return null
           const color = ageH > 24 ? '#f87171' : 'var(--pastel-amber)'
           const msg = ageH > 24
-            ? `⚠️ Global token expired ${Math.round(ageH - 24)}h ago — submissions using it will fail until refreshed.`
-            : `⏰ Global token expires in ~${Math.round(24 - ageH)}h — consider refreshing it soon.`
+            ? `This token ran out ${Math.round(ageH - 24)} hours ago. Paste a new one to keep submitting.`
+            : `This token runs out in about ${Math.round(24 - ageH)} hours.`
           return (
             <div className="text-xs px-3 py-2 rounded flex items-start gap-2"
                  style={{ background: 'rgba(248,113,113,0.06)', border: `1px solid ${color}40`, color }}>
@@ -2352,9 +2340,9 @@ Used for photos, range data and submitting sound observations. The site token be
 
         <div className="flex items-end gap-2">
           <div className="flex-1">
-            <MaskedField label="iNaturalist API Token (global fallback)" formKey="inat_api_token" revealedKey="inat_api_token"
+            <MaskedField label="iNaturalist token for the site" formKey="inat_api_token" revealedKey="inat_api_token"
                          placeholder={settings?.inat_api_token || 'Enter iNaturalist token…'}
-                         hint={<>Expires every 24h — paste a fresh one from{' '}
+                         hint={<>Lasts 24 hours. Get a new one from{' '}
                            <a href="https://www.inaturalist.org/users/api_token" target="_blank" rel="noreferrer"
                               style={{color:'var(--accent-500)'}}>inaturalist.org/users/api_token</a>, or set up
                            auto-refresh below.</>}
@@ -2468,7 +2456,7 @@ function TailscaleStatusPanel() {
           {status.connected && <span className="absolute inset-0 rounded-full animate-live" style={{ background: '#4ade80' }}/>}
         </span>
         <p className="text-sm font-medium text-gray-200">
-          {status.connected ? `Connected — ${status.ip}` : status.enabled ? 'Enabled, not yet connected' : 'Not connected'}
+          {status.connected ? `Connected at ${status.ip}` : status.enabled ? 'Enabled, not yet connected' : 'Not connected'}
         </p>
       </div>
 
@@ -2570,7 +2558,7 @@ function BirdBuddyFeederPicker({ form, setForm }) {
           {loading ? 'Loading…' : 'Refresh'}
         </button>
       </div>
-      <p className="text-xs text-gray-500">Leave all unchecked to sync every feeder on the account.</p>
+      <p className="text-xs text-gray-500">To sync every feeder, leave them all unchecked.</p>
       {error && <p className="text-xs text-red-400">{error}</p>}
       {feeders && feeders.length === 0 && <p className="text-xs text-gray-500">No feeders found on this account.</p>}
       {feeders && feeders.map(f => (
@@ -2594,7 +2582,7 @@ function BirdBuddyStatusPanel({ settings }) {
     setSyncMsg(null)
     try {
       await api.settings.birdBuddy.sync()
-      setSyncMsg('Sync started — new recordings will appear within a minute or two.')
+      setSyncMsg('Sync started. New recordings show up in a minute or two.')
     } catch (e) {
       setSyncMsg('Sync failed: ' + (e.message || 'unknown error'))
     } finally {
@@ -2643,7 +2631,7 @@ function HaikuboxStatusPanel() {
     setSyncMsg(null)
     try {
       await api.settings.haikubox.sync()
-      setSyncMsg('Sync started — new detections will appear within a few seconds.')
+      setSyncMsg('Sync started. New birds show up in a few seconds.')
       setTimeout(() => {
         api.settings.haikubox.status().then(setStatus).catch(() => {})
       }, 4000)
@@ -2755,33 +2743,35 @@ const CARD_KEYWORDS = {
   'settings-appearance-dashboard': 'dashboard style, standard, advanced, simplified, detailed',
   'settings-appearance-dashboard-sections': 'dashboard sections, cards shown',
   'settings-appearance-layout': 'cards expanded by default, collapsed cards, layout',
-  'settings-detection': 'BirdNET 2.4, minimum confidence, min. detection confidence, window overlap, detection sensitivity, station threshold',
+  'settings-detection': 'accuracy, false positives, wrong bird, BirdNET 2.4, minimum confidence, min. detection confidence, window overlap, detection sensitivity, station threshold',
   'settings-detection-night-thresholds': 'owls, night callers, thresholds',
   'settings-detection-near-misses': 'near misses, owls, night callers',
   'settings-detection-server': 're-analyze every upload, auto-delete device identifications, allow manual re-analyze, rumble removal, enhance, playback, noise reduction, detection colors',
-  'settings-detection-devices': 'min. gap between recordings, max recording length, max recordings per hour',
+  'settings-detection-devices': 'station, Raspberry Pi, clip length, min. gap between recordings, max recording length, max recordings per hour',
   'settings-site-display': 'min. confidence to display, show low-confidence detections, show deleted recording identifications, what everyone sees',
   'settings-site-address': 'server public URL, web address, links in emails, domain',
   'settings-location': 'location, latitude, longitude, time zone, timezone, address',
+  'settings-integrations-outputs': 'MQTT, Home Assistant, OBS, stream overlay, Prometheus, Grafana, smart home',
+  'settings-diagnostics-group': 'diagnostics, health check, microphone check, logs, troubleshooting, support report',
   'settings-integrations-haikubox': 'Haikubox serial number',
   'settings-integrations-birdbuddy': 'Bird Buddy email, password, feeders',
   'settings-integrations-birdweather': 'BirdWeather station token, import, PUC',
   'settings-integrations-birdweather-share': 'share upload to BirdWeather map station token',
   'settings-integrations-birdnetgo': 'BirdNET-Go address import sync',
   'settings-integrations-inat': 'iNaturalist API token, username, auto refresh, OAuth',
-  'settings-digest': 'daily digest, digest time, push notification time, email time, evening, morning, test digest',
+  'settings-digest': 'daily summary, daily email, daily digest, digest time, push notification time, email time, evening, morning, test digest',
   'settings-station-offline': 'station offline, device offline, back online, alert delay, minutes, pi down',
-  'settings-notif-email': 'SMTP host, port, username, password, from address, admin email, test email, new-species emails, registration emails',
+  'settings-notif-email': 'Gmail, mail server, SMTP host, port, username, password, from address, admin email, test email, new-species emails, registration emails',
   'settings-notif-apns': 'iPhone push, relay token, APNs, team ID, key ID, bundle ID, auth key, push environment',
-  'settings-storage': 'disk usage, compression, archive audio, remove old recordings, size limit, soft-deleted cleanup',
+  'settings-storage': 'free space, disk full, old files, disk usage, compression, archive audio, remove old recordings, size limit, soft-deleted cleanup',
   'settings-storage-empty': 'empty recordings, show nothing, nothing from the server, auto-delete, delete now, purge',
   'settings-activity-log': 'activity log, IP address, history retention',
   'settings-experimental-data': 'refresh all bird profiles, range maps refresh',
   'settings-backup': 'database backup, restore, automatic backups',
   'settings-integrations-ebird': 'eBird API key, eBird S&T API key, Status and Trends',
-  'settings-api-device': 'device API keys, generate key',
-  'settings-tailscale': 'Tailscale, server network, VPN',
-  'settings-auth': 'require login, authentication, admin password',
+  'settings-api-device': 'station key, Raspberry Pi key, device API keys, generate key',
+  'settings-tailscale': 'remote access, away from home, Tailscale, server network, VPN',
+  'settings-auth': 'sign in, users, password, require login, authentication, admin password',
 }
 
 function useIsDesktop() {
@@ -2832,7 +2822,7 @@ function SettingsHome({ tabs, onOpen, version, isAdmin }) {
       {isAdmin && site.length > 0 && <Group title="Site (admins)" items={site}/>}
       {!isAdmin && (
         <p className="text-xs px-1" style={{ color: 'var(--text-tertiary)' }}>
-          You're signed in as a viewer. Site settings are changed by an administrator.
+          You're signed in as a viewer. An admin changes the rest.
         </p>
       )}
       <Link to="/changelog" className="block text-center text-xs py-2" style={{ color: 'var(--text-tertiary)', textDecoration: 'none' }}>
@@ -2842,73 +2832,115 @@ function SettingsHome({ tabs, onOpen, version, isAdmin }) {
   )
 }
 
-// Live results under the search box. Built from the rendered page (every
-// tab stays in the DOM, only hidden), so new settings are found without
-// keeping a separate index.
-function SettingsSearch({ containerRef, tabs, tabForElement, onPick }) {
+// Search covers every setting's name, help text, tooltip, options and tags,
+// whether or not its card is open. The words come from settingsIndex.json,
+// which scripts/settings-index.mjs builds from this page before each build,
+// so nothing here needs updating when a setting changes. CARD_KEYWORDS adds
+// the other words people use for a card.
+const plain = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019']/g, '').replace(/[^\p{L}\p{N}.%]+/gu, ' ').trim()
+const SAME = { mic: 'microphone', wifi: 'wi fi', timezone: 'time zone', ntfy: 'push', gps: 'location', colour: 'color', colours: 'colors', signin: 'sign in', login: 'sign in', pwd: 'password', dark: 'theme', bt: 'bluetooth', ha: 'home assistant', delete: 'remove', remove: 'delete', postcode: 'location', zip: 'location' }
+
+function searchSettings(query, index, tabs, tabForElement) {
+  const words = plain(query).split(' ').filter(Boolean)
+  if (!words.length) return []
+  // A word matches the start of a word in the text; short words (up to two letters) must match whole.
+  const has = (hay, w) => (w.length > 2 ? ` ${hay}`.includes(` ${w}`) : ` ${hay} `.includes(` ${w} `))
+  const all = hay => words.every(w => has(hay, w) || (SAME[w] && has(hay, SAME[w])))
+  const some = hay => words.some(w => has(hay, w) || (SAME[w] && has(hay, SAME[w])))
+  const found = []
+  const ids = new Set([...Object.keys(index), ...Object.keys(CARD_KEYWORDS)])
+  for (const id of ids) {
+    const card = document.getElementById(id)
+    if (!card) continue   // not on this person's page
+    const tab = tabs.find(t => t.anchor === id)?.id || tabForElement(card)
+    const meta = tabs.find(t => t.id === tab)
+    if (!meta) continue
+    const entries = index[id] || []
+    const isCard = !tabs.some(t => t.anchor === id)
+    const title = (isCard && entries[0]?.[1] && entries[0][0]) || card.querySelector('h2')?.textContent?.trim() || meta.label
+    const where = title === meta.label ? meta.label : `${meta.label} › ${title}`
+    const around = plain(`${title} ${meta.label}`)
+    const add = (score, name, note, find) => found.push({ score, name, note, find, el: card, tab, where })
+    if (all(plain(title))) add(100, title, '', null)
+    let label = null
+    for (const [text, isLabel] of entries) {
+      const t = plain(text)
+      if (isLabel) label = text
+      if (text === title) continue
+      if (isLabel && all(t)) add(t.startsWith(words[0]) ? 90 : 80, text, '', text)
+      else if (!isLabel && all(t) && text.length < 49 && !/[.…]/.test(text)) add(50, text, '', text)   // short: a name, an option or a button
+      else if (!isLabel && all(t)) add(40, label && label !== title ? label : title, text, text)
+      // "mqtt port": one word names the card, the other the setting
+      else if (some(t) && all(`${around} ${t}`)) add(isLabel ? 70 : 30, isLabel ? text : (label || title), isLabel ? '' : text, text)
+    }
+    const tags = (CARD_KEYWORDS[id] || '').split(',').map(t => t.trim()).filter(Boolean)
+    const tag = tags.find(t => all(plain(t)))
+    if (tag) add(60, title, tag, null)
+    else if (all(plain(`${title} ${tags.join(' ')}`))) add(20, title, tags.filter(t => some(plain(t))).slice(0, 3).join(', '), null)
+  }
+  for (const t of tabs) {
+    const el = document.getElementById(t.anchor)
+    if (el && all(plain(`${t.label} ${t.blurb}`))) found.push({ score: all(plain(t.label)) ? 95 : 25, name: t.label, note: t.blurb, find: null, el, tab: t.id, where: 'Section' })
+  }
+  found.sort((a, b) => b.score - a.score)
+  const seen = new Set()
+  return found.filter(r => {
+    const k = `${r.where}|${r.name}`
+    if (seen.has(k)) return false
+    seen.add(k)
+    return true
+  }).slice(0, 12)
+}
+
+// The part of a help text around the words that matched.
+function excerpt(note, query) {
+  if (note.length <= 90) return note
+  const w = plain(query).split(' ')[0]
+  const at = Math.max(0, note.toLowerCase().indexOf(w) - 30)
+  const from = at ? note.indexOf(' ', at) + 1 : 0
+  return `${from ? '…' : ''}${note.slice(from, from + 88).trim()}${from + 88 < note.length ? '…' : ''}`
+}
+
+function SettingsSearch({ tabs, tabForElement, onPick }) {
   const [q, setQ] = useState('')
+  const [index, setIndex] = useState(null)
   const [results, setResults] = useState([])
+  const [sel, setSel] = useState(0)
+  const loadIndex = () => { if (!index) import('../lib/settingsIndex.json').then(m => setIndex(m.default)).catch(() => setIndex({})) }
+  const open = q.trim().length >= 2
   useEffect(() => {
-    const query = q.trim().toLowerCase()
-    if (query.length < 2 || !containerRef.current) { setResults([]); return }
-    const t = setTimeout(() => {
-      // Cards first (their titles and keywords: a collapsed card's settings
-      // aren't in the page until it's opened), then tabs, then any text
-      // showing in open cards. Every word typed has to match.
-      const words = query.split(/\s+/)
-      const hits = hay => words.every(w => hay.includes(w))
-      const seen = new Set()
-      const out = []
-      const add = (el, text, tab) => {
-        if (!el || !tab || seen.has(text) || out.length >= 10) return
-        seen.add(text); out.push({ el, text, tab })
-      }
-      for (const [id, kw] of Object.entries(CARD_KEYWORDS)) {
-        const card = document.getElementById(id)
-        if (!card) continue
-        const tab = tabs.find(x => x.anchor === id)?.id || tabForElement(card)
-        const title = card.querySelector('h2')?.textContent?.trim() || tabs.find(x => x.id === tab)?.label || ''
-        const list = kw.split(',').map(w => w.trim())
-        if (hits(title.toLowerCase())) { add(card, title, tab); continue }
-        const hit = list.find(w => hits(w.toLowerCase())) || (hits(`${title} ${kw}`.toLowerCase()) ? list[0] : null)
-        if (hit) add(card, `${title} › ${hit}`, tab)
-      }
-      for (const el of containerRef.current.querySelectorAll('[data-settings-content] h2')) {
-        const title = (el.textContent || '').trim()
-        if (title && hits(title.toLowerCase())) add(el.closest('[id]') || el, title, tabForElement(el))
-      }
-      for (const tb of tabs) {
-        if (hits(`${tb.label} ${tb.blurb}`.toLowerCase())) add(document.getElementById(tb.anchor), `${tb.label} (tab)`, tb.id)
-      }
-      for (const el of containerRef.current.querySelectorAll('[data-settings-content] label, [data-settings-content] h3, [data-settings-content] p')) {
-        const text = (el.textContent || '').trim().replace(/\s+/g, ' ')
-        if (!text || text.length > 140 || !hits(text.toLowerCase())) continue
-        add(el, text.length > 80 ? text.slice(0, 78) + '…' : text, tabForElement(el))
-      }
-      setResults(out)
-    }, 120)
+    if (!open || !index) { setResults([]); return }
+    const t = setTimeout(() => { setResults(searchSettings(q, index, tabs, tabForElement)); setSel(0) }, 80)
     return () => clearTimeout(t)
-  }, [q, containerRef, tabForElement])
-  const label = id => tabs.find(t => t.id === id)?.label || ''
+  }, [q, open, index, tabs, tabForElement])
+  const pick = r => { onPick(r); setQ('') }
+  const onKeyDown = e => {
+    if (e.key === 'Enter' && results[sel]) pick(results[sel])
+    else if (e.key === 'Escape') setQ('')
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault()
+      setSel(s => Math.max(0, Math.min(results.length - 1, s + (e.key === 'ArrowDown' ? 1 : -1))))
+    }
+  }
   return (
     <div className="relative">
       <Search size={14} className="absolute left-3 top-[18px] -translate-y-1/2 pointer-events-none" style={{ color: 'var(--text-tertiary)' }}/>
-      <input type="search" value={q} onChange={e => setQ(e.target.value)}
-             onKeyDown={e => { if (e.key === 'Enter' && results[0]) { onPick(results[0]); setQ('') } }}
-             placeholder="Search settings"
+      <input type="search" value={q} onFocus={loadIndex} onChange={e => { loadIndex(); setQ(e.target.value) }} onKeyDown={onKeyDown}
+             placeholder="Search settings" aria-label="Search settings"
              className="w-full pl-9 pr-3 py-2 rounded-xl"
              style={{ fontSize: 16, background: 'var(--bg-raised)', color: 'var(--text-primary)', border: '1px solid var(--border-subtle)' }}/>
-      {q.trim().length >= 2 && (
-        <div className="absolute left-0 right-0 mt-1 z-30 rounded-xl overflow-hidden"
-             style={{ background: 'var(--bg-card)', border: '1px solid var(--border-default)', boxShadow: '0 8px 32px rgba(0,0,0,.35)' }}>
+      {open && index && (
+        <div className="absolute left-0 right-0 mt-1 z-30 rounded-xl overflow-y-auto"
+             style={{ maxHeight: 'min(60vh, 460px)', background: 'var(--bg-card)', border: '1px solid var(--border-default)', boxShadow: '0 8px 32px rgba(0,0,0,.35)' }}>
           {results.length === 0 ? (
-            <p className="px-4 py-3 text-sm" style={{ color: 'var(--text-tertiary)' }}>No matching settings</p>
+            <p className="px-4 py-3 text-sm" style={{ color: 'var(--text-tertiary)' }}>Nothing matches “{q.trim()}”. Try one word, like “email” or “owl”.</p>
           ) : results.map((r, i) => (
-            <button key={i} onClick={() => { onPick(r); setQ('') }}
+            <button key={`${r.where}|${r.name}`} onClick={() => pick(r)}
                     className="w-full text-left px-4 py-2.5 hover:bg-raised"
-                    style={{ borderTop: i ? '1px solid var(--border-subtle)' : 'none' }}>
-              <span className="block text-sm truncate" style={{ color: 'var(--text-primary)' }}>{r.text}</span>
-              <span className="block text-xs" style={{ color: 'var(--text-tertiary)' }}>{label(r.tab)}</span>
+                    style={{ borderTop: i ? '1px solid var(--border-subtle)' : 'none', background: i === sel ? 'var(--nav-active-bg)' : undefined }}>
+              <span className="block text-sm" style={{ color: 'var(--text-primary)' }}>{r.name}</span>
+              {r.note && <span className="block text-xs mt-0.5" style={{ color: 'var(--text-secondary)' }}>{excerpt(r.note, q)}</span>}
+              <span className="block text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>{r.where}</span>
             </button>
           ))}
         </div>
@@ -3311,16 +3343,6 @@ export default function SettingsPage({ currentUser } = {}) {
     return () => watcher.disconnect()
   })
 
-  // Simple text search across the page's own labels/headings —
-  // deliberately reuses what's already rendered rather than maintaining
-  // a separate searchable index of every setting, which would need to
-  // stay in sync by hand as settings are added or reworded. Finds the
-  // first matching element within the settings container, switches to
-  // whichever tab contains it (a match inside a display:none
-  // section can't be meaningfully scrolled to — the old "one long page"
-  // version didn't need this step, since nothing was ever hidden then),
-  // then scrolls to it and gives it a brief highlight. Ported from
-  // chirp-server.
   const settingsContainerRef = useRef(null)
 
   const findTabForElement = useCallback((el) => {
@@ -3335,28 +3357,34 @@ export default function SettingsPage({ currentUser } = {}) {
     return best
   }, [])
 
-  const openSearchResult = ({ el, tab }) => {
-    const highlightAndScroll = () => {
-      // A collapsed card renders only its header button: open it.
-      const cardEl = el.closest('.card') || (el.id?.startsWith('settings-exp-') ? el : null)
-      if (cardEl && cardEl.children.length === 1) cardEl.querySelector('button')?.click()
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      const prevTransition = el.style.transition
-      const prevBg = el.style.backgroundColor
-      el.style.transition = 'background-color 0.3s ease'
-      el.style.backgroundColor = 'rgba(251, 146, 60, 0.25)'
+  // Goes to a search result: its tab, then its card (opened if it was
+  // closed), then the setting itself, which lights up for a moment.
+  const openSearchResult = ({ el, tab, find }) => {
+    const show = () => {
+      const card = el.closest('.card') || (el.id?.startsWith('settings-exp-') ? el : null)
+      if (card && card.children.length === 1) card.querySelector('button')?.click()
       setTimeout(() => {
-        el.style.backgroundColor = prevBg
-        setTimeout(() => { el.style.transition = prevTransition }, 350)
-      }, 1200)
+        const want = find && plain(find).slice(0, 60)
+        const scope = card || settingsContainerRef.current?.querySelector('[data-settings-content]') || el.parentElement
+        let hit = null
+        if (want) for (const c of scope.querySelectorAll('label, h2, h3, p, span, button, summary, option, input')) {
+          if (c.offsetParent && plain(c.textContent || c.placeholder || '').includes(want)) hit = c   // the innermost one wins
+        }
+        const target = hit || card || el
+        target.scrollIntoView({ behavior: 'smooth', block: hit ? 'center' : 'start' })
+        const { transition, backgroundColor } = target.style
+        target.style.transition = 'background-color 0.3s ease'
+        target.style.backgroundColor = 'rgba(251, 146, 60, 0.25)'
+        setTimeout(() => {
+          target.style.backgroundColor = backgroundColor
+          setTimeout(() => { target.style.transition = transition }, 350)
+        }, 1400)
+      }, 120)
     }
     if (tab !== activeTab) {
       setSearchParams({ tab })
-      // wait for the tab's content to be shown before scrolling to it
-      setTimeout(highlightAndScroll, 80)
-    } else {
-      highlightAndScroll()
-    }
+      setTimeout(show, 80)   // once the tab's content is showing
+    } else show()
   }
 
   useEffect(() => {
@@ -3534,8 +3562,8 @@ export default function SettingsPage({ currentUser } = {}) {
         setForm(draft ? { ...initial, ...draft } : initial)
       })
       .catch(e => {
-        console.error('Failed to load settings:', e)
-        setLoadError(e.message || 'Failed to load settings. Check your connection and try reloading.')
+        console.error('Couldn’t load the settings:', e)
+        setLoadError(e.message || 'Couldn’t load the settings. Check your connection and reload.')
       })
   }, [isAdmin])
 
@@ -3774,7 +3802,7 @@ export default function SettingsPage({ currentUser } = {}) {
               </Link>
             </span>
           </div>
-          <SettingsSearch containerRef={settingsContainerRef} tabs={SETTINGS_TABS}
+          <SettingsSearch tabs={SETTINGS_TABS}
                           tabForElement={findTabForElement} onPick={openSearchResult}/>
         </div>
       )}
@@ -3843,7 +3871,7 @@ export default function SettingsPage({ currentUser } = {}) {
       {!isApp() && (
       <Section icon={Smartphone} title="Install as App (PWA)" id="settings-pwa">
         <p className="text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-Chirp is a <strong style={{ color: 'var(--text-primary)' }}>Progressive Web App</strong>: install it on any device, no app store needed.
+You can put Chirp on your home screen or in your Dock without an app store.
 </p>
         <div className="space-y-3 mt-2">
 
@@ -3851,11 +3879,11 @@ Chirp is a <strong style={{ color: 'var(--text-primary)' }}>Progressive Web App<
           <div className="rounded-xl p-4" style={{ background: 'var(--bg-raised)', border: '1px solid var(--border-subtle)' }}>
             <p className="text-xs font-bold uppercase tracking-wider mb-2.5 flex items-center gap-2"
                style={{ color: 'var(--text-tertiary)' }}>
-              <span>🍎</span> iPhone &amp; iPad — Safari only
+              iPhone and iPad, in Safari
             </p>
             <div className="space-y-1.5">
               {['Open Chirp in Safari (not Chrome or Firefox)',
-                'Tap the Share button — the box with an arrow pointing up',
+                'Tap Share, the box with an arrow pointing up',
                 'Scroll down and tap Add to Home Screen',
                 'Tap Add to confirm'].map((step, i) => (
                 <div key={i} className="flex items-start gap-2.5 text-sm" style={{ color: 'var(--text-secondary)' }}>
@@ -3873,7 +3901,7 @@ Chirp is a <strong style={{ color: 'var(--text-primary)' }}>Progressive Web App<
           <div className="rounded-xl p-4" style={{ background: 'var(--bg-raised)', border: '1px solid var(--border-subtle)' }}>
             <p className="text-xs font-bold uppercase tracking-wider mb-2.5 flex items-center gap-2"
                style={{ color: 'var(--text-tertiary)' }}>
-              <span>🤖</span> Android — Chrome
+              Android, in Chrome
             </p>
             <div className="space-y-1.5">
               {['Open Chirp in Chrome',
@@ -3894,12 +3922,12 @@ Chirp is a <strong style={{ color: 'var(--text-primary)' }}>Progressive Web App<
           <div className="rounded-xl p-4" style={{ background: 'var(--bg-raised)', border: '1px solid var(--border-subtle)' }}>
             <p className="text-xs font-bold uppercase tracking-wider mb-2.5 flex items-center gap-2"
                style={{ color: 'var(--text-tertiary)' }}>
-              <span>💻</span> Desktop — Chrome, Edge, Brave
+              Computer, in Chrome, Edge or Brave
             </p>
             <div className="space-y-1.5">
               {['Look for the install icon (computer with down-arrow) in the address bar and click it',
                 'Or: open the ⋮ menu → Install Chirp',
-                'Click Install — Chirp opens in its own window'].map((step, i) => (
+                'Click Install. Chirp opens in a window of its own.'].map((step, i) => (
                 <div key={i} className="flex items-start gap-2.5 text-sm" style={{ color: 'var(--text-secondary)' }}>
                   <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold"
                         style={{ background: 'rgba(34,211,238,.15)', color: '#22d3ee', marginTop: 1 }}>
@@ -3916,7 +3944,7 @@ Chirp is a <strong style={{ color: 'var(--text-primary)' }}>Progressive Web App<
              style={{ background: 'rgba(34,211,238,.06)', border: '1px solid rgba(34,211,238,.18)' }}>
           <Smartphone size={14} style={{ color: '#22d3ee', flexShrink: 0, marginTop: 1 }}/>
           <p className="text-xs" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-Installed, Chirp opens faster, runs full screen and sits on your home screen or taskbar.
+It opens faster this way, and full screen.
 </p>
         </div>
       </Section>
@@ -3925,9 +3953,7 @@ Installed, Chirp opens faster, runs full screen and sits on your home screen or 
       {!isAdmin && (
         <div className="card p-4" style={{ border: '1px solid var(--border-subtle)' }}>
           <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-            You're signed in as a <strong style={{ color: 'var(--text-primary)' }}>viewer</strong>.
-            You can change your notifications and the Appearance theme.
-            Contact an administrator to change other settings.
+            You're signed in as a <strong style={{ color: 'var(--text-primary)' }}>viewer</strong>. You can change your notifications and how Chirp looks. An admin changes the rest.
           </p>
         </div>
       )}
@@ -4012,8 +4038,8 @@ Installed, Chirp opens faster, runs full screen and sits on your home screen or 
       </Section>
       <Section icon={Eye} title="What Everyone Sees" id="settings-site-display">
         <div className="space-y-4">
-          <Slider label="Min. Confidence to Display"
-                  hint="Detections below this threshold are hidden in the UI. Takes effect immediately after saving."
+          <Slider label="Lowest confidence to show"
+                  hint="Birds scored lower than this stay hidden. Nothing is deleted, so you can lower it again later."
                   min={0.01} max={1} step={0.01}
                   value={form.min_confidence_display}
                   onChange={set('min_confidence_display')}
@@ -4023,14 +4049,14 @@ Installed, Chirp opens faster, runs full screen and sits on your home screen or 
               <input type="checkbox" checked={form.show_low_confidence}
                      onChange={e => setForm(f => ({ ...f, show_low_confidence: e.target.checked }))}
                      className="w-4 h-4 accent-chirp-500"/>
-              <span className="text-sm text-gray-300">Show detections below confidence threshold</span>
+              <span className="text-sm text-gray-300">Show the ones below the line too, marked as low confidence</span>
             </label>
           </Field>
           <div className="flex items-start justify-between gap-4">
             <div className="flex-1">
               <p className="text-sm font-medium text-gray-200">Show deleted recording identifications</p>
               <p className="text-xs text-gray-500 mt-1">
-Off (default): detections from deleted recordings are left out of dashboard totals, the life list, bird profiles and Likely Birds. On: they're counted.
+Normally a deleted recording's birds stop counting everywhere. Turn this on to keep counting them.
 </p>
             </div>
             <input type="checkbox"
@@ -4042,7 +4068,7 @@ Off (default): detections from deleted recordings are left out of dashboard tota
           {form.show_deleted_detections && (
             <p className="text-xs text-yellow-400/80 bg-yellow-900/10 border border-yellow-700/30 rounded px-3 py-2 flex items-start gap-1.5">
               <span className="flex-shrink-0">ℹ️</span>
-              <span>Deleted recordings are counted in all statistics and lists.</span>
+              <span>Deleted recordings are being counted.</span>
             </p>
           )}
         </div>
@@ -4059,17 +4085,16 @@ Off (default): detections from deleted recordings are left out of dashboard tota
       <Section icon={Brain} title="BirdNET 2.4 Settings" id="settings-detection">
         <div className="space-y-5">
           <p className="text-xs text-gray-500">
-            The server identifies birds with these. New stations also start with them (each station's own
-            are on the Devices page).
+            How the server listens. New stations start with the same numbers, and you can change each one on the Devices page.
           </p>
           <Slider label="Minimum confidence"
-                  hint="New recordings only. Lower finds more, with more false alarms. Default 5%."
+                  hint="Lower finds more birds and more mistakes. Only affects new recordings. Normally 5%."
                   min={0.01} max={0.5} step={0.01}
                   value={form.birdnet_min_confidence}
                   onChange={set('birdnet_min_confidence')}
                   format={v => `${(v*100).toFixed(0)}%`}/>
           <Slider label="Window Overlap"
-                  hint="Overlap between consecutive 3 s analysis windows. Higher catches more calls at boundaries. Default 2.5."
+                  hint="BirdNET listens in 3-second pieces. More overlap catches calls that fall on an edge, and takes longer. Normally 2.5."
                   min={0} max={2.9} step={0.1}
                   value={form.birdnet_overlap}
                   onChange={set('birdnet_overlap')}
@@ -4078,7 +4103,7 @@ Off (default): detections from deleted recordings are left out of dashboard tota
             <span>No overlap</span><span>Max overlap</span>
           </div>
           <Slider label="Detection Sensitivity"
-                  hint="Higher picks up fainter, more distant calls. Default 1.5."
+                  hint="Higher picks up fainter and farther birds. Normally 1.5."
                   min={0.5} max={1.5} step={0.05}
                   value={form.birdnet_sensitivity}
                   onChange={set('birdnet_sensitivity')}
@@ -4100,7 +4125,7 @@ Off (default): detections from deleted recordings are left out of dashboard tota
             <div className="flex-1">
               <p className="text-sm font-medium text-gray-200">Re-analyze every upload</p>
               <p className="text-xs text-gray-500 mt-1">
-The server runs BirdNET on every upload with your location, the time of year and the full sensitivity settings. It's usually more accurate than the station's quick pass. Turn off only if the server is short on CPU.
+The server listens to every upload again, knowing where you are and the time of year. It's usually right more often than the station. Turn it off only if the server can't keep up.
 </p>
             </div>
             <input type="checkbox"
@@ -4116,7 +4141,7 @@ The server runs BirdNET on every upload with your location, the time of year and
               <div className="flex-1">
                 <p className="text-sm font-medium text-gray-300">Auto-delete device identifications</p>
                 <p className="text-xs text-gray-500 mt-1">
-After the server pass, remove the station's identifications and keep the server's. Turn off to show both.
+Keep only the server's answer once it has one. Turn off to see both.
 </p>
               </div>
               <input type="checkbox"
@@ -4132,7 +4157,7 @@ After the server pass, remove the station's identifications and keep the server'
             <div className="flex-1">
               <p className="text-sm font-medium text-gray-200">Allow manual re-analyze</p>
               <p className="text-xs text-gray-500 mt-1">
-Shows a Re-analyze button on each recording so anyone can run BirdNET (or bat analysis) again, for example on an empty recording or after changing a threshold. The automatic pass on upload runs either way. Turn off to limit server load.
+Puts a Re-analyze button on every recording, handy after you change a setting. Turn it off if people keep the server busy with it.
 </p>
             </div>
             <input type="checkbox"
@@ -4147,7 +4172,7 @@ Shows a Re-analyze button on each recording so anyone can run BirdNET (or bat an
             <div>
               <p className="text-sm font-medium text-gray-200">Playback: Enhance</p>
               <p className="text-xs text-gray-500 mt-1">
-Recordings play through one Enhance control: Original, Enhanced (cuts low rumble from traffic, wind and HVAC, and reduces steady background noise) or AI (Settings → AI Features). This sets where bird recordings start. <strong>Enhanced</strong>: open in Enhanced. <strong>Original</strong>: open in Original. <strong>No low cut</strong>: Enhanced only reduces noise, without cutting low sound.
+How bird recordings sound when you open them. Enhanced cuts the rumble of traffic and wind and turns down steady noise. You can switch while listening. <strong>Enhanced</strong>: open in Enhanced. <strong>Original</strong>: open in Original. <strong>No low cut</strong>: Enhanced only reduces noise, without cutting low sound.
 </p>
               <div className="flex gap-2 mt-2">
                 {[
@@ -4173,7 +4198,7 @@ Recordings play through one Enhance control: Original, Enhanced (cuts low rumble
           <div>
             <p className="text-sm font-medium text-gray-200">Detection colors</p>
             <p className="text-xs text-gray-500 mt-1 mb-3">
-              Colors for each species in a recording's detection list, waveform and spectrogram.
+              The colors that tell birds apart in a recording's list, waveform and spectrogram.
             </p>
             <div role="radiogroup" aria-label="Detection colors" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {Object.entries(PALETTES).map(([key, palette]) => {
@@ -4210,9 +4235,7 @@ Recordings play through one Enhance control: Original, Enhanced (cuts low rumble
             <div className="text-xs text-yellow-400/80 bg-yellow-900/10 border border-yellow-700/30 rounded px-3 py-2 flex items-start gap-1.5">
               <span className="flex-shrink-0">⚠️</span>
               <span>
-                No server location set — species filtering by region is disabled.
-                Set your location in <strong>Location</strong> above to restrict detections
-                to birds likely near you.
+                No location yet, so Chirp can name birds that don't live near you. Set it in <strong>Location</strong> .
               </span>
             </div>
           )}
@@ -4220,12 +4243,11 @@ Recordings play through one Enhance control: Original, Enhanced (cuts low rumble
       </Section>
       <Section icon={Sliders} title="Recording Device Defaults" id="settings-detection-devices">
         <p className="text-xs text-gray-500 mb-4">
-          These values are pushed to all paired Chirp devices as their default managed config.
-          Per-device overrides can still be set from the <a href="/devices" className="text-chirp-400 hover:underline">Devices</a> page.
+          Every station uses these unless you've changed it on the <a href="/devices" className="text-chirp-400 hover:underline">Devices</a> page.
         </p>
         <div className="space-y-5">
-          <Field label="Min. Gap Between Recordings"
-                 hint="Seconds to wait after a recording ends before another can start, so one call isn't recorded twice.">
+          <Field label="Rest between recordings"
+                 hint="How long to rest after a recording, so one bird doesn't fill the list.">
             <div className="flex items-center gap-3">
               <input type="number" min={0} max={3600} step={1}
                 className="input w-28"
@@ -4236,8 +4258,8 @@ Recordings play through one Enhance control: Original, Enhanced (cuts low rumble
             </div>
           </Field>
 
-          <Field label="Max Recording Length"
-                 hint="Longest a recording can be. The station stops at this length even if the bird is still calling.">
+          <Field label="Longest recording"
+                 hint="The station stops here even if the bird is still singing.">
             <div className="flex items-center gap-3">
               <input type="number" min={5} max={3600} step={5}
                 className="input w-28"
@@ -4248,8 +4270,8 @@ Recordings play through one Enhance control: Original, Enhanced (cuts low rumble
             </div>
           </Field>
 
-          <Field label="Max Recordings Per Hour"
-                 hint="Most recordings the station makes in any 60 minutes. 0 = no limit.">
+          <Field label="Most recordings an hour"
+                 hint="0 means no limit.">
             <div className="flex items-center gap-3">
               <input type="number" min={0} max={3600} step={1}
                 className="input w-28"
@@ -4266,8 +4288,7 @@ Recordings play through one Enhance control: Original, Enhanced (cuts low rumble
       <Section icon={Moon} title="Bat Echolocation Detection" id="settings-bats">
         <div className="space-y-3">
         <p className="text-xs text-gray-500">
-          Finds the ultrasonic pulse trains of bat echolocation on a station's ultrasonic mic, saves a
-          slowed-down clip you can hear, and can try to name the species (off by default).
+          Finds bat calls on a station's ultrasonic mic and saves a slowed-down clip you can hear. It can also try to name the bat.
         </p>
         <div className="flex items-center justify-between gap-4">
           <p className="text-sm text-gray-300">Enable bat echolocation detection</p>
@@ -4286,12 +4307,12 @@ Recordings play through one Enhance control: Original, Enhanced (cuts low rumble
                 </label>
                 <input
                   className="input text-sm w-full"
-                  placeholder="e.g. UltraMic, M500 — leave blank to auto-pick the highest-rate input device"
+                  placeholder="e.g. UltraMic or M500"
                   value={form.bat_detection_device_name || ''}
                   onChange={e => setForm(f => ({ ...f, bat_detection_device_name: e.target.value }))}
                 />
                 <p className="text-xs text-gray-500 mt-1.5">
-Matches part of the mic name the Pi reports. Leave blank to use the input with the highest sample rate.
+Part of the name the Pi gives the mic. Leave it blank and the station picks the mic with the highest sample rate.
 </p>
               </div>
             )}
@@ -4300,7 +4321,7 @@ Matches part of the mic name the Pi reports. Leave blank to use the input with t
                 <div className="px-4 py-3" style={{ background: 'var(--bg-raised)', borderBottom: '1px solid var(--border-subtle)' }}>
                   <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Noise rejection &amp; scheduling</p>
                   <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
-Keeps machine noise (lawnmowers, motors) from counting as bats. Sent to the station automatically.
+Keeps mowers and motors from counting as bats. Stations pick these up by themselves.
 </p>
                 </div>
                 <div className="p-4 space-y-4">
@@ -4310,7 +4331,7 @@ Keeps machine noise (lawnmowers, motors) from counting as bats. Sent to the stat
                       Active hours (local time)
                     </p>
                     <p className="text-xs mb-3" style={{ color: 'var(--text-tertiary)', lineHeight: 1.5 }}>
-Only record bats between these times. Bats fly from about sunset to sunrise, and skipping daytime cuts most false alarms from equipment. 00:00–23:59 records all day.
+Bats fly from about sunset to sunrise. Skipping the day gets rid of most false alarms.
 </p>
                     <div className="flex items-center gap-3 flex-wrap">
                       <div className="flex items-center gap-2">
@@ -4336,17 +4357,17 @@ Only record bats between these times. Bats fly from about sunset to sunrise, and
                   {/* FM sweep filter */}
                   <div>
                     <p className="text-xs font-semibold mb-1" style={{ color: '#4ade80' }}>
-                      FM sweep filter — min swept fraction
+                      Sweep filter
                     </p>
                     <p className="text-xs mb-2" style={{ color: 'var(--text-tertiary)', lineHeight: 1.5 }}>
-Bat calls sweep in pitch during each pulse; machine noise doesn't. This is the share of pulses that must sweep for an event to count. 0 turns it off; 0.3 is recommended.
+A bat's call slides down in pitch and a machine's doesn't. This is the share of pulses that must slide. 0.3 works well, and 0 turns it off.
 </p>
                     <div className="flex items-center gap-3">
                       <input type="number" min={0} max={1} step={0.05} className="input w-24 text-sm"
                         value={form.bat_min_swept_fraction ?? 0.3}
                         onChange={e => setForm(f => ({ ...f, bat_min_swept_fraction: parseFloat(e.target.value) || 0 }))}/>
                       <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                        (0–1, e.g. 0.3 = 30% of pulses must sweep)
+                        (0.3 = 30% of pulses)
                       </span>
                     </div>
                   </div>
@@ -4356,7 +4377,7 @@ Bat calls sweep in pitch during each pulse; machine noise doesn't. This is the s
                       Max pulse rate (pulses/sec)
                     </p>
                     <p className="text-xs mb-2" style={{ color: 'var(--text-tertiary)', lineHeight: 1.5 }}>
-Bats call 5–30 times a second; motors and fans look much faster. Events above this rate are dropped.
+Bats call 5–30 times a second. Motors and fans look much faster, and anything over this is dropped.
 </p>
                     <div className="flex items-center gap-3">
                       <input type="number" min={10} max={300} step={5} className="input w-24 text-sm"
@@ -4369,10 +4390,10 @@ Bats call 5–30 times a second; motors and fans look much faster. Events above 
                     <div className="flex items-center justify-between gap-4">
                       <div>
                         <p className="text-xs font-semibold mb-1" style={{ color: '#a78bfa' }}>
-                          Discard likely electrical/mechanical interference
+                          Throw away likely electrical noise
                         </p>
                         <p className="text-xs" style={{ color: 'var(--text-tertiary)', lineHeight: 1.5 }}>
-Off (default): recordings with a very regular timing pattern, usually electrical noise, are saved and flagged. On: they're dropped before saving and can't be recovered. A bat pass shouldn't trip this, but leave it off unless flagged noise is cluttering your recordings.
+Sounds that tick like a clock are usually wiring, not bats. Normally they're saved with a flag. Turn this on to drop them for good, and only if they're cluttering your list.
 </p>
                       </div>
                       <input type="checkbox"
@@ -4385,10 +4406,10 @@ Off (default): recordings with a very regular timing pattern, usually electrical
                     <div className="flex items-center justify-between gap-4">
                       <div>
                         <p className="text-xs font-semibold mb-1" style={{ color: '#a78bfa' }}>
-                          Auto-generate wobble-removed audio
+                          Make a version without the AudioMoth whine
                         </p>
                         <p className="text-xs" style={{ color: 'var(--text-tertiary)', lineHeight: 1.5 }}>
-Off by default. On: each new bat recording also gets a version with the AudioMoth/fan whine reduced, made in the background so it plays instantly. You still pick it per recording, and it works with Enhanced audio. Expect about 11 dB less whine; a call that crosses the whine's pitch can be clipped.
+Each new bat recording also gets a copy with the whine turned down by about 11 dB. You choose it while listening. A call at the same pitch as the whine can lose a little.
 </p>
                       </div>
                       <input type="checkbox"
@@ -4407,7 +4428,7 @@ Off by default. On: each new bat recording also gets a version with the AudioMot
                     Identify bat species
                   </p>
                   <p className="text-xs mt-1" style={{ color: 'var(--text-tertiary)', lineHeight: 1.5 }}>
-Tries to name the bat species (Little brown bat, Big brown bat…) with a classifier trained on NABat data for the Northeast. It can be confidently wrong: in testing it named a species at 97% on silence. So a species is only shown, including in the Field Guide, Life List and iNaturalist submissions, when it clears the threshold below and beats the classifier's noise, cricket and silence scores. Otherwise the recording stays "Bat" and the guess is saved but not shown.
+Tries to name the bat, using a model trained on northeastern US species. Take it with a grain of salt: in testing it once named a species at 97% from silence. Chirp shows a name only when it clears the score below and beats noise, crickets and silence. Otherwise the recording just says "Bat".
 </p>
                 </div>
                 <div className="p-4 space-y-4">
@@ -4420,8 +4441,8 @@ Tries to name the bat species (Little brown bat, Big brown bat…) with a classi
                     </label>
                   </div>
                   {form.bat_species_id_enabled && (
-                    <Slider label="Minimum confidence to assert a species"
-                            hint="Below this the recording stays “Bat”; the guess is saved but not shown."
+                    <Slider label="Lowest confidence to name a bat"
+                            hint="Anything lower just says “Bat”."
                             min={0.5} max={0.99} step={0.01}
                             value={form.bat_species_id_min_confidence ?? 0.75}
                             onChange={set('bat_species_id_min_confidence')}
@@ -4437,9 +4458,7 @@ Tries to name the bat species (Little brown bat, Big brown bat…) with a classi
       <Section icon={Calendar} title="Daily Digest" id="settings-digest">
         <div className="space-y-4">
           <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-            Each person turns the digest push and email on in My Notifications. A time from noon on covers
-            that day so far; an earlier time covers the day before. The digest page keeps updating until midnight.
-            Times are in {form.timezone || 'the site time zone'}.
+            When the daily digest goes out. A time after noon covers that day, and a morning time covers the day before. People choose to get it in My Notifications. Times are in {form.timezone || 'the site time zone'}.
           </p>
           <div className="flex items-center justify-between gap-3">
             <div>
@@ -4457,17 +4476,16 @@ Tries to name the bat species (Little brown bat, Big brown bat…) with a classi
           </div>
           <div className="flex items-center justify-between gap-3 pt-3 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
             <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-              Emails the latest day's digest to the admin address.
+              Sends the latest one to the admin address.
             </p>
-            <TestSendButton label="📋 Test Digest" run={() => api.settings.sendTestDigestEmail()}/>
+            <TestSendButton label="Send a test" run={() => api.settings.sendTestDigestEmail()}/>
           </div>
         </div>
       </Section>
       <Section icon={Radio} title="Station Offline Alerts" id="settings-station-offline">
         <div className="space-y-3">
           <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-            Admins who turn on Station offline in My Notifications are told when a station stops reporting for
-            this long, and again when it's back.
+            Tells admins when a station goes quiet for this long, and again when it's back. Each admin turns it on in My Notifications.
           </p>
           <label className="flex items-center gap-2 text-sm" style={{ color: 'var(--text-primary)' }}>
             Alert after
@@ -4483,8 +4501,7 @@ Tries to name the bat species (Little brown bat, Big brown bat…) with a classi
       <Section icon={Mail} title="Email (SMTP)" id="settings-notif-email">
         <div className="space-y-4">
           <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-            Outgoing email for registration alerts, new-bird emails and the daily digest.
-            Uses SMTP — works with Gmail, SendGrid, Mailgun, or any SMTP server.
+            For new-bird emails, the daily digest and password resets. Gmail works with an app password, and so does any other mail server.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="SMTP Host" hint="e.g. smtp.gmail.com">
@@ -4520,7 +4537,7 @@ Tries to name the bat species (Little brown bat, Big brown bat…) with a classi
                      onChange={e => setForm(f => ({...f, smtp_use_tls: e.target.checked}))}/>
               <div>
                 <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Use STARTTLS</p>
-                <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>On for port 587. Port 465 always uses SSL; off sends plain SMTP (port 25)</p>
+                <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>Leave on for port 587. Port 465 is always encrypted. Turn off only for a plain server on port 25.</p>
               </div>
             </label>
           </div>
@@ -4548,8 +4565,7 @@ Tries to name the bat species (Little brown bat, Big brown bat…) with a classi
             <div>
               <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Persist across reinstalls</p>
               <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                Saves these settings to <code style={{ fontFamily: 'monospace', color: 'var(--accent-400)' }}>/app/data/.env</code> on
-                the server — they'll be reloaded automatically after every container rebuild.
+                Saves these settings to <code style={{ fontFamily: 'monospace', color: 'var(--accent-400)' }}>/app/data/.env</code> on the server, so they come back after an update.
               </p>
               {saveEnvStatus && saveEnvStatus !== 'saving' && (
                 <p className="text-xs mt-1 font-medium"
@@ -4592,14 +4608,13 @@ Tries to name the bat species (Little brown bat, Big brown bat…) with a classi
               route === 'site' ? ['var(--pastel-green)', "Sending with this site's own APNs key (below)."]
               : route === 'server' ? ['var(--pastel-green)', "Sending with this server's key. Nothing to set up."]
               : route === 'relay' ? ['var(--pastel-green)', `Sending through the push relay at ${settings?.push_relay_url || 'ourchirp.com'}.`]
-              : ['var(--pastel-amber)', 'Not set up. The iPhone app gets no notifications from this server until you add a relay token or your own key.']
+              : ['var(--pastel-amber)', 'Not set up yet, so the iPhone app gets no alerts from this server. Add a relay token or a key.']
             return <p className="text-xs" style={{ color }}>{text}</p>
           })()}
           <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-            Apple only delivers Chirp app notifications signed with the app's key. A self-hosted server sends
-            them through a relay: request a token at{' '}
+            Apple only accepts alerts signed with the Chirp app's key, so your server sends them through ours. It's free. Ask for a token at{' '}
             <a href="https://ourchirp.com/about#start" target="_blank" rel="noreferrer" style={{ color: 'var(--accent-400)' }}>ourchirp.com/about</a>{' '}
-            and paste it here. Browser and home-screen (Web Push) notifications need no setup.
+            and paste it here. Alerts in a browser need no setup.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Relay token" hint="From the approval email; starts with chirprelay_">
@@ -4615,17 +4630,17 @@ Tries to name the bat species (Little brown bat, Big brown bat…) with a classi
             <summary className="text-sm cursor-pointer" style={{ color: 'var(--text-primary)' }}>Use your own APNs key</summary>
             <div className="space-y-4 pt-3">
           <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-            Only for your own build of the iPhone app (your own bundle ID). Requires a token-based .p8 auth key from{' '}
+            Skip this unless you build the iPhone app yourself. You'll need a .p8 key from{' '}
             <a href="https://developer.apple.com/account/resources/authkeys/list" target="_blank" rel="noreferrer"
                style={{ color: 'var(--accent-400)' }}>Apple Developer → Certificates, IDs &amp; Profiles → Keys</a>{' '}
-            with "Apple Push Notifications service" checked. A key here is used instead of the relay.
+            with "Apple Push Notifications service" checked. It takes the place of the relay.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Team ID" hint="Apple Developer account, top-right of the membership page">
               <input className="input font-mono text-xs" placeholder="ABCDE12345"
                      value={form.apns_team_id ?? ''} onChange={e => setForm(f => ({...f, apns_team_id: e.target.value}))}/>
             </Field>
-            <Field label="Key ID" hint="Shown when the .p8 key is created — not recoverable afterward, save it then">
+            <Field label="Key ID" hint="Shown once, when you make the key">
               <input className="input font-mono text-xs" placeholder="XYZW98765"
                      value={form.apns_key_id ?? ''} onChange={e => setForm(f => ({...f, apns_key_id: e.target.value}))}/>
             </Field>
@@ -4669,8 +4684,7 @@ Tries to name the bat species (Little brown bat, Big brown bat…) with a classi
       <GroupHeader id="settings-ai-group"/>
       <Section icon={Sparkles} title="AI Features" id="settings-ai">
         <p className="text-xs text-gray-500 mb-4">
-          Daily and Weekly Journal, Bird Profile summaries and AI Second Opinion. Pick Anthropic, OpenAI,
-          Gemini or Ollama for each, or leave it off; a feature without a provider stays hidden.
+          All of this is optional and off until you add a provider. Chirp names birds without it.
         </p>
         <AiSettingsPanel form={form} setForm={setForm} settings={settings}/>
 
@@ -4682,7 +4696,7 @@ Tries to name the bat species (Little brown bat, Big brown bat…) with a classi
             <div>
               <p className="text-sm font-medium text-gray-200">AI Enhance</p>
               <p className="text-xs text-gray-500 mt-1 max-w-2xl">
-Neural denoising for bird recordings and clips (biodenoising, Earth Species Project): isolates the call and lowers the background. An alternative to Enhanced and Rumble removed. Runs on this server with no API key, but needs <code>torch</code>/<code>torchaudio</code> (several hundred MB, not installed by default) and downloads a 75 MB model on first use. It works at 16 kHz, so sound above 8 kHz is lost; for high-pitched birds use Enhanced instead.
+Pulls the call out of the background with a noise-removal model from the Earth Species Project. It runs on this server with no key, but needs <code>torch</code>/<code>torchaudio</code> (several hundred MB, not included) and downloads a 75 MB model the first time. Sound above 8 kHz is lost, so use Enhanced for high-pitched birds.
 </p>
             </div>
             <input type="checkbox"
@@ -4696,7 +4710,7 @@ Neural denoising for bird recordings and clips (biodenoising, Earth Species Proj
               <div>
                 <p className="text-xs font-medium text-gray-300">Open bird recordings in AI</p>
                 <p className="text-xs text-gray-500 mt-0.5">
-Recordings still have the Original and Enhanced choices; this only makes AI the starting point.
+You can still switch to Original or Enhanced while listening.
 </p>
               </div>
               <input type="checkbox"
@@ -4748,7 +4762,7 @@ Recordings still have the Original and Enhanced choices; this only makes AI the 
               <span className="text-xs text-gray-400 font-medium flex items-center gap-1.5">
                 <Database size={12}/> Storage details
                 {storageStatus?.total_all_gb != null && (
-                  <span className="font-mono text-gray-500">— {storageStatus.total_all_gb.toFixed(2)} GB across all directories</span>
+                  <span className="font-mono text-gray-500">{storageStatus.total_all_gb.toFixed(2)} GB in all</span>
                 )}
               </span>
               <ChevronDown size={14} className="text-gray-500 transition-transform"
@@ -4798,9 +4812,9 @@ Recordings still have the Original and Enhanced choices; this only makes AI the 
               <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                 <span className="text-gray-500">Active recordings</span>
                 <span className="font-mono text-gray-300 text-right">{acc.db_rows_active.toLocaleString()}</span>
-                <span className="text-gray-500">Soft-deleted (in DB, hidden from lists)</span>
+                <span className="text-gray-500">Deleted, still in the database</span>
                 <span className="font-mono text-gray-300 text-right">{acc.db_rows_soft_deleted.toLocaleString()}</span>
-                <span className="text-gray-500">— of those, still have a file on disk</span>
+                <span className="text-gray-500">of those, still have a file</span>
                 <span className="font-mono text-yellow-400 text-right">
                   {acc.soft_deleted_with_file_on_disk.toLocaleString()}
                   {acc.soft_deleted_reclaimable_bytes > 0 && ` (${acc.soft_deleted_reclaimable_human} reclaimable)`}
@@ -4808,7 +4822,7 @@ Recordings still have the Original and Enhanced choices; this only makes AI the 
               </div>
               {acc.soft_deleted_with_file_on_disk > 0 && (
                 <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-Recordings deleted without "also delete files", or before auto-purge was set up. Free the space with "Clean up deleted" below or an auto-delete age.
+Their files are still here. Free the space with "Clean up deleted" below.
 </p>
               )}
 
@@ -4854,7 +4868,7 @@ Files no recording needs: leftovers with <em>no matching recording</em> (failed 
                   {specOrphans?.orphaned_count > 0 && (
                     <div className="flex items-center justify-between text-xs gap-2">
                       <span className="text-gray-400"
-                            title="Images for recordings that no longer exist, and, for recordings that still have audio, images cached for an old display threshold, colour palette or thumbnail size. They regenerate when opened. Archived recordings keep every image.">
+                            title="Pictures for recordings that are gone, or drawn with old settings. Chirp redraws one if you open it. Archived recordings keep theirs.">
                         Spectrogram cache: {specOrphans.orphaned_count.toLocaleString()} file(s) ({specOrphans.orphaned_human})
                         {specOrphans.old_variant_count > 0 && ` · ${specOrphans.old_variant_count.toLocaleString()} for old thresholds`}
                       </span>
@@ -4877,7 +4891,7 @@ Files no recording needs: leftovers with <em>no matching recording</em> (failed 
                   {orphanResult.orphaned_sample?.length > 0 && (
                     <div className="max-h-24 overflow-y-auto text-xs font-mono text-gray-500 space-y-0.5">
                       {orphanResult.orphaned_sample.slice(0, 10).map((f, i) => (
-                        <div key={i}>{f.name} — {f.size_human}</div>
+                        <div key={i}>{f.name}, {f.size_human}</div>
                       ))}
                       {orphanResult.orphaned_count > 10 && <div>… and {orphanResult.orphaned_count - 10} more</div>}
                     </div>
@@ -4898,7 +4912,7 @@ Files no recording needs: leftovers with <em>no matching recording</em> (failed 
               {orphanResult && !orphanResult.dry_run && orphanResult.target && !orphanResult.error && (
                 <div className="mt-2 p-2 rounded-lg text-xs" style={{ background: 'var(--bg-raised)', color: 'var(--text-secondary)' }}>
                   Deleted {orphanResult.deleted_count} file(s), freed {orphanResult.deleted_human}
-                  {orphanResult.errors > 0 && ` (${orphanResult.errors} error(s) — see server logs)`}.
+                  {orphanResult.errors > 0 && ` (${orphanResult.errors} errors; the server logs say why)`}.
                 </div>
               )}
               {orphanResult?.error && (
@@ -4922,7 +4936,7 @@ Files no recording needs: leftovers with <em>no matching recording</em> (failed 
               <div>
                 <p className="text-sm font-medium text-gray-200">Compress recordings on upload</p>
                 <p className="text-xs text-gray-500 mt-0.5">
-Converts WAV uploads to FLAC (lossless) or Opus (smaller, lossy) and removes the WAV. Spectrograms and playback work the same.
+Saves space by turning WAV into FLAC, which loses nothing, or Opus, which is smaller and loses a little.
 </p>
               </div>
               <input type="checkbox"
@@ -4951,7 +4965,7 @@ Converts WAV uploads to FLAC (lossless) or Opus (smaller, lossy) and removes the
                   ))}
                 </div>
                 <p className="text-xs mt-2" style={{ color: 'var(--text-tertiary)' }}>
-                  Re-analysis and AI Enhance run on the stored file. Opus loses high-frequency detail (measured at 64k: 10–17 dB fidelity in the 6–11 kHz band), so choose Lossless if you re-analyze often.
+                  Opus blurs high-pitched detail. If you re-analyze recordings a lot, pick Lossless.
                 </p>
               </Field>
             )}
@@ -4965,7 +4979,7 @@ Converts WAV uploads to FLAC (lossless) or Opus (smaller, lossy) and removes the
                 Automatic recording lifecycle
               </p>
               <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
-Three separate options, each more permanent than the last. Set any to 0 to turn it off.
+Three ways to keep the disk from filling. The further down, the more is gone for good. 0 turns one off.
 </p>
             </div>
 
@@ -4996,9 +5010,9 @@ Three separate options, each more permanent than the last. Set any to 0 to turn 
                 <div className="flex items-start gap-3">
                   <div className="w-2.5 h-2.5 rounded-full mt-1 flex-shrink-0" style={{ background:'#fbbf24' }}/>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold" style={{ color:'#fbbf24' }}>Archive — gentlest option</p>
+                    <p className="text-sm font-semibold" style={{ color:'#fbbf24' }}>Archive old audio</p>
                     <p className="text-xs mt-1" style={{ color:'var(--text-secondary)', lineHeight:1.6 }}>
-Deletes <strong style={{ color:'var(--text-primary)' }}>only the audio</strong> to free space. The recording, its detections and spectrogram stay and still count everywhere, including the Life List; playback, download and iNaturalist submission stop working. <span style={{ color:'#fbbf24' }}> The audio can't be recovered.</span>
+Deletes <strong style={{ color:'var(--text-primary)' }}>only the audio</strong> to free space. You keep the recording, its birds and its spectrogram, and they still count. You can't play or download it any more. <span style={{ color:'#fbbf24' }}> The audio can't be recovered.</span>
 </p>
                     <div className="mt-3 flex items-center gap-3">
                       <label className="text-xs font-medium" style={{ color:'var(--text-tertiary)' }}>
@@ -5011,7 +5025,7 @@ Deletes <strong style={{ color:'var(--text-primary)' }}>only the audio</strong> 
                       />
                       <span className="text-xs" style={{ color:'var(--text-tertiary)' }}>
                         days&ensp;{form.auto_archive_recordings_days > 0
-                          ? <span style={{ color:'#fbbf24' }}>active — audio older than {form.auto_archive_recordings_days}d will be removed</span>
+                          ? <span style={{ color:'#fbbf24' }}>on: audio older than {form.auto_archive_recordings_days}d will be removed</span>
                           : <span style={{ color:'var(--text-tertiary)' }}>disabled</span>}
                       </span>
                     </div>
@@ -5026,7 +5040,7 @@ Deletes <strong style={{ color:'var(--text-primary)' }}>only the audio</strong> 
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold" style={{ color:'#f97316' }}>Age-based removal</p>
                     <p className="text-xs mt-1" style={{ color:'var(--text-secondary)', lineHeight:1.6 }}>
-Removes the recording from the list, statistics, Life List and charts, and deletes its audio, spectrogram and clips. <span style={{ color:'#f97316' }}> Treat this as permanent;</span> the database row is only marked deleted and can be restored by hand.
+Takes the recording out of every list and count, and deletes its sound and pictures. <span style={{ color:'#f97316' }}> Treat this as permanent;</span> the database row is only marked deleted and can be restored by hand.
 </p>
                     <div className="mt-3 flex items-center gap-3">
                       <label className="text-xs font-medium" style={{ color:'var(--text-tertiary)' }}>
@@ -5039,7 +5053,7 @@ Removes the recording from the list, statistics, Life List and charts, and delet
                       />
                       <span className="text-xs" style={{ color:'var(--text-tertiary)' }}>
                         days&ensp;{form.auto_delete_recordings_days > 0
-                          ? <span style={{ color:'#f97316' }}>active — recordings older than {form.auto_delete_recordings_days}d will be hidden</span>
+                          ? <span style={{ color:'#f97316' }}>on: recordings older than {form.auto_delete_recordings_days}d will be hidden</span>
                           : <span style={{ color:'var(--text-tertiary)' }}>disabled</span>}
                       </span>
                     </div>
@@ -5048,8 +5062,7 @@ Removes the recording from the list, statistics, Life List and charts, and delet
                       <p className="mt-2 text-xs px-2 py-1.5 rounded-lg"
                          style={{ background:'rgba(248,113,113,.08)', color:'#f87171', border:'1px solid rgba(248,113,113,.2)' }}>
                         ⚠ Archive threshold ({form.auto_archive_recordings_days}d) should be lower than the removal
-                        threshold ({form.auto_delete_recordings_days}d) — otherwise recordings are removed before
-                        they're archived.
+                        threshold ({form.auto_delete_recordings_days}d), or recordings are removed before they're archived.
                       </p>
                     )}
                   </div>
@@ -5063,7 +5076,7 @@ Removes the recording from the list, statistics, Life List and charts, and delet
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold" style={{ color:'#f87171' }}>Size-based removal</p>
                     <p className="text-xs mt-1" style={{ color:'var(--text-secondary)', lineHeight:1.6 }}>
-When recordings take more than this, the <strong style={{ color:'var(--text-primary)' }}>oldest</strong> are deleted until usage is back to 90% of the limit, the same as age-based removal. <span style={{ color:'#f87171' }}> Labeled or noted recordings are kept if the option below is on.</span>
+Past this size, the <strong style={{ color:'var(--text-primary)' }}>oldest</strong> are removed until it's back to 90% of the limit. <span style={{ color:'#f87171' }}> Ones with a label or note stay if the option below is on.</span>
 </p>
                     <div className="mt-3 flex items-center gap-3">
                       <label className="text-xs font-medium" style={{ color:'var(--text-tertiary)' }}>
@@ -5076,7 +5089,7 @@ When recordings take more than this, the <strong style={{ color:'var(--text-prim
                       />
                       <span className="text-xs" style={{ color:'var(--text-tertiary)' }}>
                         GB&ensp;{form.storage_max_dir_gb > 0
-                          ? <span style={{ color:'#f87171' }}>active — oldest recordings removed above {form.storage_max_dir_gb} GB</span>
+                          ? <span style={{ color:'#f87171' }}>on: oldest recordings removed above {form.storage_max_dir_gb} GB</span>
                           : <span style={{ color:'var(--text-tertiary)' }}>disabled</span>}
                       </span>
                     </div>
@@ -5097,7 +5110,7 @@ When recordings take more than this, the <strong style={{ color:'var(--text-prim
                       Protect recordings with labels or notes
                     </p>
                     <p className="text-xs mt-0.5" style={{ color:'var(--text-tertiary)' }}>
-On: recordings you've labeled or noted are skipped by archive, age removal and size removal. Saved recordings are always skipped.
+Keeps cleanup away from recordings with a label or a note. Saved ones are always safe.
 </p>
                   </div>
                 </label>
@@ -5110,7 +5123,7 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
             <div>
               <p className="text-sm text-gray-300 font-medium">Run cleanup now</p>
               <p className="text-xs text-gray-500 mt-0.5">
-                Applies all enabled lifecycle options immediately. Runs automatically every hour.
+                Runs every hour by itself. This does it now.
               </p>
             </div>
             <button
@@ -5148,16 +5161,16 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
             }`}>
               {cleanupResult.status === 'error'
                 ? `Error: ${cleanupResult.detail}`
-                : `Done — archived: ${cleanupResult.archived ?? 0}, age-removed: ${cleanupResult.age_pruned ?? 0}, size-removed: ${cleanupResult.size_pruned ?? 0}. Directory: ${(cleanupResult.dir_size_gb_after ?? 0).toFixed(2)} GB`
+                : `Done. Archived: ${cleanupResult.archived ?? 0}, age-removed: ${cleanupResult.age_pruned ?? 0}, size-removed: ${cleanupResult.size_pruned ?? 0}. Directory: ${(cleanupResult.dir_size_gb_after ?? 0).toFixed(2)} GB`
               }
             </div>
           )}
 
           {/* Soft-deleted recordings purge */}
           <div className="border-t border-surface-600 pt-4">
-            <p className="text-sm font-medium text-gray-200 mb-1">Purge soft-deleted recordings</p>
+            <p className="text-sm font-medium text-gray-200 mb-1">Clear out deleted recordings</p>
             <p className="text-xs text-gray-500 mb-3">
-              Recordings deleted without "Remove from database" are hidden but not erased.
+              Deleted recordings are hidden until you clear them out here.
               {softDeletedCount !== null && softDeletedCount > 0
                 ? <span className="text-yellow-400 font-medium"> {softDeletedCount} recording{softDeletedCount === 1 ? '' : 's'} pending.</span>
                 : softDeletedCount === 0
@@ -5174,7 +5187,7 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
             <button
               disabled={!softDeletedCount || cleanupRunning}
               onClick={async () => {
-                if (!window.confirm(`Permanently delete ${softDeletedCount} soft-deleted recording${softDeletedCount === 1 ? '' : 's'} from the database${cleanupDeleteFiles ? ' and disk' : ''}?`)) return
+                if (!window.confirm(`Permanently delete ${softDeletedCount} deleted recording${softDeletedCount === 1 ? '' : 's'} from the database${cleanupDeleteFiles ? ' and disk' : ''}?`)) return
                 setCleanupRunning(true)
                 try {
                   const r = await api.settings.cleanupDeleted(cleanupDeleteFiles)
@@ -5185,7 +5198,7 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
               }}
               className="btn-danger flex items-center gap-2">
               <Trash2 size={13}/>
-              {cleanupRunning ? 'Purging…' : `Purge ${softDeletedCount ?? 0} soft-deleted`}
+              {cleanupRunning ? 'Clearing…' : `Clear out ${softDeletedCount ?? 0}`}
             </button>
           </div>
         </div>
@@ -5215,7 +5228,7 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
               <span className="text-gray-300">Nothing from the server</span>: the server's BirdNET pass found
               nothing, though the station's detections may still show. It covers almost everything in the first count too.
             </p>
-            <p>Owls the server kept after hearing a hoot never count as empty.</p>
+            <p>An owl the server heard never counts as empty.</p>
           </div>
 
           {/* Auto-purge toggle */}
@@ -5223,8 +5236,7 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
             <div className="flex-1">
               <p className="text-sm font-medium text-gray-200">Auto-delete station recordings that show nothing</p>
               <p className="text-xs text-gray-500 mt-1">
-                Checked after the server pass on each upload, and every 15 minutes for older ones.
-                Saved recordings and those with a label, notes or an iNaturalist submission are kept.
+                Saved recordings stay, and so do ones with a label, a note or an iNaturalist observation.
               </p>
             </div>
             <input type="checkbox" className="toggle flex-shrink-0 mt-0.5"
@@ -5240,12 +5252,12 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
-                    Delete even if the Pi was confident
+                    Delete even if the station was sure
                   </p>
                   <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
                     {form.auto_purge_all_device
-                      ? 'On: every recording that shows nothing is deleted, whatever the Pi scored.'
-                      : 'Off: a recording the Pi scored highly is kept even when it shows nothing.'}
+                      ? 'Every empty recording goes, whatever the station thought.'
+                      : 'If the station scored it high, the recording stays.'}
                   </p>
                 </div>
                 <input type="checkbox" className="toggle flex-shrink-0"
@@ -5258,10 +5270,10 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
                 <div className="flex items-center justify-between gap-4">
                   <div className="min-w-0">
                     <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
-                      Keep if the Pi scored at least
+                      Keep if the station scored at least
                     </p>
                     <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
-                      The Pi's top score for the recording, before the server pass. Default 65%.
+                      The station's best score, before the server listened. Normally 65%.
                     </p>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
@@ -5326,8 +5338,7 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
               </button>
             </div>
             <p className="text-xs text-gray-600">
-              Unlike auto-delete, these also take uploads and recordings with labels or notes (not saved ones). Audio
-              is deleted for good.
+              These buttons also delete your uploads and recordings with labels or notes. Saved ones stay. There's no undo.
             </p>
           </div>
         </div>
@@ -5338,7 +5349,7 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
       <Section icon={RefreshCw} title="Bird Data and Range Maps" id="settings-experimental-data">
         <div className="space-y-4">
           <Field label="Refresh All Bird Profiles"
-                 hint="Reloads Wikipedia text, range maps from every enabled source and iNaturalist data for every bird on your life list. Runs in the background, about 30–60 seconds per bird.">
+                 hint="Gets fresh text, photos and maps for every bird on your life list. Takes 30–60 seconds a bird, and you can keep using Chirp.">
             <div className="flex items-center gap-2 flex-wrap">
               <button onClick={async () => {
                 setBulkRefreshing(true)
@@ -5403,7 +5414,7 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
                   setBulkRefreshing(false)
                 }
               }} disabled={bulkRefreshing}
-              title="Refreshes every map source only — skips Wikipedia descriptions, iNaturalist photos/sounds, seasonal frequency data, and Cornell Lab / All About Birds content (Cool Facts, At a Glance tags). Faster than a full refresh, but birds refreshed this way won't show those until a full refresh."
+              title="Only the maps, which is quicker."
               className="flex items-center gap-2 px-4 py-2 rounded-lg border border-surface-600 bg-surface-800 hover:bg-surface-700 text-sm text-gray-300 hover-text-primary transition-colors disabled:opacity-50">
                 <MapPin size={14} className={bulkRefreshing && bulkMode === 'maps_only' ? 'animate-pulse' : ''}/>
                 {bulkRefreshing && bulkMode === 'maps_only'
@@ -5423,7 +5434,7 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
                 <p className="text-xs text-gray-500">
                   {bulkProgress.done} / {bulkProgress.total} birds
                   {bulkMode === 'maps_only' && <span className="text-gray-600"> (maps only)</span>}
-                  {bulkProgress.current_name && <> — currently: <span className="text-gray-400">{bulkProgress.current_name}</span></>}
+                  {bulkProgress.current_name && <>, now <span className="text-gray-400">{bulkProgress.current_name}</span></>}
                   {bulkProgress.errors > 0 && <span className="text-amber-500"> ({bulkProgress.errors} error{bulkProgress.errors === 1 ? '' : 's'}, see server logs)</span>}
                 </p>
               </div>
@@ -5432,9 +5443,9 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
             {bulkDone && !bulkRefreshing && (
               <p className="text-xs text-chirp-400 mt-2">
                 {bulkMode === 'maps_only'
-                  ? `Refreshed range maps for ${bulkCount} birds — every enabled map source is now up to date.`
-                  : `Refreshed ${bulkCount} birds. Range maps and descriptions are up to date.`}
-                {bulkProgress?.errors > 0 && ` (${bulkProgress.errors} had errors — see server logs.)`}
+                  ? `Refreshed range maps for ${bulkCount} birds.`
+                  : `Refreshed ${bulkCount} birds.`}
+                {bulkProgress?.errors > 0 && ` (${bulkProgress.errors} had errors; the server logs say why.)`}
               </p>
             )}
           </Field>
@@ -5445,19 +5456,18 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
       <Section icon={Lock} title="Authentication" id="settings-auth">
         <div className="space-y-4">
           <Field label="Require login"
-                 hint="When enabled, users must log in to access Chirp. Requires container restart to take effect.">
+                 hint="People have to sign in to see anything. Restart the container after changing it.">
             <label className="flex items-center gap-3 cursor-pointer">
               <input type="checkbox" checked={form.auth_enabled ?? false}
                      onChange={e => setForm(f => ({ ...f, auth_enabled: e.target.checked }))}
                      className="w-5 h-5 accent-chirp-500"/>
               <span className="text-sm text-gray-300">
-                {form.auth_enabled ? 'Authentication enabled — login required' : 'Authentication disabled — open access'}
+                {form.auth_enabled ? 'Sign-in is required' : 'Anyone who can reach the server can use it'}
               </span>
             </label>
             {form.auth_enabled && (
               <p className="text-xs text-yellow-400 mt-2">
-                ⚠ Set CHIRP_ADMIN_PASSWORD in your .env, then restart the container.
-                Default admin username: <code className="font-mono">admin</code>
+                Set CHIRP_ADMIN_PASSWORD in your .env first, then restart the container. The admin username is <code className="font-mono">admin</code>
               </p>
             )}
             <Link to="/login" className="inline-flex items-center gap-1 text-xs text-chirp-500 hover:text-chirp-400 mt-2">
@@ -5469,7 +5479,7 @@ On: recordings you've labeled or noted are skipped by archive, age removal and s
       <Section icon={Key} title="Device API Keys" id="settings-api-device">
         <div className="space-y-4">
           <p className="text-xs text-gray-500">
-Keys stations use to upload. Tap the eye to see a key, for example to spot unused or duplicate ones before deleting them.
+Each station sends its recordings with one of these. Adding a station makes one for you. Delete a key and that station can't upload.
 </p>
           {deviceKeys.length > 0 && (
             <div className="space-y-2">
@@ -5480,7 +5490,7 @@ Keys stations use to upload. Tap the eye to see a key, for example to spot unuse
           )}
           {newKeyValue && (
             <div className="p-3 bg-chirp-900/20 border border-chirp-700/50 rounded-lg">
-              <p className="text-xs font-semibold text-chirp-400 mb-1">New key — copy now, won't be shown again:</p>
+              <p className="text-xs font-semibold text-chirp-400 mb-1">Your new key. Copy it now; you won't see it again:</p>
               <div className="flex items-center gap-2">
                 <code className="text-xs text-chirp-300 font-mono bg-surface-900 px-2 py-1 rounded flex-1 break-all">
                   {newKeyValue}
@@ -5506,14 +5516,14 @@ Keys stations use to upload. Tap the eye to see a key, for example to spot unuse
       <Section icon={Activity} title="Activity Log" id="settings-activity-log">
         <div className="space-y-4">
           <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-Records sign-ins and page views so admins can see who uses the site and when. No passwords, tokens, notes or recording content are stored. The Activity page shows the log.
+Keeps a list of sign-ins and pages opened, so admins can see who's using Chirp. The Activity page shows it.
 </p>
 
           <div className="settings-row">
             <div className="flex-1">
               <p className="text-sm font-medium text-gray-200">Enable activity log</p>
               <p className="text-xs text-gray-500 mt-1">
-Off: nothing is recorded beyond each account's last sign-in.
+Off keeps only each person's last sign-in.
 </p>
             </div>
             <input type="checkbox" className="toggle flex-shrink-0 mt-0.5"
@@ -5529,8 +5539,7 @@ Off: nothing is recorded beyond each account's last sign-in.
                     Record IP address and browser
                   </p>
                   <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
-                    Off keeps only who did what and when — no IP address or browser
-                    string with each event.
+                    Off keeps who and when, without the address or browser.
                   </p>
                 </div>
                 <input type="checkbox" className="toggle flex-shrink-0"
@@ -5544,7 +5553,7 @@ Off: nothing is recorded beyond each account's last sign-in.
                     Keep history for
                   </p>
                   <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
-                    Events older than this are purged automatically, every hour. 0 = keep forever.
+                    Older entries are deleted. 0 keeps them forever.
                   </p>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
@@ -5567,7 +5576,7 @@ Off: nothing is recorded beyond each account's last sign-in.
                 <div>
                   <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Run cleanup now</p>
                   <p className="text-xs mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
-Applies the retention setting now. It also runs every hour.
+Deletes old entries now. It also happens every hour.
 </p>
                   {activityPurgeResult && (
                     <p className="text-xs mt-1" style={{ color: activityPurgeResult.status === 'ok' ? 'var(--pastel-green)' : 'var(--pastel-red)' }}>
@@ -5600,7 +5609,7 @@ Applies the retention setting now. It also runs every hour.
 
           <Link to="/activity" className="text-xs inline-flex items-center gap-1 hover:underline"
                 style={{ color: 'var(--accent-400)' }}>
-            View login history and activity feed →
+            Open the activity log →
           </Link>
         </div>
       </Section>
@@ -5611,7 +5620,7 @@ Applies the retention setting now. It also runs every hour.
       <GroupHeader id="settings-experimental"/>
       <div className="space-y-3">
       <ExpCard id="range_maps" title="Range Maps" collapsed={expCollapsed} setCollapsed={setExpCollapsed}
-               subtitle="Range maps on bird profiles, from All About Birds, iNaturalist, BirdLife and others. Some species load slowly or have no map.">
+               subtitle="Shows where each bird lives, from All About Birds, iNaturalist, BirdLife and others. Some maps are slow, and some birds have none.">
         <div className="flex items-center justify-between gap-4">
           <p className="text-sm text-gray-300">Enable range maps</p>
           <input
@@ -5625,8 +5634,7 @@ Applies the retention setting now. It also runs every hour.
           <p className="text-xs text-yellow-400/80 bg-yellow-900/10 border border-yellow-700/30 rounded px-3 py-2 flex items-start gap-1.5">
             <span className="flex-shrink-0">⚠️</span>
             <span>
-              When enabled, bird profiles will show a range map panel. Maps are fetched on first view and cached locally.
-              Disable to hide range maps entirely — existing cached maps are not deleted.
+              Adds maps to bird profiles. The first look at a bird takes longer while its maps download.
             </span>
           </p>
         )}
@@ -5637,7 +5645,7 @@ Applies the retention setting now. It also runs every hour.
             <>
             <div className="rounded-lg border border-surface-700 bg-surface-800 p-4 space-y-3">
               <p className="text-sm font-medium text-gray-200">Map Tab Order</p>
-              <p className="text-xs text-gray-500">Drag to reorder how the map source tabs appear on bird profiles.</p>
+              <p className="text-xs text-gray-500">Drag to put your favorite map first.</p>
               <MapTabOrderList
                 order={form.range_map_source_order?.length ? form.range_map_source_order : ['aab', 'macaulay', 'geomodel', 'birdlife', 'ebird_st']}
                 onChange={newOrder => setForm(f => ({ ...f, range_map_source_order: newOrder }))}
@@ -5645,14 +5653,14 @@ Applies the retention setting now. It also runs every hour.
             </div>
             <div className="rounded-lg border border-surface-700 bg-surface-800 p-4 space-y-3">
               <p className="text-sm font-medium text-gray-200">Map Sources</p>
-              <p className="text-xs text-gray-500">Enable or disable each range map source on bird profiles.</p>
+              <p className="text-xs text-gray-500">Which maps to show.</p>
               {[
-                { id: 'aab', Icon: AABIcon, label: 'All About Birds', hint: 'Fetched via Playwright — requires Chromium in container' },
-                { id: 'macaulay', Icon: MacaulayIcon, label: 'Macaulay Library', hint: 'Cornell CDN — same range map images used by eBird web and Merlin. Has its own tab, and is also used as AAB\'s fallback if AAB fails.' },
-                { id: 'geomodel', Icon: INatIcon, label: 'iNat Geomodel', hint: 'Requires geopackage download below' },
-                { id: 'birdlife', Icon: BirdLifeIcon, label: 'BirdLife International', hint: 'Fetched via Playwright — requires Chromium in container' },
+                { id: 'aab', Icon: AABIcon, label: 'All About Birds', hint: 'Needs Chromium in the container' },
+                { id: 'macaulay', Icon: MacaulayIcon, label: 'Macaulay Library', hint: 'The map eBird and Merlin show. Fills in when All About Birds doesn\'t answer.' },
+                { id: 'geomodel', Icon: INatIcon, label: 'iNat Geomodel', hint: 'Needs the download below' },
+                { id: 'birdlife', Icon: BirdLifeIcon, label: 'BirdLife International', hint: 'Needs Chromium in the container' },
                 { id: 'ebird_st', Icon: EbirdSTIcon, label: 'eBird Status & Trends',
-                  hint: 'Seasonal abundance raster — requires a separate S&T key below. Experimental alternative to the AAB/BirdLife screenshot pipeline.' },
+                  hint: 'How common a bird is through the year. Needs the key below.' },
               ].map(({ id, Icon, label, hint }) => (
                 <div key={id} className="flex items-start justify-between gap-4">
                   <div>
@@ -5679,7 +5687,7 @@ Applies the retention setting now. It also runs every hour.
       </ExpCard>
 
       <ExpCard id="heatmap" title="Observation Heatmap" collapsed={expCollapsed} setCollapsed={setExpCollapsed}
-               subtitle="A map of iNaturalist sightings on bird profiles. Unreliable for now: some species or regions don't load.">
+               subtitle="A map of iNaturalist sightings on bird profiles. It doesn't load for every bird yet.">
         <div className="flex items-center justify-between gap-4">
           <p className="text-sm text-gray-300">Enable observation heatmap</p>
           <input
@@ -5815,9 +5823,8 @@ Applies the retention setting now. It also runs every hour.
               <div className="space-y-2">
                 <p className="text-xs px-3 py-2 rounded-xl"
                    style={{ background:'rgba(251,191,36,.07)', border:'1px solid rgba(251,191,36,.2)', color:'#fbbf24' }}>
-                  SSH credentials required — virtual devices (Haikubox) are skipped automatically.
-                  Key-based auth is tried first; enter a password below as fallback.
-                  {sshCredsSaved && ' Saved credentials on file will also be used automatically if this field is left blank.'}
+                  Chirp signs in to each Raspberry Pi to run this. It tries its key first; if the Pi doesn't have it, enter the password.
+                  {sshCredsSaved && ' Leave it blank to use the saved password.'}
                 </p>
                 <div className="flex items-center gap-3">
                   <label className="text-xs font-medium flex-shrink-0" style={{ color:'var(--text-tertiary)' }}>
@@ -5838,7 +5845,7 @@ Applies the retention setting now. It also runs every hour.
                   </label>
                   <input
                     type="password"
-                    placeholder={sshCredsSaved ? '•••••••• (saved)' : 'Leave blank to use key-based auth'}
+                    placeholder={sshCredsSaved ? '•••••••• (saved)' : 'Leave blank to use the key'}
                     value={diagSshPassword}
                     onChange={e => setDiagSshPassword(e.target.value)}
                     className="input flex-1 text-sm"
@@ -5851,8 +5858,7 @@ Applies the retention setting now. It also runs every hour.
                       <input type="checkbox" checked={sshSaveRemember}
                              onChange={e => setSshSaveRemember(e.target.checked)}
                              className="toggle"/>
-                      Remember these credentials on the server (admin-only; stored plaintext,
-                      never shown again after saving)
+                      Remember these on the server (kept as plain text, only for admins, not shown again)
                     </label>
                     {sshSaveRemember && (
                       <button onClick={handleSaveSshCredentials} disabled={sshSaveStatus === 'saving'}
@@ -5864,7 +5870,7 @@ Applies the retention setting now. It also runs every hour.
                   </div>
                 )}
                 {sshSaveStatus === 'error' && (
-                  <p className="text-xs text-red-400">Couldn't save — check that at least one (non-virtual) device is paired.</p>
+                  <p className="text-xs text-red-400">Couldn't save. Pair a Raspberry Pi station first.</p>
                 )}
               </div>
             )}
@@ -5951,7 +5957,7 @@ Applies the retention setting now. It also runs every hour.
                       <Row label="Uptime" value={sys_d.uptime_human}/>
                     </>}
                     <Row label="Disk (root)" value={sys_d.disk_root_total ? `${sys_d.disk_root_used} / ${sys_d.disk_root_total} (${sys_d.disk_root_pct}%)` : '—'}/>
-                    {!sys_d.psutil && <Row label="psutil" value="not installed — rebuild image for full metrics" highlight="#fbbf24"/>}
+                    {!sys_d.psutil && <Row label="psutil" value="not installed; update the image to see everything" highlight="#fbbf24"/>}
                   </Collapsible>
                 )}
 
@@ -5973,7 +5979,7 @@ Applies the retention setting now. It also runs every hour.
                       {vacuumError && <span className="text-xs" style={{ color: '#f87171' }}>{vacuumError}</span>}
                     </div>
                     <p className="text-[10px]" style={{ color: 'var(--text-tertiary)' }}>
-Reclaims space left by deletes and archives. The database is locked until it finishes, which can take a while on a big database, so run it when the site is quiet.
+Gives back the space deleted recordings used. Chirp can't save anything until it finishes, so run it when things are quiet.
 </p>
                     <div className="flex items-center gap-2 py-1">
                       <button onClick={runQueryPlan} disabled={queryPlanRunning}
@@ -5984,7 +5990,7 @@ Reclaims space left by deletes and archives. The database is locked until it fin
                       {queryPlanError && <span className="text-xs" style={{ color: '#f87171' }}>{queryPlanError}</span>}
                     </div>
                     <p className="text-[10px]" style={{ color: 'var(--text-tertiary)' }}>
-Checks whether the slowest queries use an index or scan the whole table, to tell whether database size is slowing things down.
+Checks whether the slowest searches have to read the whole database.
 </p>
                     {queryPlanResult && (
                       <div className="rounded-lg p-2 mt-1 space-y-1.5" style={{ background: 'var(--bg-panel)' }}>
@@ -6078,7 +6084,7 @@ Checks whether the slowest queries use an index or scan the whole table, to tell
                         <Row label="Chirp-device ver" value={dev.device_version||'unknown'}/>
                         <Row label="BirdNET backend" value={dev.birdnet_backend||'cpu'}/>
                         <Row label="Coral" value={dev.coral_present ? `✓ ${dev.coral_form_factor||'usb'}` : '✗ none'}/>
-                        <Row label="Microphones" value={`${dev.mic_count||0} — ${(dev.mic_names||[]).join(', ')||'?'}`}/>
+                        <Row label="Microphones" value={`${dev.mic_count||0}: ${(dev.mic_names||[]).join(', ')||'?'}`}/>
                         <Row label="Last heartbeat" value={dev.last_heartbeat ? `${dev.last_heartbeat.slice(0,19).replace('T',' ')} (${dev.heartbeat_age} ago)` : 'never'} mono/>
                         <Row label="Last upload" value={dev.last_upload ? `${dev.last_upload.at?.slice(0,10)} · ${dev.last_upload.age} ago` : 'none'} mono/>
                         {dev.bat_status?.enabled && (
@@ -6127,7 +6133,7 @@ Checks whether the slowest queries use an index or scan the whole table, to tell
                               <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse inline-block flex-shrink-0"/>
                               <p className="text-xs font-semibold" style={{ color:'#4ade80' }}>Live Input Levels</p>
                               <span className="text-xs ml-auto" style={{ color:'var(--text-tertiary)', fontSize:10 }}>
-                                arecord — chirp-device running normally
+                                arecord: Chirp is running normally
                               </span>
                             </div>
 
@@ -6215,8 +6221,8 @@ Checks whether the slowest queries use an index or scan the whole table, to tell
                                               background: lev.source === 'device_local' ? 'rgba(74,222,128,.12)' : 'rgba(255,255,255,.05)',
                                             }}
                                             title={lev.source === 'device_local'
-                                              ? 'From chirp-device\u2019s own status server \u2014 no second ALSA open'
-                                              : 'From SSH + arecord fallback \u2014 a second, separate device open'}>
+                                              ? 'Read from the station\u2019s status page'
+                                              : 'Recorded over SSH'}>
                                         {lev.source === 'device_local' ? 'local' : 'ssh'}
                                       </span>
                                     </div>
@@ -6234,8 +6240,8 @@ Checks whether the slowest queries use an index or scan the whole table, to tell
                                                       boxShadow: isListening ? '0 0 8px rgba(74,222,128,.35)' : 'none',
                                                     }}
                                                     title={isListening ? `Stop listening to ${lev.name}` : isBat
-                                                      ? `Listen to ${lev.name} \u2014 a few seconds of live ultrasonic audio, downshifted ~10x into human hearing range (slower and lower-pitched than its native speed/pitch)`
-                                                      : `Listen to ${lev.name} \u2014 a few seconds of live audio, separate from the level reading`}>
+                                                      ? `Listen to ${lev.name} \u2014 a few seconds, slowed down 10 times so you can hear it`
+                                                      : `Listen to ${lev.name} \u2014 a few seconds of live sound`}>
                                               <Volume2 size={13} className={isListening ? 'animate-pulse' : ''}
                                                        style={{ color: isListening ? '#4ade80' : 'var(--accent-400)' }}/>
                                             </button>
@@ -6303,8 +6309,8 @@ Checks whether the slowest queries use an index or scan the whole table, to tell
                                 return (
                                   <p key={j} className="text-xs pl-2 font-mono" style={{ color:'var(--text-secondary)' }} title={detail || undefined}>
                                     <span style={{ color }}>{symbol}</span> {name}
-                                    {active === false && <span style={{ color: '#f87171' }}> — not capturing</span>}
-                                    {active === null && <span style={{ color: 'var(--text-tertiary)' }}> (name match only — unconfirmed live)</span>}
+                                    {active === false && <span style={{ color: '#f87171' }}>, not recording</span>}
+                                    {active === null && <span style={{ color: 'var(--text-tertiary)' }}> (matched by name only)</span>}
                                   </p>
                                 )
                               })}
@@ -6322,8 +6328,8 @@ Checks whether the slowest queries use an index or scan the whole table, to tell
                                 return (
                                   <p key={j} className="text-xs pl-2 font-mono" style={{ color:'var(--text-secondary)' }} title={detail || undefined}>
                                     <span style={{ color }}>{symbol}</span> {name}
-                                    {active === false && <span style={{ color: '#f87171' }}> — not capturing</span>}
-                                    {active === null && <span style={{ color: 'var(--text-tertiary)' }}> (name match only — unconfirmed live)</span>}
+                                    {active === false && <span style={{ color: '#f87171' }}>, not recording</span>}
+                                    {active === null && <span style={{ color: 'var(--text-tertiary)' }}> (matched by name only)</span>}
                                   </p>
                                 )
                               })}

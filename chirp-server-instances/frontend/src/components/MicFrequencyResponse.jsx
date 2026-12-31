@@ -75,7 +75,7 @@ function usePhoneMicTest() {
       const r = await api.diagnostics.micFrequencyResponse({ source: 'phone', blob })
       setResult(r)
     } catch (e) {
-      setError(e.message || 'Mic test failed — check microphone permission for this site.')
+      setError(e.message || 'The mic test didn’t work. Check that this site may use the microphone.')
     } finally {
       setRunning(false)
     }
@@ -157,7 +157,7 @@ export default function MicFrequencyResponse({ defaultDeviceId } = {}) {
         <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Mic Frequency Response</h3>
       </div>
       <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-        Captures a few seconds of whatever's audible right now and shows its spectrogram and frequency content, per mic — not a calibrated response curve (that needs a known reference tone), but a useful side-by-side: capture the same real sound on each mic, one after another, and compare the shapes below.
+        Records a few seconds and draws what each mic heard. Play the same sound to each one and compare the shapes. It won't give you a calibrated curve.
       </p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

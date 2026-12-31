@@ -31,6 +31,18 @@ from . import __version__ as _CHIRP_VERSION
 logger = logging.getLogger(__name__)
 
 
+def _ca_bundle() -> str:
+    """certifi's certificates, or the system's when certifi's file has gone
+    missing (it can after a Python upgrade)."""
+    try:
+        import certifi
+        if os.path.exists(certifi.where()):
+            return certifi.where()
+    except Exception:
+        pass
+    return "/etc/ssl/certs/ca-certificates.crt"
+
+
 # ── Merge helpers ──────────────────────────────────────────────────────────────
 
 def deep_merge(base: Dict, override: Dict) -> Dict:
@@ -285,11 +297,7 @@ class _SecondarySyncTarget:
     def _pair(self) -> bool:
         try:
             import requests
-            try:
-                import certifi as _c; import os as _o; _ca = _c.where()
-                _verify = _ca if _o.path.exists(_ca) else "/etc/ssl/certs/ca-certificates.crt"
-            except Exception:
-                _verify = "/etc/ssl/certs/ca-certificates.crt"
+            _verify = _ca_bundle()
             payload = {
                 "api_key": self.api_key,
                 "name": self.device_name,
@@ -319,11 +327,7 @@ class _SecondarySyncTarget:
     def _heartbeat(self) -> None:
         try:
             import requests
-            try:
-                import certifi as _c; import os as _o; _ca = _c.where()
-                _verify = _ca if _o.path.exists(_ca) else "/etc/ssl/certs/ca-certificates.crt"
-            except Exception:
-                _verify = "/etc/ssl/certs/ca-certificates.crt"
+            _verify = _ca_bundle()
             local_ip = _get_local_lan_ip()
             payload = {
                 "status": "online",
@@ -417,6 +421,11 @@ class ServerSync:
         self._thread: Optional[threading.Thread] = None
         self._lock = threading.Lock()
 
+        self.updater = None
+        if self.enabled and self.server_url and self.api_key:
+            from .updater import Updater
+            self.updater = Updater(self.server_url, self.api_key, lambda: self._device_id, self.VERSION)
+
         # Hardware info (gathered once at startup)
         self._platform = _get_platform_info()
         self._os_version = _get_os_version()
@@ -492,6 +501,8 @@ class ServerSync:
             if self._pair():
                 break
             logger.warning("Pairing failed — retrying in %ds", self.PAIR_RETRY_INTERVAL)
+            if self.updater:
+                self.updater.check_reached()
             self._stop_event.wait(self.PAIR_RETRY_INTERVAL)
 
         if not self._paired:
@@ -505,6 +516,8 @@ class ServerSync:
 
             if now - last_heartbeat >= self.HEARTBEAT_INTERVAL:
                 config_update_available = self._heartbeat()
+                if self.updater:
+                    self.updater.check_reached()
                 last_heartbeat = time.monotonic()
                 if config_update_available:
                     self._fetch_and_apply_config()
@@ -521,12 +534,7 @@ class ServerSync:
     def _pair(self) -> bool:
         try:
             import requests
-            # Resolve CA bundle (certifi cacert.pem can go missing after Python upgrades)
-            try:
-                import certifi as _c; import os as _o; _ca = _c.where()
-                _verify = _ca if _o.path.exists(_ca) else "/etc/ssl/certs/ca-certificates.crt"
-            except Exception:
-                _verify = "/etc/ssl/certs/ca-certificates.crt"
+            _verify = _ca_bundle()
             payload = {
                 "api_key": self.api_key,
                 "name": self.device_name,
@@ -598,12 +606,7 @@ class ServerSync:
         """Send heartbeat. Returns True if server has a new config for us."""
         try:
             import requests
-            # Resolve CA bundle (certifi cacert.pem can go missing after Python upgrades)
-            try:
-                import certifi as _c; import os as _o; _ca = _c.where()
-                _verify = _ca if _o.path.exists(_ca) else "/etc/ssl/certs/ca-certificates.crt"
-            except Exception:
-                _verify = "/etc/ssl/certs/ca-certificates.crt"
+            _verify = _ca_bundle()
             local_ip = _get_local_lan_ip()
             payload = {
                 "status": "online",
@@ -616,6 +619,9 @@ class ServerSync:
             }
             if local_ip:
                 payload["local_ip"] = local_ip
+            payload["device_version"] = self.VERSION
+            if self.updater:
+                payload["update_status"] = self.updater.status()
             _ts_mgr = getattr(self, "_tailscale_manager", None)
             if _ts_mgr is not None:
                 _ts_ip = _ts_mgr.get_ip()
@@ -651,6 +657,9 @@ class ServerSync:
             )
             if resp.status_code == 200:
                 data = resp.json()
+                if self.updater:
+                    self.updater.heartbeat_ok()
+                    self.updater.offer(data.get("update"))
                 return data.get("config_update_available", False)
             else:
                 logger.debug("Heartbeat HTTP %d", resp.status_code)
@@ -664,12 +673,7 @@ class ServerSync:
     def _fetch_and_apply_config(self) -> None:
         try:
             import requests
-            # Resolve CA bundle (certifi cacert.pem can go missing after Python upgrades)
-            try:
-                import certifi as _c; import os as _o; _ca = _c.where()
-                _verify = _ca if _o.path.exists(_ca) else "/etc/ssl/certs/ca-certificates.crt"
-            except Exception:
-                _verify = "/etc/ssl/certs/ca-certificates.crt"
+            _verify = _ca_bundle()
             resp = requests.get(
                 f"{self.server_url}/api/v1/devices/{self._device_id}/config",
                 headers={"X-API-Key": self.api_key},

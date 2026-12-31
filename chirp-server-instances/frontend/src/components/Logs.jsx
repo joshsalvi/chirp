@@ -367,7 +367,7 @@ function DeviceLogs() {
       const msg = e.message || ''
       if (msg.includes('Permission denied') || msg.includes('publickey') || msg.includes('403')) {
         setNeedsPassword(true)
-        setError('SSH authentication failed — enter the Pi password below to connect.')
+        setError('The Pi didn’t accept the key. Enter its password.')
       } else {
         setError(msg || 'SSH connection failed')
       }
@@ -451,7 +451,7 @@ function DeviceLogs() {
             <div className="text-center space-y-2">
               <Radio size={32} className="mx-auto opacity-30"/>
               <p className="text-sm">Select a device to view its logs</p>
-              <p className="text-xs">Fetched via SSH from the device</p>
+              <p className="text-xs">Read from the station over SSH</p>
             </div>
           </div>
         ) : (

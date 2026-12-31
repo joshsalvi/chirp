@@ -136,7 +136,7 @@ export default function UserActivity() {
         <div>
           <h1 className="font-display text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Activity</h1>
           <p className="text-sm mt-0.5" style={{ color: 'var(--text-tertiary)' }}>
-            Logins and page views, admin-only — no recording/note content, no passwords or tokens ever recorded.
+            Sign-ins and pages opened. Only admins see this.
           </p>
         </div>
         <div className="flex items-center gap-2 flex-shrink-0">

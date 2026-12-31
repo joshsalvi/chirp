@@ -445,7 +445,7 @@ function YardPulse() {
             ))}
           </div>
         ) : (
-          <p className="text-sm py-4 text-center" style={{ color: 'var(--text-tertiary)' }}>No active streaks yet — check back tomorrow.</p>
+          <p className="text-sm py-4 text-center" style={{ color: 'var(--text-tertiary)' }}>No streaks yet. Look again tomorrow.</p>
         ))}
       </div>
 
@@ -667,16 +667,12 @@ function DiversityGuideModal({ onClose }) {
         </div>
         <div className="text-xs space-y-1.5 p-5 pt-0" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
           <p style={{ color: 'var(--text-tertiary)' }}>
-            Both scores use standard ecological benchmarks from human point-count studies (a person
-            standing still for 10-30 minutes, a handful of visits). Chirp's continuous acoustic detection
-            samples very differently — common yard birds vocalize far more often than a brief human
-            survey would catch, which can pull both scores lower than the literature bands even in a
-            genuinely diverse yard. Treat them as a consistent way to track your own yard over time
-            rather than a precise match to a textbook number.
+            The bands below come from surveys where a person stands and counts birds for a few minutes.
+            Chirp listens all day, so chatty yard birds pile up and pull both scores down. Compare your
+            yard with itself over time and don't read much into the exact number.
           </p>
           <p style={{ color: 'var(--text-tertiary)' }}>
-            Shannon diversity index (H) — species count weighted by how evenly detections are
-            spread across them, not just a raw tally:
+            <strong>Diversity</strong> (Shannon's H) goes up with more species, and with detections spread more evenly among them:
           </p>
           {DIVERSITY_BANDS.map(b => (
             <div key={b.label} className="flex items-center gap-2">
@@ -688,10 +684,8 @@ function DiversityGuideModal({ onClose }) {
             </div>
           ))}
           <p style={{ color: 'var(--text-tertiary)', marginTop: 8 }}>
-            <strong>Balance</strong> (technically Simpson's diversity, 1-D) — the odds two random
-            detections in the last 30 days were different species. Weighs common species more heavily
-            than the score above, so an occasional rare visitor doesn't swing it much. Shown as
-            a percentage, 0–100%, with no open-ended top end:
+            <strong>Balance</strong> (Simpson's 1-D) is the chance that two detections picked at random from the last 30 days are
+            different birds. One rare visitor barely moves it:
           </p>
           {SIMPSON_BANDS.map((b, i) => (
             <div key={i} className="flex items-center gap-2">
@@ -702,8 +696,7 @@ function DiversityGuideModal({ onClose }) {
             </div>
           ))}
           <p style={{ color: 'var(--text-tertiary)', marginTop: 8 }}>
-            Both measure evenness of what was detected and recorded — not a direct claim
-            about ecosystem health, which acoustic detections alone can't establish.
+            They describe what your station heard. They can't tell you how healthy the habitat is.
           </p>
         </div>
       </div>
@@ -794,7 +787,7 @@ function JournalEntryCard({ icon: Icon, title, subheading, data, onRegenerate, r
       )}
       {!data.text && !data.error && (
         <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
-          Nothing generated yet — it'll run automatically at the scheduled time, or use the regenerate button above to generate it now.
+          Nothing written yet. It comes at the scheduled time, or tap the button above.
         </p>
       )}
     </div>
@@ -1305,7 +1298,7 @@ function AdvancedDashboard({ onOpenPicker, onStandard }) {
               {' · '}
               {!stats
                 ? <span className="skeleton inline-block align-middle" style={{ width: 90, height: 12, borderRadius: 4 }}/>
-                : lastTs ? <>Last detection {fmtRelative(stats.latest_recording)}</> : 'No detections yet — start listening'}
+                : lastTs ? <>Last detection {fmtRelative(stats.latest_recording)}</> : 'No birds yet'}
             </p>
           </div>
         </div>

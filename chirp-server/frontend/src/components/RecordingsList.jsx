@@ -271,6 +271,7 @@ export default function RecordingsList() {
 
   const [recordings, setRecordings] = useState([])
   const fetchIdRef = useRef(0)
+  const typedRef = useRef(`${search}|${customConf}`)
   const [loading,    setLoading]    = useState(true)
   const [loadError,  setLoadError]  = useState(null)
   const [retryTick,  setRetryTick]  = useState(0)
@@ -401,7 +402,10 @@ export default function RecordingsList() {
     // stale data. Debouncing coalesces rapid changes into one request;
     // the requestId guard drops any response that isn't from the most
     // recent request fired, regardless of arrival order.
+    // Only typing waits; opening the page or tapping a filter asks at once.
     const requestId = ++fetchIdRef.current
+    const typing = typedRef.current !== `${search}|${customConf}`
+    typedRef.current = `${search}|${customConf}`
     setLoading(true)
     const timer = setTimeout(() => {
       const p = { skip: page * effectiveLimit, limit: effectiveLimit }
@@ -441,7 +445,7 @@ export default function RecordingsList() {
           setLoadError(e.message || 'Failed to load recordings.')
         })
         .finally(() => { if (requestId === fetchIdRef.current) setLoading(false) })
-    }, 250)
+    }, typing ? 250 : 0)
     return () => clearTimeout(timer)
   }, [search, minConf, customConf, page, effectiveLimit, filterDeviceId, filterIsBat, filterNoDetections, filterInterference, filterLiveSession, filterMultiSpecies, filterSaved, filterTimeFrom, filterTimeTo, resolveRange, retryTick])
 
@@ -476,13 +480,13 @@ export default function RecordingsList() {
           <div className="flex items-center rounded-lg overflow-hidden" style={{ border: '1px solid var(--border-subtle)', height: 34 }}>
             <button
               onClick={() => { setViewMode('grid'); setPage(0); if (limit > 48) { setLimit(24); setCustomLimit('') } }}
-              title="Grid view — spectrogram thumbnails"
+              title="Cards with spectrograms"
               className={`seg-btn px-2.5 ${viewMode === 'grid' ? 'active' : ''}`}>
               <LayoutGrid size={14}/>
             </button>
             <button
               onClick={() => { setViewMode('list'); setPage(0); if (limit < 48) { setLimit(50); setCustomLimit('') } }}
-              title="Compact list view — no thumbnails, many more recordings per page"
+              title="Short list, more on a page"
               className={`seg-btn px-2.5 ${viewMode === 'list' ? 'active' : ''}`}>
               <ListIcon size={14}/>
             </button>
@@ -507,7 +511,7 @@ export default function RecordingsList() {
         <Link to="/haikubox"
               className="flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl mb-4 text-xs transition-colors"
               style={{ background: 'var(--bg-raised)', border: '1px solid var(--border-subtle)', color: 'var(--text-secondary)' }}>
-          <span>📡 {haikuboxTotal.toLocaleString()} Haikubox detection{haikuboxTotal === 1 ? '' : 's'} (no audio) — viewed separately</span>
+          <span>📡 {haikuboxTotal.toLocaleString()} Haikubox detection{haikuboxTotal === 1 ? '' : 's'} (no sound), on their own page</span>
           <span style={{ color: 'var(--accent-400)' }}>View →</span>
         </Link>
       )}
@@ -743,7 +747,7 @@ export default function RecordingsList() {
                     return next
                   })
                 }}
-                title="Bat recordings with unusually regular call timing — a strong tell for electrical/mechanical interference rather than a pass"
+                title="Bat recordings that tick like a clock. Usually wiring or a motor"
                 className="px-2.5 py-1 rounded-lg text-xs font-medium transition-all flex items-center gap-1.5 whitespace-nowrap"
                 style={filterInterference === true
                   ? { background: 'rgba(251,191,36,.15)', color: '#fbbf24', border: '1px solid rgba(251,191,36,.4)' }
@@ -946,7 +950,7 @@ export default function RecordingsList() {
                   {rec.is_bat && rec.bat_metadata?.likely_interference && (
                     <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded-full text-[10px] font-semibold flex items-center gap-0.5"
                          style={{ background: 'rgba(251,191,36,.9)', color: '#1a1300' }}
-                         title="Unusually regular call timing — a strong tell for electrical/mechanical interference rather than a bat pass">
+                         title="Ticks like a clock. Usually wiring or a motor, not a bat">
                       ⚡ Interference?
                     </div>
                   )}

@@ -20,10 +20,12 @@ import time
 HOSTS_WEBSITE = os.environ.get("CHIRP_WEBSITE", "0") == "1"
 WEBSITE_URL = "https://ourchirp.com"
 # Public pages, in sitemap order (sitemap.xml, robots.txt, IndexNow).
-SITEMAP_PAGES = ["about", "features.html", "compare.html", "apps", "setup.html", "guide.html", "troubleshooting.html", "support.html",
+LEARN_PAGES = ["learn", "learn/backyard-bird-listening-station", "learn/identify-birds-by-sound", "learn/bird-spectrograms",
+               "learn/owls-and-night-migration", "learn/self-hosted-birdnet", "learn/backyard-bird-records"]
+SITEMAP_PAGES = ["about", "features.html", "compare.html", "apps", "setup.html", *LEARN_PAGES, "guide.html", "troubleshooting.html", "support.html",
                  "testflight.html", "nest.html", "privacy.html"]
 WEBSITE_PAGES = {"about", "about.html", "apps", "apps.html", "features.html", "compare.html", "setup.html", "guide.html", "troubleshooting.html", "support.html", "testflight.html",
-                 "privacy.html", "nest.html", "docs.css", "site.js"}
+                 "privacy.html", "nest.html", "docs.css", "site.js", "learn.html", *LEARN_PAGES, *(p + ".html" for p in LEARN_PAGES)}
 
 
 def website_page(path: str) -> bool:
@@ -49,7 +51,7 @@ ROOT_HEAD = (
     '  <meta property="og:type" content="website" />\n'
     '  <meta property="og:site_name" content="Chirp" />\n'
     '  <meta property="og:url" content="https://ourchirp.com/about" />\n'
-    '  <meta property="og:title" content="Chirp: know every bird in your yard by its song" />\n'
+    '  <meta property="og:title" content="Chirp: backyard bird identification by sound, day and night" />\n'
     '  <meta property="og:description" content="A station in your yard records bird calls, BirdNET names each bird, '
     'and the Chirp app shows what it heard." />\n'
     '  <meta property="og:image" content="https://ourchirp.com/about-img/0-dashboard.jpg" />\n'
@@ -59,7 +61,7 @@ ROOT_HEAD = (
 # Read by anything that doesn't run JavaScript, most AI assistants included:
 # without it the page is only the word "Chirp". Browsers never show it.
 ROOT_TEXT = """<noscript><main style="position:relative;z-index:10000;max-width:640px;margin:0 auto;padding:24px;background:#0a160c;color:#f5efe6">
-<h1>Chirp: know every bird in your yard by its song</h1>
+<h1>Chirp: backyard bird identification by sound, day and night</h1>
 <p>Chirp is a bird-sound monitoring system for your yard. A small listening station (a Raspberry Pi with a USB microphone) records bird calls around the clock, BirdNET names each bird, and the Chirp apps for iPhone, iPad, Apple Watch, Apple TV and the web show what was heard. Run your own server with Docker or Unraid, or use a hosted site. Free for personal use.</p>
 <ul>
 <li><a href="/about">About Chirp</a></li>
@@ -67,6 +69,7 @@ ROOT_TEXT = """<noscript><main style="position:relative;z-index:10000;max-width:
 <li><a href="/compare.html">Chirp next to BirdNET-Pi, BirdWeather PUC, BirdNET-Go and Haikubox</a></li>
 <li><a href="/setup.html">Setup: station, server and app</a></li>
 <li><a href="/apps">Apps</a></li>
+<li><a href="/learn">Guides: building a station, identifying birds by sound, owls, self-hosting</a></li>
 <li><a href="/llms.txt">Site summary for AI assistants</a></li>
 <li><a href="https://github.com/joshsalvi/chirp">Code on GitHub</a></li>
 </ul>

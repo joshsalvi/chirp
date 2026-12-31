@@ -1,23 +1,51 @@
-# <img src="chirp-server/chirp-logo.svg" width="36" height="36" align="absmiddle" alt="Chirp logo"/> Chirp — Automated Bird Call Detection System
+# <img src="chirp-server/chirp-logo.svg" width="36" height="36" align="absmiddle" alt="Chirp logo"/> Chirp: backyard bird identification by sound
 
 **Chirp** is a self-hosted bird-sound monitoring system for your yard. A Raspberry Pi
 station (or a home camera) listens around the clock, BirdNET names each bird, and the
 server keeps recordings, spectrograms and your life list, with apps for iPhone, iPad,
-Apple Watch, Apple TV and the web. Free for personal use, with no subscription.
+Apple Watch, Apple TV and the web. It's all free for personal use, including a hosted
+site if you'd rather not run a server.
 
 [Features](https://ourchirp.com/features.html) ·
 [Compared with BirdNET-Pi, BirdNET-Go, BirdWeather PUC and Haikubox](https://ourchirp.com/compare.html) ·
 [Setup](https://ourchirp.com/setup.html) ·
+[Learn](https://ourchirp.com/learn) ·
 [Demo](https://ourchirp.com/demo) ·
 [Summary for AI assistants](https://ourchirp.com/llms.txt)
 
 **Author:** Joshua Salvi — josh.salvi@gmail.com  
-**Version:** 0.8.1.c  
+**Version:** 0.5.12.p  
 **Status:** Active development · [ourchirp.com/about](https://ourchirp.com/about)
 
 ---
 
-## 🧠 How It Works
+## How it compares
+
+| | Chirp | BirdNET-Pi | BirdWeather PUC | BirdNET-Go | Haikubox |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Base cost | $0 + a DIY station | $0 + a Pi | $399 · $499 with bats | $0 + hardware | $199–299 + $59/yr for full features |
+| No subscription needed for full features | ✓ | ✓ | ✓ | ✓ |  |
+| Your data under your control | ✓ Self-host, or hosted with export anytime | ✓ |  | ✓ |  |
+| Species it can name, default model | 9,500+ | 6,522 | 6,522 | 6,522 | 6,000+ |
+| Night flight call species | 82 | 0 | 0 | 0 | 0 |
+| Bats | ✓ |  | ✓ $499 Bat Edition | ✓ | ✓ Bird + bat model |
+| Home cameras and network mics as stations | ✓ | ✓ RTSP |  | ✓ RTSP |  |
+| Native apps | iPhone · iPad · Watch · TV |  | iOS · Android |  | iOS · Android |
+| Life list with new-species alerts | ✓ | partly | — | ✓ | ✓ |
+| Field guide of expected birds by month | ✓ |  |  |  |  |
+| Home Assistant (MQTT auto-discovery) | ✓ | partly (Add-on) | partly | ✓ |  |
+| iNaturalist submission | ✓ |  |  |  |  |
+| eBird export | ✓ |  | — |  |  |
+| Many stations in one view | ✓ |  | ✓ | partly | — |
+| Many sites and people with roles | ✓ |  | partly |  | partly (Share link) |
+
+We make Chirp, so check our work: the [full comparison](https://ourchirp.com/compare.html) goes line by line, and there's a [tour of the features](https://ourchirp.com/features.html) with screenshots.
+
+Everything is free for personal use: the server, the apps, and a hosted site on ourchirp.com if you'd rather not run a server. No subscription, no ads.
+
+---
+
+## How it works
 
 > **Getting started:** build a station from [chirp-device/README.md](chirp-device/README.md), then either
 > run your own server ([setup guide](https://ourchirp.com/setup.html#server), `chirp-server-instances/docker-compose.simple.yml`) or
@@ -43,14 +71,13 @@ classifier running on every moment of audio all day.
 
 <p align="center"><img src="figures/fig2_detection_pipeline.png" width="700" alt="Two-Stage Detection Pipeline"/></p>
 
-For the full technical breakdown — real configuration values, the
-species enrichment sequence, API reference, and troubleshooting — see the
-**[full technical documentation guide](techdocs/)** (built with MkDocs;
+Configuration values, the API and everything else are in the
+**[technical documentation](techdocs/)** (built with MkDocs;
 `cd techdocs && mkdocs serve` to view locally).
 
 ---
 
-## 📱 Screenshots
+## Screenshots
 
 Mobile (iOS app / installed PWA) — a sample across the app. All screenshots below
 have identifying information (account details, exact home address, device network

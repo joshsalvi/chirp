@@ -7,7 +7,7 @@ Everything App Store Connect asks for, ready to paste. Character limits are Appl
 | Field | Value |
 |---|---|
 | Name (30) | Chirp: Bird Call Detector |
-| Subtitle (30) | Know every bird in your yard |
+| Subtitle (30) | Hear who's in your yard |
 | Bundle ID | com.joshuasalvimd.chirp |
 | SKU | chirp-ios-001 |
 | Primary category | Reference |
@@ -25,32 +25,39 @@ Everything App Store Connect asks for, ready to paste. Character limits are Appl
 
 **Promotional text (170)**
 ```
-Hear who's singing. Chirp listens around the clock, names each bird with BirdNET and builds your life list, with an alert the moment a new species turns up.
+A microphone in your yard, listening day and night. Chirp names the birds, keeps the recordings and tells you when someone new shows up. Free, with free hosting.
 ```
 
 **Description (4000)**
 ```
-Chirp turns your backyard into a bird observatory. A small listening station records bird calls day and night, identifies each species with the BirdNET model, and sends everything to your Chirp server. This app is your window into it.
+Put a microphone in your yard and find out who lives there.
 
-WHAT YOU CAN DO
-• See today's birds at a glance, with photos, the latest detection and how confident the identification was.
-• Open any recording to hear the call and see its spectrogram, with each species marked where it sings.
-• Build your life list automatically, with first-heard dates, counts and streaks for every species.
-• Read species profiles with photos, sounds, range maps and how often the bird is seen in your area this month.
-• Use the Field Guide to see which birds are likely near you right now, from eBird data.
-• Run Live Detect to identify birds with your iPhone's microphone wherever you are, with the location saved alongside if you choose.
-• Get push alerts for new species, for birds you choose to watch (every time or a daily summary), and for the evening Daily Journal and Sunday Weekly Journal. Every alert is also kept in the Notifications tab, and tapping one opens the recording or journal entry.
-• Ask for an AI second opinion on a tricky recording, add notes, and submit observations to iNaturalist.
+Chirp listens all day and all night, names the birds it hears, and keeps the recordings. Open the app over breakfast and see who's been by. Play the owl that called at 3 AM. Get a buzz when a bird turns up that you've never had before.
 
-YOUR DATA STAYS YOURS
-Chirp runs on its operator's server. No ads, no tracking, no selling of data. You can delete your account in the app at any time.
+The naming is done by BirdNET, from the Cornell Lab of Ornithology and Chemnitz University of Technology. It's very good, and it's sometimes wrong, so every bird comes with its recording and you can check.
 
-Chirp needs a Chirp site account. Ask the person who runs your Chirp site for an invite code.
+In the app:
+• Today's birds, with photos and their calls
+• Every recording, with a spectrogram that shows who sang when
+• A life list that fills in by itself
+• A page for each bird: photos, range maps, and when it visits you
+• The birds other people are reporting near you this month
+• Live Detect, which names birds through your iPhone's microphone while you're out
+• Alerts for new birds, or only the ones you're waiting for
+• The Apple Watch app, for naming birds from your wrist
+
+You can add notes for the rest of the household, send a recording to iNaturalist, or export your list to eBird.
+
+What you need: an account on a Chirp site. If someone in the family has one, ask them for an invite code. To start your own, build a listening station from a Raspberry Pi and a USB microphone, or use an outdoor camera you already have, and ask for a site at ourchirp.com. We host it for free. You can also run the whole thing on a computer at home.
+
+Not sure yet? Tap Try the demo on the sign-in screen and look around someone else's yard. If you only want to name birds on walks, get Chirp Live instead; it doesn't need a station or an account.
+
+Chirp is free. There are no ads, no purchases and no tracking, and you can delete your account in the app.
 ```
 
 **Keywords (100)**
 ```
-birds,birding,bird song,bird call,birdnet,identify,life list,ebird,owl,backyard,nature,sound
+birds,birding,bird song,birdnet,identify,life list,ebird,owl,backyard,nature,feeder,birdsong,id
 ```
 
 **Support URL:** `https://ourchirp.com/support.html`
@@ -67,13 +74,14 @@ First App Store release: live bird detections from your Chirp site, recordings w
 
 | # | File | Headline |
 |---|---|---|
-| 1 | 1-dashboard.png | Know who's singing |
-| 2 | 2-recording.png | See every call |
-| 3 | 3-life-list.png | Your life list builds itself |
-| 4 | 4-bird-profile.png | Meet each bird |
-| 5 | 5-field-guide.png | What's around right now |
-| 6 | 6-notifications.png | Never miss a newcomer |
-| 7 | 7-my-notifications.png | Alerts your way |
+| 1 | 1-today.png | Who came by today? |
+| 2 | 2-recording.png | Listen to any of them |
+| 3 | 3-owl.png | It listens at night too |
+| 4 | 4-bird.png | Get to know the regulars |
+| 5 | 5-life-list.png | Your list fills in by itself |
+| 6 | 6-field-guide.png | Who else is around? |
+| 7 | 7-live-detect.png | Works on a walk |
+| 8 | 8-notifications.png | Get told about new birds |
 
 In `~/Developer/Chirp/app-store/`: `marketing/` has the captioned versions for the store, `raw/` the plain app screenshots, `icon-1024.png` the icon (already in the build).
 

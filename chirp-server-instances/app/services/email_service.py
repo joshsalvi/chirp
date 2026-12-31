@@ -450,14 +450,8 @@ def compute_day_stats(db, day):
                 first_heard[d.common_name] = t
 
     # Species heard for the first time ever (at the display threshold).
-    earlier = {name for (name,) in (
-        db.query(Detection.common_name)
-        .join(Recording, Recording.id == Detection.recording_id)
-        .filter(Detection.common_name.in_(list(species_counts)),
-                Detection.confidence >= display_min,
-                Recording.trigger_timestamp < day_start,
-                Recording.deleted_at.is_(None))
-        .group_by(Detection.common_name).all())}
+    from .species_filters import heard_before
+    earlier = heard_before(db, list(species_counts), day_start, floor=display_min)
     new_species = [n for n, _ in species_counts.most_common() if n not in earlier]
 
     # Busiest hour, local time.

@@ -255,7 +255,7 @@ def draw_all(stop=None, pause: float = 0.2) -> dict:
                 counts["kept"] += 1
                 continue
             if generic_bat(p):
-                ids, title = bats_at(cfg.data_dir, lat, lon), "Bats near you — iNaturalist ranges"
+                ids, title = bats_at(cfg.data_dir, lat, lon), "Bats near you (iNaturalist ranges)"
             else:
                 # iNaturalist's own ID first (the dataset uses iNaturalist taxa), then the scientific name.
                 ids = [t for t in dict.fromkeys([p.inaturalist_id, taxon_for(cfg.data_dir, p.scientific_name)]) if t]
@@ -264,6 +264,7 @@ def draw_all(stop=None, pause: float = 0.2) -> dict:
                 counts["no_range"] += 1
                 continue
             os.makedirs(os.path.dirname(path), exist_ok=True)
+            began = time.monotonic()
             tmp = path[:-4] + ".part.png"
             try:
                 ok = False
@@ -282,7 +283,8 @@ def draw_all(stop=None, pause: float = 0.2) -> dict:
             finally:
                 if os.path.exists(tmp):
                     os.remove(tmp)
-            time.sleep(pause)
+            # Drawing keeps Python busy: rest twice as long, so pages stay quick.
+            time.sleep(max(pause, 2 * (time.monotonic() - began)))
     logger.info("Range library: %s", counts)
     return counts
 

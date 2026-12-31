@@ -234,7 +234,7 @@ export default function Comments({
       setBody('')
       textRef.current?.focus()
     } catch {
-      setError('Failed to post. Please try again.')
+      setError('That didn’t post. Try again.')
     }
     setSubmitting(false)
   }

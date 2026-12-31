@@ -92,7 +92,7 @@ export default class ErrorBoundary extends React.Component {
           <p className="font-semibold mb-1">Something went wrong loading {label}</p>
           <p className="text-xs opacity-70 mb-3">
             {isChunkError
-              ? "The app was updated since this page was loaded — a reload should fix this."
+              ? "Chirp was updated while this page was open. Reload to carry on."
               : String(this.state.error?.message || this.state.error)}
           </p>
           <button onClick={() => {

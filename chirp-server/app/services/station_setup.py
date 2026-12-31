@@ -20,7 +20,6 @@ from typing import Iterator, Optional, Tuple
 from .site_links import new_token, open_site_db, utcnow
 
 CODE_HOURS = 24
-REPO = "https://github.com/joshsalvi/chirp.git"
 
 
 def clean_name(name: Optional[str]) -> str:
@@ -53,6 +52,22 @@ def create(db, name: str, kind: str = "pi") -> dict:
     s.device_api_keys = list(s.device_api_keys or []) + [entry]
     db.commit()
     return entry
+
+
+def renew(db, key_id: Optional[str]) -> Optional[dict]:
+    """A fresh setup code on a key a station already has, so the same command
+    updates that station in place."""
+    from ..models import AppSettings
+    s = db.query(AppSettings).first()
+    out, keys = None, []
+    for k in (s.device_api_keys or []) if s else []:
+        if k.get("id") == key_id and k.get("kind") in (None, "pi"):
+            k = out = {**k, "setup_code": new_token(9), "setup_expires": (utcnow() + timedelta(hours=CODE_HOURS)).isoformat()}
+        keys.append(k)
+    if out:
+        s.device_api_keys = keys
+        db.commit()
+    return out
 
 
 def _live(entry: dict) -> bool:
@@ -109,7 +124,7 @@ set -euo pipefail
 SERVER={q(server)}
 KEY={q(entry['key'])}
 NAME={q(entry['name'])}
-REPO={q(REPO)}
+CODE={q(entry['setup_code'])}
 DIR="${{CHIRP_DIR:-$HOME/chirp}}"
 
 # Everything runs inside main(), so bash has read the whole script before
@@ -123,16 +138,20 @@ fail() {{ printf '\\n\\033[1;31m%s\\033[0m\\n' "$*" >&2; exit 1; }}
 curl -fsS -o /dev/null --max-time 15 "$SERVER/api/v1/health" || fail "Can't reach $SERVER from this Pi. Check its network, then run the command again."
 
 say "1/4 Downloading Chirp"
-command -v git >/dev/null || {{ sudo apt-get update -qq && sudo apt-get install -y -qq git; }}
-if [ -d "$DIR/.git" ]; then git -C "$DIR" pull --ff-only -q; else git clone -q --depth 1 "$REPO" "$DIR"; fi
-cd "$DIR/chirp-device"
+# An installed station is updated where it is; its config.yaml stays.
+HAVE="$(systemctl show chirp-device -p WorkingDirectory --value 2>/dev/null || true)"
+if [ -n "$HAVE" ] && [ -f "$HAVE/main.py" ]; then HERE="$HAVE"; else HERE="$DIR/chirp-device"; fi
+mkdir -p "$HERE"
+curl -fsSL --max-time 300 "$SERVER/install/$CODE/package" | tar -xz -C "$HERE"
+cd "$HERE"
 [ -f config.yaml ] || cp config.yaml.public config.yaml
 
 say "2/4 Installing (10-20 minutes)"
 ./install.sh < /dev/null
 
 say "3/4 Connecting to $SERVER as $NAME"
-./venv/bin/python tools/set_server.py config.yaml --server "$SERVER" --key "$KEY" --name "$NAME"
+if grep -qF "$KEY" config.yaml; then echo "Already connected."
+else ./venv/bin/python tools/set_server.py config.yaml --server "$SERVER" --key "$KEY" --name "$NAME"; fi
 
 say "4/4 Starting the station"
 sudo systemctl restart chirp-device

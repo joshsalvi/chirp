@@ -102,7 +102,7 @@ export const THEMES = [
   {
     id: 'contrast',
     name: 'High Contrast',
-    description: 'WCAG AA — white on true black',
+    description: 'White on black, as readable as it gets',
     swatch: ['#000000', '#ffff00'],
     group: 'Accessibility',
   },
@@ -118,7 +118,7 @@ export const THEMES = [
   {
     id: 'paper',
     name: 'Paper',
-    description: 'Light field-journal — cream paper, sharp corners, serif headings',
+    description: 'A field notebook on cream paper',
     swatch: ['#f7f3e8', '#15803d'],
     group: 'Distinct Looks',
     iconId: 'paper',
@@ -126,7 +126,7 @@ export const THEMES = [
   {
     id: 'mono',
     name: 'Mono',
-    description: 'Flat minimal — no glow, no grain, sharp corners',
+    description: 'Plain and flat, with square corners',
     swatch: ['#0a0a0a', '#e8e8e8'],
     group: 'Distinct Looks',
     iconId: 'mono',
@@ -134,7 +134,7 @@ export const THEMES = [
   {
     id: 'terminal',
     name: 'Terminal',
-    description: 'Retro CRT — phosphor green, monospace, scanlines',
+    description: 'An old green computer screen',
     swatch: ['#010401', '#00ff41'],
     group: 'Distinct Looks',
     iconId: 'terminal',
@@ -142,7 +142,7 @@ export const THEMES = [
   {
     id: 'plate',
     name: 'Plate',
-    description: 'Engraved field-guide plate — ink on aged paper, hairline rules',
+    description: 'An engraving from an old bird book',
     swatch: ['#ece5d3', '#2b2440'],
     group: 'Distinct Looks',
     iconId: 'plate',
@@ -150,7 +150,7 @@ export const THEMES = [
   {
     id: 'oscilloscope',
     name: 'Oscilloscope',
-    description: 'Instrument panel — amber phosphor, calibrated ticks, CRT vignette',
+    description: 'An amber lab instrument',
     swatch: ['#0c0a06', '#ffb000'],
     group: 'Distinct Looks',
     iconId: 'oscilloscope',
@@ -158,7 +158,7 @@ export const THEMES = [
   {
     id: 'aviary',
     name: 'Aviary',
-    description: 'Museum gallery — warm stone, clay accent, borderless cards',
+    description: 'Warm stone and clay, like a gallery',
     swatch: ['#e8e2d8', '#b5552e'],
     group: 'Distinct Looks',
     iconId: 'aviary',
@@ -166,7 +166,7 @@ export const THEMES = [
   {
     id: 'cornell',
     name: 'Cornell Lab',
-    description: 'Ornithology institute — carnelian red, warm cream, friendly geometric type',
+    description: 'Red and cream with rounded letters',
     swatch: ['#fdf8f0', '#b31b1b'],
     group: 'Distinct Looks',
     iconId: 'cornell',
@@ -174,7 +174,7 @@ export const THEMES = [
   {
     id: 'fieldnotebook',
     name: 'Field Notebook',
-    description: 'Real paper — ruled lines, pencil grey, dog-eared warmth',
+    description: 'Pencil on ruled paper',
     swatch: ['#f0ead8', '#2c4a3e'],
     group: 'Distinct Looks',
     iconId: 'fieldnotebook',
@@ -182,7 +182,7 @@ export const THEMES = [
   {
     id: 'dracula',
     name: 'Dracula',
-    description: 'The classic developer palette — purple, pink, and cyan on slate',
+    description: 'A programmer favorite: purple, pink and cyan',
     swatch: ['#282a36', '#bd93f9'],
     group: 'Distinct Looks',
     iconId: 'dracula',
@@ -190,7 +190,7 @@ export const THEMES = [
   {
     id: 'nexrad',
     name: 'NEXRAD',
-    description: 'Weather-radar migration tracking — green returns, rotating sweep',
+    description: 'A weather radar on a migration night',
     swatch: ['#030a0d', '#22e066'],
     group: 'Distinct Looks',
     iconId: 'nexrad',
@@ -198,7 +198,7 @@ export const THEMES = [
   {
     id: 'mothtrap',
     name: 'Moth Trap',
-    description: 'Nocturnal field recording — UV blacklight glow on true black',
+    description: 'Blacklight on black',
     swatch: ['#030103', '#c63dff'],
     group: 'Distinct Looks',
     iconId: 'mothtrap',
@@ -206,7 +206,7 @@ export const THEMES = [
   {
     id: 'spectrogram',
     name: 'Spectrogram',
-    description: 'Styled after Chirp\'s own audio spectrograms — scrolling frequency-band colormap',
+    description: 'The colors of a spectrogram',
     swatch: ['#08031a', '#35b779'],
     group: 'Distinct Looks',
     iconId: 'spectrogram',
@@ -214,7 +214,7 @@ export const THEMES = [
   {
     id: 'migration',
     name: 'Migration',
-    description: 'Night-sky starfield — the way real nocturnal migrants navigate',
+    description: 'Stars, the way night migrants see them',
     swatch: ['#04060d', '#f4d58d'],
     group: 'Distinct Looks',
     iconId: 'migration',
@@ -222,7 +222,7 @@ export const THEMES = [
   {
     id: 'roost',
     name: 'Roost',
-    description: 'Warm wood-grain birdhouse — a little bird hops in the corner',
+    description: 'Wood grain, with a bird hopping in the corner',
     swatch: ['#100a05', '#c9812f'],
     group: 'Distinct Looks',
     iconId: 'roost',
@@ -230,7 +230,7 @@ export const THEMES = [
   {
     id: 'echocave',
     name: 'Echo Cave',
-    description: 'Rough stone roost — a bat pings the dark with real sonar rings',
+    description: 'A stone roost, with a bat in the dark',
     swatch: ['#06080b', '#29a89e'],
     group: 'Distinct Looks',
     iconId: 'echocave',

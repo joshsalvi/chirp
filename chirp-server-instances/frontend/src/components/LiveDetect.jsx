@@ -1003,7 +1003,7 @@ export default function LiveDetect() {
         <h1 className="font-display text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Live Detect</h1>
       </div>
       <p className="text-sm mb-5" style={{ color: 'var(--text-tertiary)' }}>
-        Listen in real time and save what's calling — separate from your device's own always-on recording.
+        Listen with this device's microphone. It's separate from your station.
       </p>
       <ChirpLiveTip/>
 
@@ -1147,7 +1147,7 @@ export default function LiveDetect() {
                onChange={e => setSensitivity(parseFloat(e.target.value))}
                className="w-full accent-chirp-500"/>
         <p className="text-[11px] mt-1" style={{ color: 'var(--text-tertiary)' }}>
-          Lower catches more (including more misses/false alarms) — doesn't change what gets permanently saved elsewhere.
+          Lower finds more birds and more mistakes. Only affects Live Detect.
         </p>
       </div>
 
@@ -1162,7 +1162,7 @@ export default function LiveDetect() {
                  onChange={e => setWindowSeconds(parseFloat(e.target.value))}
                  className="w-full accent-chirp-500"/>
           <p className="text-[11px] mt-1" style={{ color: 'var(--text-tertiary)' }}>
-            Longer gives each analysis more context; two overlapping listening lanes (offset by half this window) mean a call is never split across a clip boundary either way. Takes effect on the next clip — no need to restart.
+            Longer pieces give the model more to go on, and each answer takes longer to come. Changes with the next piece.
           </p>
         </div>
       )}

@@ -4,17 +4,17 @@
     python scripts/site-nav.py chirp-server-instances/frontend/public
 
 Writes between the <!-- site-nav --> markers, right after <body>. Run it after
-feature-pages.py, which rewrites features.html and compare.html.
+feature-pages.py and learn-pages.py, which rewrite their pages.
 """
 import re
 import sys
 from pathlib import Path
 
 LINKS = [("features.html", "Features"), ("compare.html", "Compare"), ("apps.html", "Apps"),
-         ("setup.html", "Set up"), ("guide.html", "User guide"), ("support.html", "Help")]
+         ("setup.html", "Set up"), ("learn", "Learn"), ("support.html", "Help")]
 # page -> the menu entry it belongs to
 PAGES = {"about.html": None, "features.html": "features.html", "compare.html": "compare.html", "apps.html": "apps.html",
-         "setup.html": "setup.html", "guide.html": "guide.html", "support.html": "support.html",
+         "setup.html": "setup.html", "guide.html": "support.html", "learn.html": "learn", "support.html": "support.html",
          "troubleshooting.html": "support.html", "testflight.html": "support.html", "nest.html": None, "privacy.html": None}
 
 CSS = """
@@ -44,10 +44,10 @@ CSS = """
 
 
 def nav(page):
-    here = PAGES[page]
+    here = PAGES.get(page, "learn")
     def link(href, text, extra=""):
         cls = " ".join(c for c in (extra, "on" if href == here else "") if c)
-        return f'<a{" class=" + chr(34) + cls + chr(34) if cls else ""} href="{href}">{text}</a>'
+        return f'<a{" class=" + chr(34) + cls + chr(34) if cls else ""} href="/{href}">{text}</a>'
     wide = "\n    ".join(link(h, t, "wide") for h, t in LINKS)
     drop = "\n        ".join(link(h, t) for h, t in LINKS)
     still = " still" if page == "compare.html" else ""  # its product picker sticks to the top instead
@@ -55,12 +55,13 @@ def nav(page):
 <style>{CSS}</style>
 <div class="sitenav{still}" role="navigation" aria-label="Chirp">
   <div class="in">
-    <a class="home" href="{'#top' if page == 'about.html' else 'about'}"><img width="34" height="34" src="logo.svg" alt="">Chirp</a>
+    <a class="home" href="{'#top' if page == 'about.html' else '/about'}"><img width="34" height="34" src="/logo.svg" alt="">Chirp</a>
     {wide}
     <details>
       <summary>Menu</summary>
       <div class="drop">
         {drop}
+        <a href="/guide.html">User guide</a>
         <a href="/demo">Try the demo</a>
       </div>
     </details>
@@ -72,13 +73,14 @@ def nav(page):
 
 
 def main(public):
-    for page in PAGES:
+    pages = list(PAGES) + [f"learn/{f.name}" for f in sorted((Path(public) / "learn").glob("*.html"))]
+    for page in pages:
         p = Path(public) / page
         s = re.sub(r"<!-- site-nav \(.*?<!-- /site-nav -->\n", "", p.read_text(), flags=re.S)
         s, n = re.subn(r"<body>\n", lambda m: m.group(0) + nav(page), s, count=1)
         assert n == 1, page
         p.write_text(s)
-    print("ok menu on", len(PAGES), "pages")
+    print("ok menu on", len(pages), "pages")
 
 
 if __name__ == "__main__":

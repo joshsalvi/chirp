@@ -70,7 +70,9 @@ FEATURES = [
     ]),
     ("run", "Run it your way", "Your server or ours", [
         ("Your data stays under your control", "Run Chirp at home and your recordings stay there unless you share them. On ourchirp.com, you can export or delete everything whenever you like.", "icon:shield-check", ""),
-        ("Self-host or hosted", "One Docker container on Unraid, a NAS or any Linux box, an all-in-one image, or a free site on ourchirp.com.", "logo:docker,unraid|server", ""),
+        ("Self-host or hosted", "One Docker container on Unraid, a NAS or any Linux box, an all-in-one image, or a site on ourchirp.com. The hosted one is free too.", "logo:docker,unraid|server", ""),
+        ("Sets up your Raspberry Pi", "Pick the Pi from a list and Chirp installs itself, or let it make two files for a blank memory card. A station that's lost its Wi-Fi can get it back over Bluetooth.", "icon:wrench", ""),
+        ("Stations that stay up to date", "Update a station from its page, or let it update itself in the early afternoon when birds are quiet. If a new version doesn't start, the old one comes back.", "icon:refresh-cw", ""),
         ("Works anywhere in the world", "Tell it where you are once. The species list, time zone, degrees and miles (or km) follow.", "icon:earth", ""),
         ("Many sites, many people", "Run several yards on one server, invite family or a club, and choose who can change what.", "icon:users", ""),
         ("Stations away from home", "A cabin, a school or a friend's yard can send to your server over a private network.", "icon:tent-tree", ""),

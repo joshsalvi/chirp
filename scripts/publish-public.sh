@@ -34,7 +34,7 @@ find "$S" \( -name '.DS_Store' -o -name '*.p8' -o -name '.env' -o -name '*.db' \
 # hosted-site, push-relay, traffic and bird-pack modules. The flags in
 # app/website/__init__.py stay, so other servers link to ourchirp.com.
 for fork in chirp-server-instances chirp-server; do
-  (cd "$S/$fork/frontend/public" && rm -rf about.html apps.html about-img setup.html guide.html troubleshooting.html \
+  (cd "$S/$fork/frontend/public" && rm -rf about.html apps.html learn learn.html about-img setup.html guide.html troubleshooting.html \
      support.html testflight.html privacy.html docs.css site.js llms.txt llms-full.txt BingSiteAuth.xml ac3ef80f2c5c0e84c28888c11dd43a5f.txt)
 done
 W="$S/chirp-server-instances"

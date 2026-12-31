@@ -49,7 +49,8 @@ def _set_sqlite_pragmas(dbapi_conn, _):
     cur = dbapi_conn.cursor()
     cur.execute("PRAGMA journal_mode=WAL")
     cur.execute("PRAGMA synchronous=NORMAL")
-    cur.execute("PRAGMA cache_size=-64000")   # ~64MB page cache, negative = KB not pages
+    cur.execute("PRAGMA cache_size=-16000")   # 16 MB per connection (negative = KB)
+    cur.execute("PRAGMA mmap_size=268435456")  # read through the system's file cache, shared by all of them
     cur.execute("PRAGMA busy_timeout=15000")  # wait up to 15s on a lock instead of raising immediately
     cur.close()
 
@@ -677,6 +678,10 @@ def _migrate_columns(target_engine=None):
         ],
         "devices": [
             ("offline_since",          "DATETIME"),
+            ("auto_update",            "BOOLEAN DEFAULT 0"),
+            ("update_target",          "VARCHAR"),
+            ("update_retry",           "BOOLEAN DEFAULT 0"),
+            ("update_status",          "JSON"),
             ("hostname",               "VARCHAR"),
             ("ip_address",             "VARCHAR"),
             ("tailscale_ip",           "VARCHAR"),
@@ -802,6 +807,10 @@ def _migrate_indexes(conn, insp, log):
             # then join through to Detection.common_name — this composite
             # covers the Recording side of that join's filter.
             ("ix_recordings_haikubox_id_deleted", ["haikubox_detection_id", "deleted_at"]),
+            # Everything the totals need from a recording, so joining from
+            # detections never opens the wide recordings rows.
+            ("ix_recordings_for_totals", ["id", "deleted_at", "is_bat", "haikubox_detection_id", "is_live_detect_clip",
+                                          "trigger_timestamp", "device_id"]),
         ],
         "detections": [
             # Covers the detections side of every stats join (recording id,
@@ -809,6 +818,8 @@ def _migrate_indexes(conn, insp, log):
             # 0.67 -> 0.51 s and dashboard-summary 0.78 -> 0.50 s on 60k
             # recordings / 200k detections.
             ("ix_detections_recording_conf_name", ["recording_id", "confidence", "common_name"]),
+            # The other direction: totals per bird, straight from the index.
+            ("ix_detections_name_totals", ["common_name", "confidence", "recording_id", "scientific_name", "label", "id"]),
         ],
     }
     # Indexes that made queries slower. ix_detections_common_name_recording
@@ -826,6 +837,7 @@ def _migrate_indexes(conn, insp, log):
         except Exception as e:
             log.warning("DB migration: could not drop index %s: %s", index_name, e)
 
+    added = False
     for table, indexes in pending_composite_indexes.items():
         if not insp.has_table(table):
             continue
@@ -841,15 +853,17 @@ def _migrate_indexes(conn, insp, log):
                 cols_sql = ", ".join(columns)
                 conn.execute(text(f"CREATE INDEX {index_name} ON {table} ({cols_sql})"))
                 conn.commit()
+                added = True
                 log.info("DB migration: added composite index %s on %s(%s)",
                         index_name, table, cols_sql)
             except Exception as e:
                 log.warning("DB migration skipped composite index %s: %s", index_name, e)
 
     # Refresh the planner's statistics where they're stale (cheap; SQLite
-    # only re-analyzes tables that changed enough).
+    # only re-analyzes tables that changed enough). A new index has none, and
+    # the planner ignores it until it does.
     try:
-        conn.execute(text("PRAGMA optimize"))
+        conn.execute(text("ANALYZE" if added else "PRAGMA optimize"))
         conn.commit()
     except Exception as e:
         log.debug("PRAGMA optimize skipped: %s", e)

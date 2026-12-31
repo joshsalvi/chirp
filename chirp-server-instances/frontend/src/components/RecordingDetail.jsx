@@ -393,7 +393,7 @@ function AudioPlayer({ src, detections, duration: recDuration, recordingId, seek
         onError={() => {
           if (aiEnhanced) {
             setAiLoading(false)
-            setAiError('AI Enhance failed to load — check Settings > AI Features, or server logs if it\'s enabled there')
+            setAiError('AI Enhance didn’t load. See Settings → AI Features')
           }
           setPlaying(false)
         }}
@@ -535,7 +535,7 @@ function AudioPlayer({ src, detections, duration: recDuration, recordingId, seek
         </button>
         {isBat && (
           <button onClick={toggleDewobbled}
-                  title="Experimental: attenuates the persistent AudioMoth/fan interference tone — can occasionally affect a real call's own content, see Settings for detail"
+                  title="Turns down the AudioMoth's whine. A call at the same pitch can lose a little"
                   className={`flex items-center gap-1 text-xs px-2 py-1 rounded-full border transition-colors ${
                     dewobbled
                       ? 'bg-chirp-900/40 border-chirp-600 text-chirp-300'
@@ -555,7 +555,7 @@ function AudioPlayer({ src, detections, duration: recDuration, recordingId, seek
         <div className="flex items-center gap-2 px-4 pb-3">
           <label className="text-xs flex-shrink-0" style={{ color: 'var(--text-tertiary)' }} title="Sound below this pitch is cut. Auto picks it from the birds detected.">Low cut</label>
           <input type="range" min="0" max="2000" step="50"
-                 title="Manual cutoff — starts at the automatic species-aware value; drag to override it directly, matching Live Detect's own rumble slider"
+                 title="Starts where Chirp thinks best for this bird. Drag to change it"
                  value={rumbleHzDraft ?? rumbleHz ?? 800}
                  onChange={e => setRumbleHzDraft(parseInt(e.target.value, 10))}
                  onMouseUp={() => { if (rumbleHzDraft != null) { captureResumeState(); setRumbleHz(rumbleHzDraft); setRumbleHzDraft(null) } }}
@@ -805,7 +805,7 @@ function DeleteModal({ recording, onDeleted, onClose }) {
                      className="toggle mt-0.5"/>
               <div>
                 <p className="text-sm font-medium text-gray-200">Delete audio file from disk</p>
-                <p className="text-xs text-gray-500">Removes the WAV/FLAC/Opus file permanently</p>
+                <p className="text-xs text-gray-500">Deletes the sound for good</p>
               </div>
             </label>
             <label className="flex items-start gap-3 cursor-pointer group">
@@ -813,7 +813,7 @@ function DeleteModal({ recording, onDeleted, onClose }) {
                      className="toggle mt-0.5"/>
               <div>
                 <p className="text-sm font-medium text-gray-200">Remove from database</p>
-                <p className="text-xs text-gray-500">Permanently removes all detections and metadata. Uncheck to soft-delete (hides from counts but keeps data)</p>
+                <p className="text-xs text-gray-500">Gone for good, with everything heard in it. Uncheck to hide it instead</p>
               </div>
             </label>
           </div>
@@ -1001,14 +1001,12 @@ function BirdnetMetadata({ recording, onReanalyze, reanalyzing = false }) {
       </div>
       {['opus', 'ogg', 'mp3', 'm4a', 'aac'].includes((recording.audio_format || '').toLowerCase()) && (
         <p className="text-xs px-3 py-2 rounded-lg" style={{ background: 'var(--bg-raised)', color: 'var(--text-tertiary)' }}>
-          Stored compressed ({recording.audio_format.toUpperCase()}), so the original audio is gone. Re-analysis
-          reads the compressed copy and its scores can differ by a few points from the first analysis;
-          Chirp keeps earlier server detections that come back close.
+          Stored compressed ({recording.audio_format.toUpperCase()}), so the original is gone. Listening again uses the smaller copy, and scores can move a few points. Chirp keeps birds that come back close.
         </p>
       )}
       {isLowSnr && (
         <p className="text-xs px-3 py-2 rounded-lg" style={{ background: 'var(--bg-raised)', color: 'var(--pastel-yellow, #eab308)' }}>
-          This recording measures noisier than most ({recording.snr_db}dB) — AI-Enhanced re-analysis below may recover a detection the original missed or scored low.
+          This one is noisier than most ({recording.snr_db}dB). Try again with AI-enhanced sound below; it can find a bird the first pass missed.
         </p>
       )}
       {canUseAiEnhance && settings?.allow_manual_reanalyze !== false && (
@@ -1016,7 +1014,7 @@ function BirdnetMetadata({ recording, onReanalyze, reanalyzing = false }) {
           <input type="checkbox" className="toggle" checked={useAiEnhance}
                  onChange={e => setUseAiEnhance(e.target.checked)}/>
           <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-            Use AI-Enhanced audio for this re-analysis — can rescue detections a noisy original scored low or missed
+            Listen to the AI-enhanced sound this time. Helps with noisy recordings
           </span>
         </label>
       )}
@@ -1032,7 +1030,7 @@ function BirdnetMetadata({ recording, onReanalyze, reanalyzing = false }) {
       )}
       {recording?.deleted_at && (
         <div className="rounded-lg px-3 py-2 text-xs" style={{ background: 'rgba(239,68,68,.08)', border: '1px solid rgba(239,68,68,.2)', color: 'var(--pastel-red)' }}>
-          ⚠ Soft-deleted — hidden from counts and list views.
+          Deleted. It's hidden from lists and doesn't count.
         </div>
       )}
       <label className="flex items-center gap-2 cursor-pointer text-sm" style={{ color: 'var(--text-secondary)' }}>
@@ -1222,13 +1220,11 @@ function SpeciesClassificationDetail({ guess, actualCommonName }) {
 
       {wasConfident ? (
         <p className="text-xs flex items-center gap-1.5" style={{ color: 'var(--pastel-green)' }}>
-          <CheckCircle size={12}/> Confidently identified as <BirdName name={top_species.common_name}/> ({(top_species.confidence * 100).toFixed(1)}%)
-          — this is what's shown as the detection's species above.
+          <CheckCircle size={12}/> Confidently identified as <BirdName name={top_species.common_name}/> ({(top_species.confidence * 100).toFixed(1)}%). That's the name shown above.
         </p>
       ) : (
         <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-          No confident match — the candidates below are informational only, not asserted as an
-          identification anywhere (this recording stays labeled generic "Bat").
+          Nothing scored high enough, so the recording just says "Bat". These were the closest guesses.
         </p>
       )}
 
@@ -1277,8 +1273,7 @@ function SpeciesClassificationDetail({ guess, actualCommonName }) {
       )}
 
       <p className="text-xs" style={{ color: 'var(--text-tertiary)', opacity: 0.7 }}>
-        Model: {model} (trained on {model_trained_on}) — real, tested accuracy limits apply.
-        See Settings → Bat Detection → Identify bat species for detail.
+        Model: {model} (trained on {model_trained_on}). It gets some wrong. Settings → Bats explains when to trust it.
       </p>
     </div>
   )
@@ -1581,9 +1576,9 @@ export default function RecordingDetail({ shared = false }) {
     const isArchived = !!recording?.archived_at
     if (!isArchived) {
       const ok = window.confirm(
-        'Archive this recording? This deletes the audio file permanently to save space — ' +
-        'the recording stays in your list with its spectrogram, detections, and notes intact, ' +
-        'and still counts toward all statistics. This cannot be undone.'
+        'Archive this recording? Its sound is deleted for good to save space. ' +
+        'You keep the spectrogram, the birds and your notes, ' +
+        'and it still counts everywhere.'
       )
       if (!ok) return
     }
@@ -1843,7 +1838,7 @@ export default function RecordingDetail({ shared = false }) {
             </div>
           )}
           {recording.archived_at && (
-            <span title="Audio file deleted to save space — everything else is preserved"
+            <span title="The sound was deleted to save space. Everything else is here"
                   className="absolute top-3 right-3 flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium"
                   style={{ background: 'rgba(0,0,0,.4)', color: '#f5f5f4' }}>
               <Archive size={10}/> Archived
@@ -1936,7 +1931,7 @@ export default function RecordingDetail({ shared = false }) {
           )}
           {canChange && allowManualReanalyze && (
             recording?.has_audio === false ? (
-              <div title="No audio file — this recording has been archived"
+              <div title="Archived, so there's no sound"
                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium cursor-not-allowed select-none"
                    style={{ background: 'var(--bg-raised)', color: 'var(--text-tertiary)', opacity: 0.55 }}>
                 <RefreshCw size={13}/> Re-analyze
@@ -1951,7 +1946,7 @@ export default function RecordingDetail({ shared = false }) {
           )}
           {canChange && recording?.ai_reanalysis_enabled && (
             <button onClick={aiRecheck} disabled={aiRechecking}
-                    title="Ask an AI vision model to look at the spectrogram directly and give a second opinion on the identification(s) already made — a sanity check, not a replacement for BirdNET/the pulse detector"
+                    title="Has an AI model look at the spectrogram and say whether it agrees"
                     className="btn-secondary flex items-center gap-1.5">
               <Sparkles size={13} className={aiRechecking ? 'animate-pulse' : ''}/>
               {aiRechecking ? `Asking AI…${aiElapsed >= 10 ? ` ${aiElapsed}s` : ''}` : 'AI Second Opinion'}
@@ -1964,13 +1959,13 @@ export default function RecordingDetail({ shared = false }) {
           )}
           {!canChange ? null : recording?.archived_at ? (
             <button onClick={toggleArchive} disabled={archiving}
-                    title="Archive status can be cleared, but the deleted audio file cannot be restored"
+                    title="You can unarchive it, but the sound won't come back"
                     className="btn-secondary flex items-center gap-1.5">
               <ArchiveRestore size={13}/> {archiving ? 'Working…' : 'Unarchive'}
             </button>
           ) : (
             <button onClick={toggleArchive} disabled={archiving || recording?.has_audio === false}
-                    title="Delete the audio file to save space — keeps the spectrogram, detections, and statistics intact"
+                    title="Delete the sound to save space and keep the rest"
                     className="btn-secondary flex items-center gap-1.5">
               <Archive size={13}/> {archiving ? 'Archiving…' : 'Archive'}
             </button>
@@ -2003,7 +1998,7 @@ export default function RecordingDetail({ shared = false }) {
             </div>
             {inatId && (
               <button onClick={postSecondOpinionAsComment} disabled={postingInatComment}
-                      title="Post this AI second opinion as a comment on the iNaturalist observation, clearly labeled as AI-generated"
+                      title="Add this as a comment on the iNaturalist observation, labeled as AI"
                       className="text-xs hover:text-accent transition-colors flex items-center gap-1 flex-shrink-0"
                       style={{ color: 'var(--text-tertiary)' }}>
                 <MessageSquare size={11} className={postingInatComment ? 'animate-pulse' : ''}/>
@@ -2067,7 +2062,7 @@ export default function RecordingDetail({ shared = false }) {
             : recording.has_audio !== false
               ? <SpectrogramImage recordingId={recording.id} spectrogramUrl={recording.spectrogram_url} isBat={recording.is_bat} enhanced={enhanced} aiEnhanced={aiEnhanced} rumbleRemoved={rumbleRemoved} allowManualReanalyze={allowManualReanalyze} refreshKey={reanalyzeVersion} lowPitch={lowPitchOn}/>
               : <div className="flex items-center justify-center h-24 text-sm" style={{ color: 'var(--text-tertiary)' }}>
-                  No audio — Haikubox detections are metadata-only
+                  No sound. Haikubox doesn't share it
                 </div>
           }
         </div>
@@ -2146,8 +2141,7 @@ export default function RecordingDetail({ shared = false }) {
                     )}
                     {!soundOk && (
                       <p className="text-xs mt-1" style={{ color:'var(--pastel-amber)' }}>
-                        ⚠️ Audio attachment unavailable — observation created without sound.
-                        You can <a href={inatResult.inat_url} target="_blank" rel="noopener noreferrer"
+                        The sound didn't attach, so the observation went up without it. You can <a href={inatResult.inat_url} target="_blank" rel="noopener noreferrer"
                           style={{ color:'var(--pastel-amber-light)', textDecoration:'underline' }}>add it manually</a> on iNaturalist.
                       </p>
                     )}

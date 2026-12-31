@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { User, Lock, Bell, Check, AlertCircle, Eye, EyeOff, Save, Shield, Feather, Leaf, RefreshCw, LogOut, Camera, Trash2, UserX, Server, MessageSquare, Watch, Tv, Smartphone, AudioLines, Vibrate } from 'lucide-react'
+import { Lock, Bell, Check, AlertCircle, Eye, EyeOff, Save, Feather, Leaf, RefreshCw, LogOut, Camera, Trash2, UserX, Server, MessageSquare, Watch, Tv, Smartphone, Vibrate, ChevronRight, Palette, BookOpen } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { api, mediaUrl } from '../lib/api'
 import { format } from 'date-fns'
@@ -17,10 +17,10 @@ import SupportChat from './SupportChat'
 function Field({ label, hint, error, children }) {
   return (
     <div className="space-y-1.5">
-      <label className="text-xs font-semibold uppercase tracking-widest" style={{ color: 'var(--text-tertiary)' }}>
-        {label}
+      <label className="block space-y-1.5">
+        <span className="block text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{label}</span>
+        {children}
       </label>
-      {children}
       {hint && !error && <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>{hint}</p>}
       {error && <p className="text-xs flex items-center gap-1" style={{ color: '#f87171' }}><AlertCircle size={11}/>{error}</p>}
     </div>
@@ -92,13 +92,13 @@ function Avatar({ name, size = 64, photoUrl }) {
 }
 
 // ── Password field ────────────────────────────────────────────────────────────
-function PwInput({ value, onChange, placeholder }) {
+function PwInput({ value, onChange, placeholder, autoComplete }) {
   const [show, setShow] = useState(false)
   return (
     <div className="relative">
       <input type={show ? 'text' : 'password'} className="input pr-10 w-full"
-             value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}/>
-      <button type="button" onClick={() => setShow(s => !s)}
+             value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} autoComplete={autoComplete}/>
+      <button type="button" aria-label={show ? 'Hide' : 'Show'} onClick={() => setShow(s => !s)}
               className="absolute right-3 top-1/2 -translate-y-1/2 opacity-40 hover:opacity-70 transition-opacity">
         {show ? <EyeOff size={14}/> : <Eye size={14}/>}
       </button>
@@ -225,13 +225,12 @@ export function PushNotificationSection() {
     setTimeout(() => setTestResult(null), 5000)
   }
 
-  if (status === 'unsupported') return null  // this browser genuinely can't do this — no point showing a dead-end control
+  if (status === 'unsupported') return null  // nothing this browser can do
 
   return (
     <Section id="me:push" fallbackOpen={false} icon={Bell} title="Device Notifications" color="#4ade80">
       <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-        Real notifications on this device — including while Chirp is closed — separate from the
-        email notifications above. Follows the same "new species" preference set there.
+        Alerts on this device, even when Chirp is closed. They cover the same birds as your email alerts.
       </p>
 
       {status === 'denied' && (
@@ -265,7 +264,7 @@ export function PushNotificationSection() {
               Disable
             </button>
           </div>
-          {testResult === 'ok' && <p className="text-xs" style={{ color: '#4ade80' }}>Sent — check for it now.</p>}
+          {testResult === 'ok' && <p className="text-xs" style={{ color: '#4ade80' }}>Sent. It should show up any second.</p>}
           {testResult && testResult !== 'ok' && <p className="text-xs" style={{ color: '#f87171' }}>{testResult}</p>}
         </div>
       )}
@@ -282,25 +281,59 @@ function HapticsSection() {
     if (next) hapticEvent('success')
   }
   return (
-    <Section id="me:haptics" fallbackOpen={false} icon={Vibrate} title="Haptics" color="#c084fc">
+    <Section id="me:haptics" fallbackOpen={false} icon={Vibrate} title="Haptics">
       <Toggle checked={on} onChange={flip} label="Vibrate on taps and events"
-              sub="Taps, the tab bar, pull to refresh, new detections. This iPhone only."/>
+              sub="For taps, pulling to refresh and new birds. This iPhone only."/>
     </Section>
+  )
+}
+
+// ── One row in a list card ────────────────────────────────────────────────────
+function Row({ icon: Icon, img, title, text, tone, action, children, first }) {
+  return (
+    <div className="py-3" style={{ borderTop: first ? 'none' : '1px solid var(--border-subtle)' }}>
+      <div className="flex items-center gap-3 flex-wrap">
+        {img
+          ? <img src={img} alt="" className="w-9 h-9 rounded-lg flex-shrink-0"/>
+          : <span className="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+                  style={{ background: 'var(--nav-active-bg)', color: 'var(--accent-400)' }}><Icon size={16}/></span>}
+        <div className="flex-1" style={{ minWidth: 170 }}>
+          <p className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{title}</p>
+          {text && <p className="text-xs mt-0.5" style={{ color: tone || 'var(--text-tertiary)' }}>{text}</p>}
+        </div>
+        {action}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+function Group({ title, children }) {
+  return (
+    <section className="space-y-3">
+      <h2 className="text-sm font-semibold px-1 pt-2" style={{ color: 'var(--text-secondary)' }}>{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+// A link to a page elsewhere in the app.
+function LinkRow({ icon, title, text, onClick, first }) {
+  return (
+    <button type="button" onClick={onClick} className="w-full text-left tactile-press block">
+      <Row icon={icon} title={title} text={text} first={first}
+           action={<ChevronRight size={16} style={{ color: 'var(--text-tertiary)' }}/>}/>
+    </button>
   )
 }
 
 // ── Server (picker builds only) ───────────────────────────────────────────────
 function ServerSection() {
   return (
-    <Section id="me:server" fallbackOpen={false} icon={Server} title="Server" color="#60a5fa">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm font-medium truncate" style={{ color: 'var(--text-primary)' }}>{window.location.host}</p>
-          <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>You stay signed in here when you switch.</p>
-        </div>
-        <button onClick={openServerPicker} className="btn-secondary text-xs px-3 py-1.5 flex-shrink-0">Change server</button>
-      </div>
-    </Section>
+    <div className="card px-4">
+      <Row first icon={Server} title={window.location.host} text="You stay signed in here when you switch."
+           action={<button onClick={openServerPicker} className="btn-secondary text-xs px-3 py-1.5 flex-shrink-0">Change server</button>}/>
+    </div>
   )
 }
 
@@ -311,9 +344,9 @@ const WATCH_TEXT = {
   sent: 'Sent. Open Chirp on the watch.',
   current: 'Signed in.',
   'no-watch': 'No Apple Watch is paired with this iPhone.',
-  'not-installed': 'Install Chirp on the watch from the Watch app on this iPhone, then send again.',
+  'not-installed': 'Install Chirp from the Watch app on this iPhone, then send again.',
 }
-function WatchSection() {
+function WatchRow() {
   const [show, setShow] = useState(false)
   const [state, setState] = useState(null)
   useEffect(() => { native.watch.available().then(setShow) }, [])
@@ -325,88 +358,43 @@ function WatchSection() {
   }
   const text = state === 'sending' ? 'Sending…' : state ? (WATCH_TEXT[state] || `Couldn\u2019t send (${state.replace(/^failed: /, '')}).`) : 'Live Detect on your wrist. The watch signs in through this iPhone.'
   return (
-    <Section id="me:watch" fallbackOpen={false} icon={Watch} title="Apple Watch" color="#f472b6">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs min-w-0" style={{ color: state && !['sent', 'current', 'sending'].includes(state) ? 'var(--pastel-red)' : 'var(--text-secondary)' }}>{text}</p>
-        <button onClick={send} disabled={state === 'sending'} className="btn-secondary text-xs px-3 py-1.5 flex-shrink-0">Send sign-in</button>
-      </div>
-    </Section>
+    <Row icon={Watch} title="Apple Watch" text={text}
+         tone={state && !['sent', 'current', 'sending'].includes(state) ? 'var(--pastel-red)' : undefined}
+         action={<button onClick={send} disabled={state === 'sending'} className="btn-secondary text-xs px-3 py-1.5 flex-shrink-0">Sign in the watch</button>}/>
   )
 }
 
-// ── Apple TV ──────────────────────────────────────────────────────────────────
-function TVSection() {
-  return (
-    <Section id="me:tv" fallbackOpen={false} icon={Tv} title="Apple TV" color="#a78bfa">
-      <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
-        <p className="text-xs min-w-0 flex-1" style={{ color: 'var(--text-secondary)' }}>
-          Get Chirp from the App Store on your Apple TV, open it, and enter the code it shows.
-        </p>
-        <StoreBadge kind="tv"/>
-      </div>
-      <TVLinkForm/>
-    </Section>
-  )
-}
-
-// ── iPhone app (in a browser only) ────────────────────────────────────────────
-function IPhoneAppSection() {
-  if (isApp()) return null
-  return (
-    <Section id="me:iphone" fallbackOpen={false} icon={Smartphone} title="iPhone App" color="#38bdf8">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <p className="text-xs min-w-0 flex-1" style={{ color: 'var(--text-secondary)' }}>
-          {IPHONE_APP_STORE_URL
-            ? 'Alerts, Live Detect and your recordings on your iPhone, with an Apple Watch app included.'
-            : 'Alerts, Live Detect and your recordings on your iPhone, with an Apple Watch app included. Until it’s out, open this site in Safari and choose Share → Add to Home Screen.'}
-        </p>
-        <StoreBadge kind="iphone"/>
-      </div>
-    </Section>
-  )
-}
-
-// ── Chirp Live ────────────────────────────────────────────────────────────────
-function ChirpLiveSection() {
-  return (
-    <Section id="me:chirplive" fallbackOpen={false} icon={AudioLines} title="Chirp Live" color="#fbbf24">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <img src="/about-img/chirp-live-icon.png" alt="" className="w-11 h-11 rounded-xl flex-shrink-0"/>
-          <p className="text-xs min-w-0" style={{ color: 'var(--text-secondary)' }}>
-            Name birds on walks, even with no signal. Sign in there with this account to keep each walk here too.
-          </p>
-        </div>
-        <StoreBadge kind="live"/>
-      </div>
-    </Section>
-  )
-}
-
-// Chirp Lite (/lite): the simple, picture-first view. Choosing it is saved
-// to the account, so the web app and the iPhone app open Lite until its
-// menu switches back.
-function ChirpLiteSection() {
+// ── The other apps ────────────────────────────────────────────────────────────
+// Chirp Lite (/lite) is the simple, picture-first view. Choosing it is saved
+// to the account, so the web app and the iPhone app open Lite until its menu
+// switches back.
+function AppsCard() {
   const [busy, setBusy] = useState(false)
-  const open = async () => {
+  const openLite = async () => {
     setBusy(true)
     try { await api.auth.updateProfile({ ui_mode: 'lite' }) } catch {}
     window.location.href = '/lite/'
   }
   return (
-    <Section id="me:chirplite" fallbackOpen={false} icon={Leaf} title="Chirp Lite" color="#22B573">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          <img src="/lite-icon.svg" alt="" className="w-11 h-11 rounded-xl flex-shrink-0"/>
-          <p className="text-xs min-w-0" style={{ color: 'var(--text-secondary)' }}>
-            A simpler view: today's birds, big photos and one-tap sounds. Same account; switch back from its menu.
-          </p>
-        </div>
-        <button onClick={open} disabled={busy} className="btn-primary text-sm">
-          {busy ? 'Opening…' : 'Use Chirp Lite'}
-        </button>
-      </div>
-    </Section>
+    <div className="card px-4">
+      <Row first img="/lite-icon.svg" title="Chirp Lite" text="Today's birds, big photos and one-tap sounds. To come back, use its menu."
+           action={<button onClick={openLite} disabled={busy} className="btn-secondary text-xs px-3 py-1.5 flex-shrink-0">{busy ? 'Opening…' : 'Switch to Lite'}</button>}/>
+      {!isApp() && (
+        <Row icon={Smartphone} title="iPhone and iPad"
+             text={IPHONE_APP_STORE_URL
+               ? 'Alerts and Live Detect on your phone. The Apple Watch app comes with it.'
+               : 'Until the app is out, open this site in Safari and choose Share, then Add to Home Screen.'}
+             action={<StoreBadge kind="iphone"/>}/>
+      )}
+      <WatchRow/>
+      <Row img="/about-img/chirp-live-icon.png" title="Chirp Live"
+           text="Names birds on a walk, even with no signal. Sign in with this account and each walk is saved here too."
+           action={<StoreBadge kind="live"/>}/>
+      <Row icon={Tv} title="Apple TV" text="Open Chirp on the TV, then type the code it shows."
+           action={<StoreBadge kind="tv"/>}>
+        <div className="mt-3"><TVLinkForm/></div>
+      </Row>
+    </div>
   )
 }
 
@@ -415,7 +403,7 @@ function ChirpLiteSection() {
 // (api/support.py), signed with this account.
 function FeedbackSection({ isAdmin }) {
   return (
-    <Section id="me:feedback" fallbackOpen={false} icon={MessageSquare} title="Help & Support" color="#fbbf24">
+    <Section id="me:feedback" fallbackOpen={false} icon={MessageSquare} title="Messages to support">
       <SupportChat isAdmin={isAdmin}/>
     </Section>
   )
@@ -430,10 +418,10 @@ function BlockedPeopleSection() {
     try { await api.moderation.unblock(name); setBlocked(b => b.filter(x => x !== name)) } catch {}
   }
   return (
-    <Section id="me:blocked" fallbackOpen={false} icon={UserX} title="Blocked People" color="#f87171">
+    <Section id="me:blocked" fallbackOpen={false} icon={UserX} title="Blocked people">
       {blocked === null ? null : blocked.length === 0 ? (
         <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>
-          You haven't blocked anyone. Use ⋯ on someone's note to report it or block them.
+          Nobody. To report a note or block the person who wrote it, tap ⋯ on the note.
         </p>
       ) : (
         <ul className="space-y-2">
@@ -489,8 +477,8 @@ function DeleteAccountSection() {
       {open && (
         <form onSubmit={submit} className="mt-3 space-y-3">
           <p className="text-xs" style={{ color: 'var(--text-secondary)', lineHeight: 1.5 }}>
-            This permanently deletes your sign-in, your notes, notifications and push registrations, at every location you belong to.
-            Recordings and detections stay with the location. This can't be undone.
+            This deletes your sign-in, notes and alerts at every location you belong to, for good. Recordings and
+            detections stay with the location.
           </p>
           <input className="input" type="password" required autoComplete="current-password"
                  placeholder="Your password" value={password} onChange={e => setPassword(e.target.value)}/>
@@ -534,16 +522,10 @@ export default function UserProfile() {
   const [pwSaving, setPwSaving]       = useState(false)
   const [pwErrors, setPwErrors]       = useState({})
 
-  // Notification prefs
-  const [notifyBird, setNotifyBird]   = useState(true)
-  const [notifyDigest, setNotifyDigest] = useState(false)
-  const [notifSaving, setNotifSaving] = useState(false)
-
   // iNaturalist token (submitters + admins)
   const [inatToken,    setInatToken]    = useState('')
   const [inatHasToken, setInatHasToken] = useState(false)
   const [inatSaving,   setInatSaving]   = useState(false)
-  const [showInat,     setShowInat]     = useState(false)
   const [oauthUsername, setOauthUsername] = useState('')
   const [oauthPassword, setOauthPassword] = useState('')
   const [oauthClientId, setOauthClientId] = useState('')
@@ -567,8 +549,6 @@ export default function UserProfile() {
         setProfile(p)
         setDisplayName(p.display_name || '')
         setEmail(p.email || '')
-        setNotifyBird(p.notify_new_bird ?? true)
-        setNotifyDigest(p.notify_daily_digest ?? false)
         setInatHasToken(p.has_inat_token ?? false)
         setOauthUsername(p.inat_username || '')
         setHasOauth(p.has_inat_oauth ?? false)
@@ -581,11 +561,11 @@ export default function UserProfile() {
     const file = e.target.files?.[0]
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      showToast('Please choose an image file', 'error')
+      showToast("That isn't a picture", 'error')
       return
     }
     if (file.size > 8 * 1024 * 1024) {
-      showToast('Image must be under 8MB', 'error')
+      showToast('Pick a picture under 8 MB', 'error')
       return
     }
     setPhotoUploading(true)
@@ -594,7 +574,7 @@ export default function UserProfile() {
       setProfile(p => ({ ...p, photo_url: res.photo_url }))
       showToast('Profile photo updated')
     } catch (err) {
-      showToast(err.message || 'Failed to upload photo', 'error')
+      showToast(err.message || "Couldn't upload the photo", 'error')
     } finally {
       setPhotoUploading(false)
       if (photoInputRef.current) photoInputRef.current.value = ''
@@ -612,7 +592,7 @@ export default function UserProfile() {
       setProfile(p => ({ ...p, ...res }))
       showToast('Profile updated')
     } catch (e) {
-      showToast(e.message || 'Failed to save', 'error')
+      showToast(e.message || "Couldn't save", 'error')
     } finally {
       setIdentitySaving(false)
     }
@@ -622,7 +602,7 @@ export default function UserProfile() {
     const errs = {}
     if (!newPw) errs.newPw = 'Enter a new password'
     else if (newPw.length < 6) errs.newPw = 'Must be at least 6 characters'
-    if (newPw !== confirmPw) errs.confirmPw = 'Passwords do not match'
+    if (newPw !== confirmPw) errs.confirmPw = "The two don't match"
     if (Object.keys(errs).length) { setPwErrors(errs); return }
     setPwErrors({})
     setPwSaving(true)
@@ -632,266 +612,217 @@ export default function UserProfile() {
       showToast('Password changed')
     } catch (e) {
       const msg = e.message || ''
-      if (msg.toLowerCase().includes('current')) setPwErrors({ currentPw: 'Incorrect current password' })
-      else showToast(msg || 'Failed to change password', 'error')
+      if (msg.toLowerCase().includes('current')) setPwErrors({ currentPw: "That isn't your current password" })
+      else showToast(msg || "Couldn't change the password", 'error')
     } finally {
       setPwSaving(false)
     }
   }
 
-  const saveNotifs = async () => {
-    setNotifSaving(true)
-    try {
-      await api.auth.updateProfile({ notify_new_bird: notifyBird, notify_daily_digest: notifyDigest })
-      showToast('Notification preferences saved')
-    } catch {
-      showToast('Failed to save preferences', 'error')
-    } finally {
-      setNotifSaving(false)
-    }
-  }
-
-  const saveInatToken = async () => {
+  const saveInatToken = async (value) => {
+    const token = value.trim()
     setInatSaving(true)
     try {
-      await api.auth.updateProfile({ inat_api_token: inatToken || '' })
-      setInatHasToken(!!inatToken.trim())
+      await api.auth.updateProfile({ inat_api_token: token })
+      setInatHasToken(!!token)
       setInatToken('')
-      showToast(inatToken.trim() ? 'iNaturalist token saved' : 'iNaturalist token removed')
+      showToast(token ? 'Token saved' : 'Token removed')
     } catch {
-      showToast('Failed to save token', 'error')
+      showToast("Couldn't save the token", 'error')
     } finally {
       setInatSaving(false)
     }
   }
 
+  const saveOauth = async () => {
+    setOauthSaving(true)
+    try {
+      await api.auth.updateProfile({
+        inat_username: oauthUsername,
+        inat_password: oauthPassword,
+        inat_oauth_client_id: oauthClientId,
+        inat_oauth_client_secret: oauthClientSecret,
+      })
+      setHasOauth(!!(oauthUsername && oauthClientId))
+      setOauthPassword(''); setOauthClientSecret('')
+      showToast('iNaturalist sign-in saved')
+    } catch (e) { showToast(e.message || "Couldn't save", 'error') }
+    setOauthSaving(false)
+  }
+
+  const signOut = () => {
+    localStorage.removeItem('chirp_token')
+    navigate('/login', { replace: true })
+    window.location.reload()
+  }
+
+  const detailsChanged = !!profile && (displayName !== (profile.display_name || '') || email !== (profile.email || ''))
+
   if (loading) return (
     <div className="page-root flex items-center justify-center min-h-64">
       <div className="flex flex-col items-center gap-3 animate-pulse">
         <Feather size={28} style={{ color: 'var(--accent-400)' }}/>
-        <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>Loading profile…</p>
+        <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>Loading…</p>
       </div>
     </div>
   )
 
+  const canSubmit = profile?.role === 'admin' || profile?.role === 'submitter'
+  const ROLE = { admin: 'Admin', submitter: 'Submitter', viewer: 'Viewer' }
+
   return (
-    <div className="page-root max-w-xl mx-auto space-y-5">
+    <div className="page-root max-w-xl mx-auto space-y-4">
       {toast && <Toast msg={toast.msg} type={toast.type}/>}
 
-      {/* Hero header */}
-      <div className="card p-6" style={{ background: 'var(--gradient-hero)' }}>
-        <div className="flex items-center gap-4">
-          <div className="relative flex-shrink-0">
-            <Avatar name={profile?.display_name || profile?.username} photoUrl={profile?.photo_url} size={60}/>
-            <input ref={photoInputRef} type="file" accept="image/*" className="hidden"
-                   onChange={handlePhotoUpload}/>
-            <button
-              onClick={() => photoInputRef.current?.click()}
-              disabled={photoUploading}
-              title="Change profile photo"
-              className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center transition-opacity hover:opacity-80 disabled:opacity-50"
-              style={{ background: 'var(--accent-500)', color: '#fff', border: '2px solid var(--bg-card)' }}>
-              {photoUploading
-                ? <RefreshCw size={11} className="animate-spin"/>
-                : <Camera size={11}/>}
-            </button>
-          </div>
-          <div className="min-w-0">
-            <h1 className="font-display text-xl font-bold truncate" style={{ color: 'var(--text-primary)' }}>
-              {profile?.display_name || profile?.username}
-            </h1>
-            <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>@{profile?.username}</p>
-            <div className="flex items-center gap-2 mt-1.5">
-              <span className="px-2 py-0.5 rounded-full text-xs font-semibold capitalize"
-                    style={{
-                      background: profile?.role === 'admin' ? 'rgba(167,139,250,.15)' : 'rgba(34,197,94,.1)',
-                      color: profile?.role === 'admin' ? '#c4b5fd' : 'var(--pastel-green)',
-                      border: `1px solid ${profile?.role === 'admin' ? 'rgba(167,139,250,.3)' : 'rgba(34,197,94,.2)'}`,
-                    }}>
-                {profile?.role === 'admin' ? '⚡ Admin' : '👤 Viewer'}
-              </span>
-              {profile?.created_at && (
-                <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                  Member since {format(new Date(profile.created_at), 'MMM yyyy')}
-                </span>
-              )}
-            </div>
-          </div>
+      {/* Who you are */}
+      <div className="flex items-center gap-4 px-1">
+        <div className="relative flex-shrink-0">
+          <Avatar name={profile?.display_name || profile?.username} photoUrl={profile?.photo_url} size={60}/>
+          <input ref={photoInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoUpload}/>
+          <button
+            onClick={() => photoInputRef.current?.click()}
+            disabled={photoUploading}
+            title="Change your photo" aria-label="Change your photo"
+            className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full flex items-center justify-center transition-opacity hover:opacity-80 disabled:opacity-50"
+            style={{ background: 'var(--accent-500)', color: '#fff', border: '2px solid var(--bg-card)' }}>
+            {photoUploading ? <RefreshCw size={12} className="animate-spin"/> : <Camera size={12}/>}
+          </button>
         </div>
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-xl font-bold truncate" style={{ color: 'var(--text-primary)' }}>
+            {profile?.display_name || profile?.username}
+          </h1>
+          <p className="text-sm truncate" style={{ color: 'var(--text-tertiary)' }}>
+            @{profile?.username} · {ROLE[profile?.role] || 'Viewer'}
+            {profile?.created_at && ` · since ${format(new Date(profile.created_at), 'MMMM yyyy')}`}
+          </p>
+        </div>
+        <button onClick={signOut} className="btn-secondary flex items-center gap-1.5 text-xs px-3 py-1.5 flex-shrink-0">
+          <LogOut size={12}/> Sign out
+        </button>
       </div>
 
-      {/* Identity */}
-      <Section id="me:identity" fallbackOpen={true} icon={User} title="Identity" color="#f97316">
-        <Field label="Display name" hint="Shown in the app instead of your username">
-          <input className="input w-full" value={displayName}
-                 onChange={e => setDisplayName(e.target.value)}
-                 placeholder={profile?.username}/>
-        </Field>
-        <Field label="Email address" hint="Used for notifications. Never shared." error={identityErrors.email}>
-          <input className="input w-full" type="email" value={email}
-                 onChange={e => { setEmail(e.target.value); setIdentityErrors({}) }}
-                 placeholder="your@email.com"/>
-        </Field>
-        <div className="flex justify-end pt-1">
-          <button className="btn-primary flex items-center gap-1.5 text-sm"
-                  onClick={saveIdentity} disabled={identitySaving}>
-            {identitySaving ? <span className="animate-spin">⟳</span> : <Save size={13}/>}
-            Save changes
-          </button>
-        </div>
-      </Section>
-
-      {/* Password */}
-      <Section id="me:password" fallbackOpen={false} icon={Lock} title="Change Password" color="#22d3ee">
-        <Field label="Current password" error={pwErrors.currentPw}>
-          <PwInput value={currentPw} onChange={v => { setCurrentPw(v); setPwErrors({}) }} placeholder="Current password"/>
-        </Field>
-        <Field label="New password" error={pwErrors.newPw}
-               hint={!pwErrors.newPw ? 'Minimum 6 characters' : undefined}>
-          <PwInput value={newPw} onChange={v => { setNewPw(v); setPwErrors({}) }} placeholder="New password"/>
-        </Field>
-        <Field label="Confirm new password" error={pwErrors.confirmPw}>
-          <PwInput value={confirmPw} onChange={v => { setConfirmPw(v); setPwErrors(p => ({ ...p, confirmPw: undefined })) }} placeholder="Repeat new password"/>
-        </Field>
-        <div className="flex justify-end pt-1">
-          <button className="btn-primary flex items-center gap-1.5 text-sm"
-                  onClick={savePassword} disabled={pwSaving || !newPw}>
-            {pwSaving ? <span className="animate-spin">⟳</span> : <Shield size={13}/>}
-            Change password
-          </button>
-        </div>
-      </Section>
-
-      {/* iNaturalist token — visible to submitters and admins */}
-      {(profile?.role === 'admin' || profile?.role === 'submitter') && (
-        <Section id="me:inaturalist" fallbackOpen={false} icon={Leaf} title="iNaturalist" color="#22c55e">
-          <p className="text-xs" style={{ color: 'var(--text-tertiary)', lineHeight: 1.6 }}>
-            Your personal iNaturalist API token is used when submitting recordings as sound observations.
-            It overrides the global token set by admins. Get yours at{' '}
-            <a href="https://www.inaturalist.org/users/api_token" target="_blank" rel="noreferrer"
-               style={{ color: 'var(--accent-500)' }}>inaturalist.org/users/api_token</a>.
-          </p>
-          {inatHasToken && (
-            <div className="flex items-center gap-2 p-2.5 rounded-lg"
-                 style={{ background: 'rgba(34,197,94,.08)', border: '1px solid rgba(34,197,94,.2)' }}>
-              <Check size={13} style={{ color: 'var(--pastel-green)', flexShrink: 0 }}/>
-              <span className="text-xs font-medium" style={{ color: 'var(--pastel-green)' }}>Token configured</span>
-              <button onClick={() => { setInatToken(''); saveInatToken() }}
-                      className="ml-auto text-xs" style={{ color: 'var(--text-tertiary)' }}>
-                Remove
+      <Group title="Your details">
+        <div className="card p-4 space-y-4">
+          <Field label="Name" hint="Shown on your notes. Leave it blank to use your username.">
+            <input className="input w-full" value={displayName} autoComplete="name"
+                   onChange={e => setDisplayName(e.target.value)}
+                   placeholder={profile?.username}/>
+          </Field>
+          <Field label="Email" hint="For password resets, and any email alerts you turn on." error={identityErrors.email}>
+            <input className="input w-full" type="email" value={email} autoComplete="email"
+                   onChange={e => { setEmail(e.target.value); setIdentityErrors({}) }}
+                   placeholder="you@example.com"/>
+          </Field>
+          {detailsChanged && (
+            <div className="flex justify-end gap-2">
+              <button className="btn-ghost text-sm px-3" onClick={() => { setDisplayName(profile?.display_name || ''); setEmail(profile?.email || ''); setIdentityErrors({}) }}>Cancel</button>
+              <button className="btn-primary flex items-center gap-1.5 text-sm" onClick={saveIdentity} disabled={identitySaving}>
+                {identitySaving ? <RefreshCw size={13} className="animate-spin"/> : <Save size={13}/>} Save
               </button>
             </div>
           )}
-          <Field label={inatHasToken ? 'Replace token' : 'Add token'}>
-            <div className="relative">
-              <input
-                className="input w-full font-mono pr-10"
-                type={showInat ? 'text' : 'password'}
-                placeholder="Paste your iNaturalist API token…"
-                value={inatToken}
-                onChange={e => setInatToken(e.target.value)}
-              />
-              <button type="button" onClick={() => setShowInat(s => !s)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 opacity-40 hover:opacity-70 transition-opacity">
-                {showInat ? <EyeOff size={14}/> : <Eye size={14}/>}
-              </button>
-            </div>
+        </div>
+        <Section id="me:password" fallbackOpen={false} icon={Lock} title="Change password">
+          <Field label="Current password" error={pwErrors.currentPw}>
+            <PwInput value={currentPw} autoComplete="current-password" onChange={v => { setCurrentPw(v); setPwErrors({}) }}/>
           </Field>
-          <div className="flex justify-end pt-1">
-            <button className="btn-primary flex items-center gap-1.5 text-sm"
-                    onClick={saveInatToken} disabled={inatSaving || !inatToken.trim()}>
-              {inatSaving ? <><RefreshCw size={12} className="animate-spin"/> Saving…</> : <><Leaf size={12}/> Save Token</>}
+          <Field label="New password" error={pwErrors.newPw} hint="At least 6 characters">
+            <PwInput value={newPw} autoComplete="new-password" onChange={v => { setNewPw(v); setPwErrors({}) }}/>
+          </Field>
+          <Field label="New password again" error={pwErrors.confirmPw}>
+            <PwInput value={confirmPw} autoComplete="new-password" onChange={v => { setConfirmPw(v); setPwErrors(p => ({ ...p, confirmPw: undefined })) }}/>
+          </Field>
+          <div className="flex justify-end">
+            <button className="btn-primary flex items-center gap-1.5 text-sm" onClick={savePassword} disabled={pwSaving || !newPw}>
+              {pwSaving ? <RefreshCw size={13} className="animate-spin"/> : <Lock size={13}/>} Change password
             </button>
           </div>
         </Section>
-      )}
+      </Group>
 
-      {(profile?.role === 'admin' || profile?.role === 'submitter') && (
-        <Section id="me:inaturalist-oauth" fallbackOpen={false} icon={RefreshCw} title="iNaturalist Auto-Refresh" color="#22c55e">
-          <p className="text-xs mb-3" style={{ color: 'var(--text-tertiary)', lineHeight: 1.6 }}>
-            Fetches a fresh token every 12h using your OWN iNaturalist username/password + a free
-            OAuth app you register once ({' '}
-            <a href="https://www.inaturalist.org/oauth/applications/new" target="_blank" rel="noreferrer"
-               style={{color:'var(--accent-500)'}}>register here</a>, redirect URI can be anything),
-            and updates <strong>your personal token above</strong> — never a shared account. If you
-            don't set these, the admin-configured global credentials are used instead, same as before.
-          </p>
-          <div className="grid grid-cols-2 gap-2 mb-3">
-            <input className="input text-sm" placeholder="Your iNaturalist username"
-                   value={oauthUsername} onChange={e => setOauthUsername(e.target.value)}/>
-            <input className="input text-sm" type="password"
-                   placeholder={hasOauth ? '••••••••' : 'Your iNaturalist password'}
-                   value={oauthPassword} onChange={e => setOauthPassword(e.target.value)}/>
-            <input className="input text-sm" placeholder="OAuth client_id"
-                   value={oauthClientId} onChange={e => setOauthClientId(e.target.value)}/>
-            <input className="input text-sm" type="password"
-                   placeholder={hasOauth ? '••••••••' : 'OAuth client_secret'}
-                   value={oauthClientSecret} onChange={e => setOauthClientSecret(e.target.value)}/>
-          </div>
-          <button className="btn-primary flex items-center gap-1.5 text-sm mb-3"
-                  onClick={async () => {
-                    setOauthSaving(true)
-                    try {
-                      await api.auth.updateProfile({
-                        inat_username: oauthUsername,
-                        inat_password: oauthPassword,
-                        inat_oauth_client_id: oauthClientId,
-                        inat_oauth_client_secret: oauthClientSecret,
-                      })
-                      setHasOauth(!!(oauthUsername && oauthClientId))
-                      setOauthPassword(''); setOauthClientSecret('')
-                      showToast('OAuth credentials saved')
-                    } catch (e) { showToast(e.message || 'Save failed', 'error') }
-                    setOauthSaving(false)
-                  }}
-                  disabled={oauthSaving}>
-            {oauthSaving ? <><RefreshCw size={12} className="animate-spin"/> Saving…</> : <><Leaf size={12}/> Save Credentials</>}
-          </button>
-          <InatRefreshInline/>
-        </Section>
-      )}
-
-      {/* Notification choices live in Settings → My Notifications */}
-      <button onClick={() => navigate('/settings?tab=mine')}
-              className="card w-full p-4 flex items-center gap-3 text-left tactile-press">
-        <Bell size={16} style={{ color: '#a78bfa' }}/>
-        <span className="flex-1">
-          <span className="block text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>Notifications</span>
-          <span className="block text-xs" style={{ color: 'var(--text-tertiary)' }}>Push alerts, email, watched birds</span>
-        </span>
-        <span style={{ color: 'var(--text-tertiary)' }}>›</span>
-      </button>
-
-      {isApp() && <HapticsSection/>}
-      {hasServerPicker() && <ServerSection/>}
-      <IPhoneAppSection/>
-      <ChirpLiveSection/>
-      <ChirpLiteSection/>
-      <WatchSection/>
-      <TVSection/>
-      <FeedbackSection isAdmin={!profile?.role || profile.role === 'admin'}/>
-      <BlockedPeopleSection/>
-      {!tokenStore.isDemo() && <DeleteAccountSection/>}
-
-      {/* Sign out */}
-      <div className="flex items-center justify-between pt-1 pb-2 px-1">
-        {profile?.last_login && (
-          <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-            Last login {format(new Date(profile.last_login), "MMM d, yyyy 'at' HH:mm")}
-          </p>
+      <Group title="Your settings">
+        <div className="card px-4">
+          <LinkRow first icon={Bell} title="Notifications" text="Push, email and the birds you're watching for" onClick={() => navigate('/settings?tab=mine')}/>
+          <LinkRow icon={Palette} title="Look and language" text="Theme, bird names and the Dashboard's layout" onClick={() => navigate('/settings?tab=appearance')}/>
+        </div>
+        {isApp() && <HapticsSection/>}
+        {hasServerPicker() && <ServerSection/>}
+        {canSubmit && (
+          <Section id="me:inaturalist" fallbackOpen={false} icon={Leaf} title="iNaturalist">
+            <p className="text-xs" style={{ color: 'var(--text-tertiary)', lineHeight: 1.6 }}>
+              With a token, the recordings you send to iNaturalist are posted from your account. Without one they
+              use the site's. Copy yours from{' '}
+              <a href="https://www.inaturalist.org/users/api_token" target="_blank" rel="noreferrer"
+                 style={{ color: 'var(--accent-500)' }}>inaturalist.org/users/api_token</a>; it lasts 24 hours.
+            </p>
+            {inatHasToken && (
+              <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--pastel-green)' }}>
+                <Check size={13}/> <span className="font-medium">A token is saved</span>
+                <button onClick={() => saveInatToken('')} disabled={inatSaving} className="ml-auto underline" style={{ color: 'var(--text-tertiary)' }}>Remove it</button>
+              </div>
+            )}
+            <Field label={inatHasToken ? 'New token' : 'Token'}>
+              <div className="flex gap-2">
+                <div className="flex-1 min-w-0"><PwInput value={inatToken} onChange={setInatToken} autoComplete="off"/></div>
+                <button className="btn-primary text-sm flex-shrink-0" onClick={() => saveInatToken(inatToken)} disabled={inatSaving || !inatToken.trim()}>
+                  {inatSaving ? 'Saving…' : 'Save'}
+                </button>
+              </div>
+            </Field>
+            <details open={hasOauth}>
+              <summary className="text-sm font-medium cursor-pointer" style={{ color: 'var(--text-primary)' }}>Refresh the token for me</summary>
+              <div className="space-y-3 mt-3">
+                <p className="text-xs" style={{ color: 'var(--text-tertiary)', lineHeight: 1.6 }}>
+                  Chirp can fetch a new token every 12 hours with your iNaturalist sign-in. It's steadier with a free{' '}
+                  <a href="https://www.inaturalist.org/oauth/applications/new" target="_blank" rel="noreferrer"
+                     style={{ color: 'var(--accent-500)' }}>iNaturalist app</a>; any redirect address will do.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Field label="iNaturalist username">
+                    <input className="input w-full" autoComplete="off" value={oauthUsername} onChange={e => setOauthUsername(e.target.value)}/>
+                  </Field>
+                  <Field label="iNaturalist password">
+                    <input className="input w-full" type="password" autoComplete="off" placeholder={hasOauth ? 'Saved' : ''}
+                           value={oauthPassword} onChange={e => setOauthPassword(e.target.value)}/>
+                  </Field>
+                  <Field label="App ID (optional)">
+                    <input className="input w-full" autoComplete="off" value={oauthClientId} onChange={e => setOauthClientId(e.target.value)}/>
+                  </Field>
+                  <Field label="App secret (optional)">
+                    <input className="input w-full" type="password" autoComplete="off" placeholder={hasOauth ? 'Saved' : ''}
+                           value={oauthClientSecret} onChange={e => setOauthClientSecret(e.target.value)}/>
+                  </Field>
+                </div>
+                <div className="flex items-center gap-3 flex-wrap">
+                  <button className="btn-primary text-sm" onClick={saveOauth} disabled={oauthSaving}>{oauthSaving ? 'Saving…' : 'Save sign-in'}</button>
+                  <InatRefreshInline/>
+                </div>
+              </div>
+            </details>
+          </Section>
         )}
-        <button
-          onClick={() => {
-            localStorage.removeItem('chirp_token')
-            navigate('/login', { replace: true })
-            window.location.reload()
-          }}
-          className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
-          style={{ color: '#f87171', border: '1px solid rgba(248,113,113,0.25)', background: 'rgba(248,113,113,0.06)' }}>
-          <LogOut size={12}/>
-          Sign out
-        </button>
-      </div>
+      </Group>
+
+      <Group title="Chirp in other places">
+        <AppsCard/>
+      </Group>
+
+      <Group title="Help">
+        <div className="card px-4">
+          <LinkRow first icon={BookOpen} title="Getting started" text="Setting up a station, connecting other services, settings worth changing" onClick={() => navigate('/tutorial')}/>
+        </div>
+        <FeedbackSection isAdmin={!profile?.role || profile.role === 'admin'}/>
+        <BlockedPeopleSection/>
+      </Group>
+
+      {!tokenStore.isDemo() && <Group title="Leaving"><DeleteAccountSection/></Group>}
+
+      {profile?.last_login && (
+        <p className="text-xs px-1 pb-2" style={{ color: 'var(--text-tertiary)' }}>
+          Last sign-in {format(new Date(profile.last_login), "MMMM d, yyyy 'at' h:mm a")}
+        </p>
+      )}
     </div>
   )
 }

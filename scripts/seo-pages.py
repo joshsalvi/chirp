@@ -25,9 +25,9 @@ SHARE_IMG = f"{SITE}/about-img/18-standard.jpg"
 PAGES = {
     "about.html": dict(
         url=f"{SITE}/about",
-        title="Chirp: know every bird in your yard by its song",
-        desc="Find out who's singing in your yard. Chirp names birds by sound and keeps "
-             "your life list. Free for personal use, on iPhone, iPad, Watch, TV and the web.",
+        title="Chirp: backyard bird identification by sound, day and night",
+        desc="Chirp listens to your yard around the clock, names the birds it hears and keeps the "
+             "recordings. Free, on our server or yours, with apps for iPhone, Watch, TV and the web.",
         image=f"{SITE}/about-img/0-dashboard.jpg"),
     "apps.html": dict(
         url=f"{SITE}/apps",
@@ -86,6 +86,20 @@ PAGES = {
         image=SHARE_IMG, crumb="Privacy"),
 }
 
+# The Learn pages carry their titles in scripts/learn-pages.py.
+import importlib.util as _iu
+_spec = _iu.spec_from_file_location("learn_pages", os.path.join(os.path.dirname(os.path.abspath(__file__)), "learn-pages.py"))
+_learn = _iu.module_from_spec(_spec); _spec.loader.exec_module(_learn)
+PAGES["learn.html"] = dict(
+    url=f"{SITE}/learn",
+    title="Learn about birds by ear: stations, spectrograms, owls and more",
+    desc="Plain guides to listening for birds: build a backyard station, identify birds by sound, read "
+         "spectrograms, record owls and night migrants, and run BirdNET on your own server.",
+    image=SHARE_IMG, crumb="Learn")
+for _name, _m in _learn.META.items():
+    PAGES[_name] = dict(url=f"{SITE}/learn/{_m['slug']}", title=_m["title"], desc=_m["desc"], date=_m["date"],
+                        image=f"{SITE}/about-img/{_m['image']}.jpg", crumb=_m["title"], parent=("Learn", f"{SITE}/learn"))
+
 APP = lambda name, url, desc, os_="iOS, iPadOS", extra=None: {
     "@type": "MobileApplication", "name": name, "url": url, "description": desc,
     "operatingSystem": os_, "applicationCategory": "ReferenceApplication",
@@ -96,6 +110,7 @@ APP = lambda name, url, desc, os_="iOS, iPadOS", extra=None: {
 def faq(html, limit=40):
     """FAQPage from the page's <details><summary>question</summary>answer</details>."""
     items = []
+    html = re.sub(r"<!-- site-nav \(.*?<!-- /site-nav -->", "", html, flags=re.S)   # its Menu isn't a question
     for q, a in re.findall(r"<details(?![^>]*more-features)[^>]*>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>", html, flags=re.S):
         q = re.sub(r"<[^>]+>", "", q).strip()
         a = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", a)).strip()
@@ -180,7 +195,7 @@ LLMS_FACTS = """## Key facts
 def write_llms(folder):
     """llms.txt (the site in brief, for AI assistants) and llms-full.txt
     (every public page's text), from the same pages as the sitemap."""
-    order = ["about.html", "features.html", "compare.html", "apps.html", "setup.html", "guide.html", "troubleshooting.html",
+    order = ["about.html", "features.html", "compare.html", "apps.html", "setup.html", "learn.html", *_learn.META, "guide.html", "troubleshooting.html",
              "testflight.html", "nest.html", "support.html", "privacy.html"]
     short = [LLMS_INTRO.format(**STORE), LLMS_FACTS, "## Pages", ""]
     full = [LLMS_INTRO.format(**STORE), LLMS_FACTS]
@@ -219,10 +234,15 @@ def structured(name, page, html=""):
             APP("Chirp Live: Bird Sound ID", STORE["live"],
                 "Names birds by sound through your iPhone's microphone, anywhere you walk."),
         ]}]
+    trail = [("Chirp", SITE + "/about")] + ([page["parent"]] if "parent" in page else []) + [(page["crumb"], page["url"])]
+    if "date" in page:
+        me = {"@type": "Person", "name": "Joshua Salvi"}
+        extra.append({"@context": "https://schema.org", "@type": "Article", "headline": page["title"],
+                      "description": page["desc"], "image": [page["image"]], "datePublished": page["date"],
+                      "dateModified": page["date"], "author": me, "mainEntityOfPage": page["url"],
+                      "publisher": {"@type": "Organization", "name": "Chirp", "logo": {"@type": "ImageObject", "url": SITE + "/icon-512.png"}}})
     return extra + [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
-        {"@type": "ListItem", "position": 1, "name": "Chirp", "item": SITE + "/about"},
-        {"@type": "ListItem", "position": 2, "name": page["crumb"], "item": page["url"]},
-    ]}]
+        {"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(trail, 1)]}]
 
 
 def esc(s):
@@ -234,7 +254,7 @@ def head_block(name, page, html=""):
     tags = [
         f'<meta name="description" content="{d}">',
         f'<link rel="canonical" href="{page["url"]}">',
-        '<meta property="og:type" content="website">',
+        f'<meta property="og:type" content="{"article" if "date" in page else "website"}">',
         '<meta property="og:site_name" content="Chirp">',
         f'<meta property="og:url" content="{page["url"]}">',
         f'<meta property="og:title" content="{t}">',
@@ -256,7 +276,7 @@ def head_block(name, page, html=""):
 
 
 def size_of(folder, src):
-    path = os.path.join(folder, src.split("?")[0])
+    path = os.path.join(folder, src.split("?")[0].lstrip("/"))
     if not os.path.isfile(path):
         return None
     if path.endswith(".svg"):

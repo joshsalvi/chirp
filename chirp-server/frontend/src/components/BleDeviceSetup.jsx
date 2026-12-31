@@ -7,27 +7,11 @@ const NETWORKS_CHAR_UUID = '7e9a9a01-9d1c-4a3a-8f5e-9b6c7d8e9f01'
 const CREDENTIALS_CHAR_UUID = '7e9a9a02-9d1c-4a3a-8f5e-9b6c7d8e9f01'
 const STATUS_CHAR_UUID = '7e9a9a03-9d1c-4a3a-8f5e-9b6c7d8e9f01'
 
-/**
- * First-time WiFi setup for a brand-new Pi over Bluetooth — only useful
- * (and only possible) before the Pi has a network connection at all.
- * Once it's online, every other setting in this app reaches the device
- * over the network the normal way; this screen exists specifically for
- * the "it has no network yet" gap that nothing else here can bridge.
- *
- * Native app only — iOS Safari (and Safari in general) doesn't implement
- * Web Bluetooth, so this can't work in a regular browser tab the way
- * almost everything else in Chirp does. Checked via Capacitor's own
- * platform detection below; the component renders a plain explanation
- * instead of the setup flow when not running as the native app.
- *
- * NOT YET VALIDATED against a real device. Built against
- * @capacitor-community/bluetooth-le's documented API and bluezero's
- * documented API on the Pi side, but BLE is genuinely finicky in
- * practice — this needs real hardware testing, most likely some
- * back-and-forth fixing whatever the first real attempt reveals.
- */
+// Gives a station with Chirp installed but no network its Wi-Fi details over
+// Bluetooth (chirp-device/chirp/ble_provisioning.py). Works in the Chirp app
+// and in browsers with Web Bluetooth (Chrome and Edge); Safari has none.
 export default function BleDeviceSetup() {
-  const [isNative, setIsNative] = useState(null)  // null = still checking
+  const [supported, setSupported] = useState(null)  // null = still checking
   const [step, setStep] = useState('idle')  // idle | scanning | connecting | connected | picking | sending | done | error
   const [networks, setNetworks] = useState([])
   const [selectedSsid, setSelectedSsid] = useState('')
@@ -41,9 +25,9 @@ export default function BleDeviceSetup() {
     (async () => {
       try {
         const { Capacitor } = await import('@capacitor/core')
-        setIsNative(Capacitor.isNativePlatform())
+        setSupported(Capacitor.isNativePlatform() || !!navigator.bluetooth)
       } catch (e) {
-        setIsNative(false)
+        setSupported(!!navigator.bluetooth)
       }
     })()
   }, [])
@@ -92,13 +76,13 @@ export default function BleDeviceSetup() {
           if (text === 'connected') setStep('done')
           else if (text.startsWith('failed')) {
             setStep('error')
-            setErrorText(text.replace(/^failed:\s*/, '') || 'Setup failed for an unknown reason')
+            setErrorText(text.replace(/^failed:\s*/, '') || "That didn't work. Check the password and try again.")
           }
         }
       )
     } catch (e) {
       setStep('error')
-      setErrorText(e?.message || 'Could not find or connect to a Chirp device in setup mode')
+      setErrorText(e?.message || "Couldn't find a station. Switch it off and on, wait a minute, and try again.")
     }
   }
 
@@ -118,7 +102,7 @@ export default function BleDeviceSetup() {
       // itself went through, not that the Pi actually connected yet.
     } catch (e) {
       setStep('error')
-      setErrorText(e?.message || 'Failed to send WiFi credentials to the device')
+      setErrorText(e?.message || "Couldn't send the Wi-Fi details. Move closer and try again.")
     }
   }
 
@@ -135,45 +119,31 @@ export default function BleDeviceSetup() {
     deviceIdRef.current = null
   }
 
-  if (isNative === null) return null  // still checking, avoid a flash of the wrong state
+  if (supported === null) return null  // still checking, avoid a flash of the wrong state
 
-  if (!isNative) {
+  if (!supported) {
     return (
-      <div className="card rounded-xl p-5">
-        <p className="text-sm font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>
-          Bluetooth device setup
-        </p>
-        <p className="text-sm" style={{ color: 'var(--text-secondary)', lineHeight: 1.6 }}>
-          This only works from the Chirp iOS or Android app — web browsers (including Safari)
-          don't support the Bluetooth features this needs. If the Pi already has a WiFi
-          connection, you don't need this at all: every other setting in Chirp already reaches
-          the device over the network from here.
-        </p>
-      </div>
+      <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+        This browser can't use Bluetooth. Open Chirp in the iPhone app, or in Chrome or Edge on a computer or Android phone, and stand near the station.
+      </p>
     )
   }
 
   return (
-    <div className="card rounded-xl p-5 space-y-4">
-      <div>
-        <p className="text-sm font-semibold mb-1" style={{ color: 'var(--text-primary)' }}>
-          Bluetooth device setup
-        </p>
-        <p className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
-          For a brand-new Pi with no WiFi connection yet. Make sure the device is powered on
-          and within a few feet of your phone before starting.
-        </p>
-      </div>
+    <div className="space-y-4">
+      <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+        Stand within a few feet of the station. For the first half hour after it's switched on without a network, it shows up over Bluetooth as Chirp Setup.
+      </p>
 
       {step === 'idle' && (
         <button onClick={startScan} className="btn-primary w-full py-2.5">
-          Find nearby device
+          Find the station
         </button>
       )}
 
       {(step === 'scanning' || step === 'connecting') && (
         <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-          {step === 'scanning' ? 'Looking for a device in setup mode…' : 'Connecting…'}
+          {step === 'scanning' ? 'Looking for a station…' : 'Connecting…'}
         </p>
       )}
 
@@ -181,7 +151,7 @@ export default function BleDeviceSetup() {
         <div className="space-y-3">
           <div>
             <label className="text-xs font-semibold uppercase tracking-widest" style={{ color: 'var(--text-tertiary)' }}>
-              WiFi network
+              Wi-Fi network
             </label>
             <select className="input w-full mt-1" value={selectedSsid} onChange={e => setSelectedSsid(e.target.value)}>
               <option value="">Select a network…</option>
@@ -193,7 +163,7 @@ export default function BleDeviceSetup() {
               Password
             </label>
             <input type="password" className="input w-full mt-1" value={password}
-                   onChange={e => setPassword(e.target.value)} placeholder="WiFi password"/>
+                   onChange={e => setPassword(e.target.value)} placeholder="Wi-Fi password"/>
           </div>
           <button onClick={sendCredentials} disabled={!selectedSsid} className="btn-primary w-full py-2.5 disabled:opacity-40">
             Connect
@@ -203,17 +173,17 @@ export default function BleDeviceSetup() {
 
       {step === 'sending' && (
         <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-          Sending to device{statusText ? ` — ${statusText}` : '…'}
+          Sending{statusText ? `: ${statusText}` : '…'}
         </p>
       )}
 
       {step === 'done' && (
         <div>
           <p className="text-sm" style={{ color: '#4ade80' }}>
-            Device connected — it should appear in Devices shortly once it finishes joining your network.
+            It's on your Wi-Fi. It shows up in Devices within a minute.
           </p>
           <button onClick={reset} className="text-xs mt-3 underline" style={{ color: 'var(--text-tertiary)' }}>
-            Set up another device
+            Set up another one
           </button>
         </div>
       )}

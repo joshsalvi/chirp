@@ -104,15 +104,10 @@ class BirdWatcher:
         logger.info("BirdWatcher starting...")
         self._start_time = utc_now()
 
-        # 0. Make sure there's actually a network connection before doing
-        # anything else — see ble_provisioning.py for what happens if
-        # not (advertises a temporary Bluetooth setup mode for the phone
-        # app to hand over WiFi credentials). Fast no-op if connected.
-        try:
-            from .ble_provisioning import run_setup_if_needed
-            run_setup_if_needed()
-        except Exception as e:
-            logger.warning("Network/BLE setup check failed (continuing anyway): %s", e)
+        # 0. No network? Offer Bluetooth setup in the background (see
+        # ble_provisioning.py), so the station listens and records meanwhile.
+        from .ble_provisioning import run_setup_if_needed
+        threading.Thread(target=run_setup_if_needed, name="ble-setup-check", daemon=True).start()
 
         # 1. Start audio capture
         logger.info("Step 1/4: Initializing audio capture...")

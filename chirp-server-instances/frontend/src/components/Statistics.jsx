@@ -264,7 +264,7 @@ export default function Statistics() {
                     try { localStorage.setItem(EXCLUDE_BATS_KEY, String(next)) } catch {}
                     setExcludeBats(next)
                   }}
-                  title={excludeBats ? 'Bats are excluded from these charts — click to include them' : 'Bats are included in these charts — click to exclude them'}
+                  title={excludeBats ? 'Bats are left out. Click to add them' : 'Bats are included. Click to leave them out'}
                   className={`seg-btn px-2.5 text-xs font-medium flex items-center gap-1.5 rounded-xl ${excludeBats ? 'active' : ''}`}
                   style={{ border: '1px solid var(--border-subtle)' }}>
             <BatIcon size={11}/> {excludeBats ? 'Bats excluded' : 'Bats included'}
@@ -399,8 +399,8 @@ export default function Statistics() {
                   border: `1px solid ${hourlyNormalized ? 'rgba(167,139,250,0.3)' : 'var(--border-subtle)'}`,
                 }}
                 title={hourlyNormalized
-                  ? 'Showing detections per hour actually recorded — switch to raw counts'
-                  : 'Showing raw detection counts — switch to per-hour-recorded'}>
+                  ? 'Showing detections per hour of recording. Switch to counts'
+                  : 'Showing counts. Switch to detections per hour of recording'}>
                 {hourlyNormalized ? 'Per hour recorded' : 'Raw counts'}
               </button>
             }>
@@ -464,8 +464,8 @@ export default function Statistics() {
                   border: `1px solid ${dowNormalized ? 'rgba(74,222,128,0.3)' : 'var(--border-subtle)'}`,
                 }}
                 title={dowNormalized
-                  ? 'Showing detections per hour actually recorded — switch to raw counts'
-                  : 'Showing raw detection counts — switch to per-hour-recorded'}>
+                  ? 'Showing detections per hour of recording. Switch to counts'
+                  : 'Showing counts. Switch to detections per hour of recording'}>
                 {dowNormalized ? 'Per hour recorded' : 'Raw counts'}
               </button>
             }>
@@ -523,7 +523,7 @@ export default function Statistics() {
                        </div>
                      }>
             <PairedChart title="Species richness" icon={Leaf} color="#4ade80">
-              <p className="text-xs mb-2" style={{ color: 'var(--text-tertiary)' }}>Distinct species detected each month — no theoretical ceiling.</p>
+              <p className="text-xs mb-2" style={{ color: 'var(--text-tertiary)' }}>How many different birds were heard each month.</p>
               <InView height={180}><ResponsiveContainer width="100%" height={180}>
                 <AreaChart data={diversityData}>
                   <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 3"/>
@@ -536,7 +536,7 @@ export default function Statistics() {
             </PairedChart>
 
             <PairedChart title="Shannon diversity (H')" icon={Leaf} color="#22d3ee">
-              <p className="text-xs mb-2" style={{ color: 'var(--text-tertiary)' }}>Richness weighted by evenness. Real bird communities typically run 1.5–3.5; rarely above 4.</p>
+              <p className="text-xs mb-2" style={{ color: 'var(--text-tertiary)' }}>Goes up with more species and a more even mix. Usually 1.5–3.5, and rarely above 4.</p>
               <InView height={180}><ResponsiveContainer width="100%" height={180}>
                 <LineChart data={diversityData}>
                   <CartesianGrid stroke="var(--border-subtle)" strokeDasharray="3 3"/>
@@ -580,7 +580,7 @@ export default function Statistics() {
         {streaksData && (streaksData.active.length > 0 || streaksData.lifetime.length > 0) && (
           <PairedRow id="stats:row-streaks" title="Species Streaks" leftIcon={Flame} leftColor="#f59e0b">
             <PairedChart title="Active now" icon={Flame} color="#f59e0b">
-              <p className="text-xs mb-2" style={{ color: 'var(--text-tertiary)' }}>Consecutive days detected, ending today or yesterday — breaks the moment a full day is missed.</p>
+              <p className="text-xs mb-2" style={{ color: 'var(--text-tertiary)' }}>Days in a row a bird was heard, up to today or yesterday. One missed day ends it.</p>
               {streaksData.active.length > 0 ? (
                 <div className="space-y-1.5">
                   {streaksData.active.map((s, i) => (
@@ -629,7 +629,7 @@ export default function Statistics() {
 
         {batData && batData.total > 0 && (
           <>
-            <PairedRow id="stats:row-bat-nightly-hourly" title="Bat Activity — Nightly & Hourly" leftIcon={BatIcon} leftColor="#c4b5fd">
+            <PairedRow id="stats:row-bat-nightly-hourly" title="Bats by night and hour" leftIcon={BatIcon} leftColor="#c4b5fd">
               <PairedChart title={`Nights active (last ${batData.nights_window})`} icon={BatIcon} color="#c4b5fd"
                            headerRight={
                              <span className="text-xs" style={{ color: 'var(--text-tertiary)' }}>
@@ -691,7 +691,7 @@ export default function Statistics() {
                   </div>
                 ) : (
                   <p className="text-sm py-8 text-center" style={{ color: 'var(--text-tertiary)' }}>
-                    No species confidently identified yet — enable species classification in Settings → Bats.
+                    No bats named yet. Turn on species names in Settings → Bats.
                   </p>
                 )}
               </PairedChart>

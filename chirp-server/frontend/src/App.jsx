@@ -71,7 +71,7 @@ const WatchedBirds       = lazyPage(() => import('./components/WatchedBirds'))
 // Page code fetched in the background once the app is up, so the first tap
 // on a tab doesn't wait for its chunk. Most-used pages first.
 const PREFETCH = [RecordingsList, RecordingDetail, LiveDetect, LifeList, Notifications,
-                  BirdProfilePage, RegionalLibrary, SettingsPage, Journal]
+                  BirdProfilePage, RegionalLibrary, SettingsPage, Journal, Statistics]
 function prefetchPages() {
   let i = 0
   const next = () => {
@@ -578,7 +578,7 @@ export default function App() {
 
   // Runs before the new page's own effects, so its first data requests can
   // be answered from the short-lived GET cache in lib/api.js.
-  useLayoutEffect(() => { markNavigation() }, [location.key])
+  useLayoutEffect(() => { markNavigation(location.pathname) }, [location.key])
 
   const signedIn = authChecked && (!requiresAuth || !!currentUser)
   useEffect(() => { if (signedIn) prefetchPages() }, [signedIn])

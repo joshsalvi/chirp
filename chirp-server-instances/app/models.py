@@ -1250,6 +1250,12 @@ class Device(Base):
         """
         return bool(self.ssh_password)
 
+    # Updates (services/station_updates.py)
+    auto_update    = Column(Boolean, default=False)   # install new versions by itself, early afternoon
+    update_target  = Column(String, nullable=True)    # version an admin asked for
+    update_retry   = Column(Boolean, default=False)   # asked for again after it went wrong
+    update_status  = Column(JSON, nullable=True)      # what the station last said: state, from, to, error, kept
+
     # Connectivity
     last_seen = Column(DateTime, nullable=True, index=True)
     status    = Column(String, default="never_connected")  # "online" | "offline" | "never_connected"

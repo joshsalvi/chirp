@@ -1,3 +1,23 @@
+## 0.9.0.a — 2026-12-31 — MAJOR — Stations that set themselves up, and a faster Chirp
+
+- Devices → Add a station sets up a Raspberry Pi for you. For a new one it makes two files for the memory card; one that's already on your network it finds and installs over SSH; one without Wi-Fi gets it over Bluetooth.
+- Station software updates from your server: press Update, or tick the box and it updates between noon and 4 PM. A version that doesn't start is undone, and you can go back to an earlier one. Stations need 1.5.0 first.
+- Faster server. On a test site with 79,000 recordings, all the app's screens together took 74% less time to answer after a new recording arrived, and 58% less with nothing cached.
+- Faster app. Pages get their data before you've finished tapping, so switching between them takes about 40% less time in our tests. Opening the app takes about as long as before.
+- Settings search looks through every setting, option, help text and tooltip, also in closed cards, and goes to the setting itself.
+- The Account page is shorter and sorted: your details, your settings, Chirp in other places, help.
+- New getting started guide with station setup, the settings worth changing, and how to connect other services.
+- Plainer wording everywhere in the app.
+- Security: looking for stations on the network and sending them a key now needs an admin's sign-in. On a server at home, anyone who could reach it could do both. Update if yours is open to other people.
+- Range maps are drawn in the background at a gentler pace, so the server stays quick after an update.
+
+## 1.5.0 (chirp-device) — 2026-12-31 — FEATURE — Updates from the server, with a way back
+
+- Stations install updates sent by their Chirp server, and keep the last three versions to go back to.
+- If a new version won't start, or can't reach the server for 15 minutes, the station puts the old one back by itself.
+- Bluetooth Wi-Fi setup starts when the Pi has no network. It never did before: "disconnected" was read as "connected".
+- A station without a network starts listening right away instead of waiting for Bluetooth setup.
+
 ## 0.8.1.c — 2026-12-30 — ENHANCEMENT — A simpler website, easier to get around on phones
 
 - The About page on ourchirp.com is shorter, with one place to start and one button per choice. The request form opens when you ask for it.

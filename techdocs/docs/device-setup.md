@@ -588,21 +588,33 @@ python main.py                     # run in foreground to watch output
 
 Once the server is running, pair automatically (recommended) or manually.
 
-### Option A: auto-discovery from the server (easiest)
+### From the server (easiest)
 
-1. Open the Chirp web UI → Settings → Devices → Discover
-2. The server scans the local network for Raspberry Pi devices via mDNS
-   (`_chirp._tcp`) and the ARP table
-3. Click Auto-configure next to your Pi
-4. Enter the Pi's SSH password (change the default before doing this!)
-5. The server generates an API key, writes it to `config.yaml`, and
-   restarts `chirp-device`
-6. Your Pi appears in the Devices list within 60 seconds
+Open **Devices → Add a station** and pick what you're starting with:
 
-### Option B: manual pairing
+- **A new Pi and a blank SD card.** Chirp makes `user-data` and `network-config`
+  for the card (cloud-init, read by Raspberry Pi OS on first start). They're made
+  in the browser, so your Wi-Fi password isn't sent to the server.
+- **A Pi that's already on this network.** The server looks for Raspberry Pis,
+  signs in over SSH with the password you type, and installs the station software.
+  It doesn't keep the password. On a server with several sites, only the server's
+  admin can do this.
+- **A Chirp station with no Wi-Fi.** Sends it your network over Bluetooth.
+- **One command.** Works with any server; paste it on the Pi within 24 hours.
 
-1. In the Chirp web UI → Settings → Devices → New Device Key — generate
-   a key
+### Updates and going back
+
+Each station's page shows its software version. **Update** installs the newest
+version the server has. With **Update automatically** ticked, that happens between
+noon and 4 PM, station time. The station checks the download's SHA-256, keeps the
+last three versions, and restores the previous one if the new one fails to start
+three times or can't reach the server for 15 minutes. Stations older than 1.5.0
+need one update from the Devices page or by command first.
+
+### By hand
+
+1. In the Chirp web UI → Settings → Access & Security → Device API
+   Keys, make a key
 2. Copy the key
 3. On the Pi, edit `~/chirp-device/config.yaml`:
 

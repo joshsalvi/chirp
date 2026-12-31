@@ -17,19 +17,21 @@ from .ai_providers import get_feature_config, call_chat_completion
 logger = logging.getLogger("chirp.profile_summary")
 
 
-def species_filters(db, profile) -> list:
-    """Which detections count as this bird: the same ones for the count at the
-    top of its page and for the AI note, so the two agree. Needs Detection
-    joined to Recording."""
+def shown_filters(db) -> list:
+    """Detections the app shows: not in the trash, and at or over the display
+    confidence. Needs Detection joined to Recording."""
     from ..models import AppSettings, Detection, Recording
     s = db.query(AppSettings).filter(AppSettings.id == 1).first()
-    out = [(Detection.label == profile.label) | (Detection.common_name == profile.common_name)]
-    if not getattr(s, "show_deleted_detections", False):
-        out.append(Recording.deleted_at.is_(None))
+    out = [] if getattr(s, "show_deleted_detections", False) else [Recording.deleted_at.is_(None)]
     floor = float(getattr(s, "min_confidence_display", 0.0) or 0.0)
-    if floor > 0:
-        out.append(Detection.confidence >= floor)
-    return out
+    return out + ([Detection.confidence >= floor] if floor > 0 else [])
+
+
+def species_filters(db, profile) -> list:
+    """Which detections count as this bird: the same ones for the count at the
+    top of its page and for the AI note, so the two agree."""
+    from ..models import Detection
+    return [(Detection.label == profile.label) | (Detection.common_name == profile.common_name)] + shown_filters(db)
 
 
 def _gather_species_data(db, profile) -> dict:

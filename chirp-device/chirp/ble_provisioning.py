@@ -48,7 +48,8 @@ def is_online(timeout: float = 3.0) -> bool:
             ["nmcli", "-t", "-f", "STATE", "general", "status"],
             capture_output=True, text=True, timeout=timeout,
         )
-        return result.returncode == 0 and "connected" in result.stdout.strip().lower()
+        # "disconnected" contains "connected"; "connected (site only)" counts.
+        return result.returncode == 0 and result.stdout.strip().lower().startswith("connected")
     except Exception as e:
         logger.debug("is_online check failed: %s", e)
         return False
@@ -210,7 +211,7 @@ class BleSetupMode:
                 pass
 
 
-def run_setup_if_needed(max_wait_seconds: float = 600.0) -> bool:
+def run_setup_if_needed(max_wait_seconds: float = 1800.0) -> bool:
     """
     Called once at startup, before anything else. If the Pi already has a
     network connection, this is a fast no-op — returns immediately.

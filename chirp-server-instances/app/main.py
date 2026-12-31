@@ -89,6 +89,8 @@ _main_loop = None   # set at startup; used to schedule broadcasts from sync thre
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     log_buffer.install()   # capture all log records into ring buffer
+    from .services import station_updates as _station_updates
+    _station_updates.keep_copies()
 
     # ─── Multi-instance addition (see ARCHITECTURE.md) ─────────────────────
     # Two lines, deliberately: initialize the real registry database, and
@@ -890,10 +892,7 @@ def _is_media_path(path: str) -> bool:
         r"|bridge/"                      # Chirp Network Bridge: own key or one-time code (api/bridges.py)
         r"|overlay/"                     # OBS overlay feed, by its own token (api/outputs.py)
         r"|support/threads"              # support conversations, by each thread's token (api/support.py)
-        r"|devices/[^/]+/(config|heartbeat)"
-        r"|devices/discover"
-        r"|devices/push-credentials"
-        r"|devices/[^/]+/ssh"
+        r"|devices/[^/]+/(config|heartbeat|package/[0-9.]+)$"   # the station's own key
         r"|auth/me/photo/[^/]+"
         r"|logs/server/stream)", path
     ))
@@ -989,7 +988,8 @@ def demo_analyze_ok(ip: str, now: float = None) -> bool:
 
 
 def demo_may_use(method: str, path: str) -> bool:
-    if path.startswith(("/api/v1/admin/", "/api/v1/devices/terminal", "/api/v1/backup")):
+    if path.startswith(("/api/v1/admin/", "/api/v1/devices/terminal", "/api/v1/devices/discover", "/api/v1/stations/find",
+                        "/api/v1/backup")):
         return False
     if method in ("GET", "HEAD", "OPTIONS"):
         return True
@@ -1311,6 +1311,8 @@ app.include_router(_public_share.router, prefix="/api/v1", tags=["shares"])
 app.include_router(_public_share.public_router, tags=["shares"])
 app.include_router(_station_setup.router, prefix="/api/v1", tags=["devices"])
 app.include_router(_station_setup.public_router, tags=["devices"])
+from .api import stations as _stations
+app.include_router(_stations.router, prefix="/api/v1", tags=["devices"])
 from .api import bridges as _bridges
 app.include_router(_bridges.router, prefix="/api/v1", tags=["devices"])
 app.include_router(_bridges.public_router, tags=["devices"])
@@ -1410,7 +1412,8 @@ _ASSET_CACHE = "public, max-age=604800, stale-while-revalidate=86400"
 _WEBSITE_ASSETS = ("about-img/", "badges/", "docs.css", "site.js", "logo.svg", "favicon", "icon-", "lite-icon-",
                    "apple-touch-icon", "llms")
 # One address per page: the .html twins of /about and /apps, and /index.html.
-_CANONICAL_REDIRECTS = {"about.html": "/about", "apps.html": "/apps", "index.html": "/"}
+_CANONICAL_REDIRECTS = {"about.html": "/about", "apps.html": "/apps", "index.html": "/",
+                        **{f"{p}.html": f"/{p}" for p in _website.LEARN_PAGES}}
 
 
 def _indexnow_key() -> str:
@@ -1470,7 +1473,7 @@ def spa_response(full_path: str, request, static_dir: Path):
         from fastapi.responses import RedirectResponse
         q = request.url.query
         return RedirectResponse(_CANONICAL_REDIRECTS[full_path] + (f"?{q}" if q else ""), status_code=301)
-    if full_path.strip("/") in ("about", "apps"):   # public pages (frontend/public/about.html, apps.html)
+    if full_path.strip("/") in ("about", "apps", *_website.LEARN_PAGES):   # public pages (frontend/public/about.html, …)
         full_path = full_path.strip("/") + ".html"
     # Older iOS asks for the "-precomposed" icon name before reading the page.
     if full_path in ("apple-touch-icon-precomposed.png", "apple-touch-icon-120x120.png",

@@ -11,17 +11,16 @@ fs.mkdirSync(OUT, { recursive: true });
 const F = 'node_modules/@fontsource';
 const font = (fam, file, w) => `@font-face{font-family:'${fam}';font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(path.join(F, file)).toString('base64')}) format('woff2')}`;
 const FONTS = font('Lora', 'lora/files/lora-latin-600-normal.woff2', 600) + font('DM Sans', 'dm-sans/files/dm-sans-latin-400-normal.woff2', 400) + font('DM Sans', 'dm-sans/files/dm-sans-latin-500-normal.woff2', 500);
+// [output name, headline, line under it, yellow label, plain screenshot]
 const SHOTS = [
-  ['1-standard.png', 'Your yard, today', 'The latest bird and its song, at a glance.', 'Try the demo · no account needed'],
-  ['2-woodpecker.png', 'See every visitor', 'Swipe from one recording to the next.'],
-  ['3-bluebird.png', 'Meet each bird', 'Photos, songs, range maps and when it visits.'],
-  ['4-owl.png', 'Owls at night, too', 'Chirp listens all night long.'],
-  ['5-spectrogram.png', 'Every call, mapped', 'Spectrograms show who sang, and when.'],
-  ['6-standard-birds.png', 'Every bird, by photo', "Today's birds and how often each one sang."],
-  ['7-life-list.png', 'A life list that builds itself', 'Counts, firsts and streaks for every bird.'],
-  ['8-field-guide.png', "What's around right now", 'Birds likely near you this month, from eBird.'],
-  ['9-live-detect.png', 'Name birds anywhere', 'Live Detect listens through your iPhone.'],
-  ['10-notifications.png', 'Never miss a newcomer', 'New species, watched birds and daily journals.'],
+  ['1-today.png', 'Who came by today?', 'Open the app and find out.', 'Free · try it without an account', 'standard.png'],
+  ['2-recording.png', 'Listen to any of them', 'Chirp keeps the recording, so you can check.', '', 'woodpecker.png'],
+  ['3-owl.png', 'It listens at night too', "You'll be surprised who's out there.", '', 'owl.png'],
+  ['4-bird.png', 'Get to know the regulars', 'Photos, songs, and when each one visits.', '', 'bluebird.png'],
+  ['5-life-list.png', 'Your list fills in by itself', 'Every kind of bird your yard has had.', '', 'life-list.png'],
+  ['6-field-guide.png', 'Who else is around?', "Birds near you this month that you haven't heard yet.", '', 'field-guide.png'],
+  ['7-live-detect.png', 'Works on a walk', 'Hold up your iPhone and it names the birds.', '', 'live-detect.png'],
+  ['8-notifications.png', 'Get told about new birds', "Or only the one you've been waiting for.", '', 'notifications.png'],
 ];
 const html = (img, h, sub, pill) => `<!doctype html><html><head><style>${FONTS}
 *{margin:0;box-sizing:border-box}
@@ -39,15 +38,15 @@ p{font-size:52px;color:rgba(244,239,226,.72);margin-top:30px;text-align:center;p
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1320, height: 2868 }, deviceScaleFactor: 1 });
-  for (const [img, h, sub, pill] of SHOTS) {
+  for (const [out, h, sub, pill, img] of SHOTS) {
     await p.setContent(html(img, h, sub, pill), { waitUntil: 'load' });
     await p.evaluate(async () => {
       await document.fonts.ready
       const h = document.querySelector('h1'); let f = 118
       while (h.scrollWidth > 1200 && f > 80) { f -= 2; h.style.fontSize = f + 'px' }
     });
-    await p.screenshot({ path: path.join(OUT, img) });
-    console.log('ok', img);
+    await p.screenshot({ path: path.join(OUT, out) });
+    console.log('ok', out);
   }
   await b.close();
 })();

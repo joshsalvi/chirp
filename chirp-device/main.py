@@ -2,6 +2,8 @@
 """Chirp Device — Raspberry Pi 5 Bird Call Detection"""
 import argparse, logging, signal, sys, time, os
 
+import chirp_guard   # puts the last version back if an update can't start
+
 # ── Auto-activate venv if not already in one ──────────────────────────────────
 # This lets you run `python main.py` directly without `source venv/bin/activate`.
 # The script re-executes itself under the venv Python when needed.
@@ -293,6 +295,7 @@ def main():
         return
 
     # ── Normal run ────────────────────────────────────────────────────────────
+    chirp_guard.check()
     from chirp.watcher import BirdWatcher
     from chirp.server_sync import ServerSync
     from chirp.tailscale_manager import TailscaleManager
@@ -475,6 +478,9 @@ def main():
         _display_tick = 0
         while watcher.is_running():
             time.sleep(5)
+            if sync.updater and sync.updater.restart_requested:
+                logger.info("Restarting on the updated version")
+                break
             watcher.health_check()
             _display_tick += 1
             if _display_tick % 2 == 0:
@@ -502,6 +508,10 @@ def main():
         sync.stop()
         tailscale.stop()
         watcher.stop()
+        if sync.updater and sync.updater.restart_requested:
+            from chirp.updater import RESTART_CODE
+            logging.shutdown()
+            os._exit(RESTART_CODE)   # systemd (Restart=on-failure) starts the new version
 
 if __name__ == "__main__":
     main()

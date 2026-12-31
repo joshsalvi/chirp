@@ -74,7 +74,7 @@ function JoinForm({ onDone }) {
       await api.instances.join({ invite_code: inviteCode.trim().toUpperCase() })
       onDone()
     } catch (e) {
-      setError(e.message || 'Could not join — check the invite code.')
+      setError(e.message || 'That code didn’t work. Check it and try again.')
     }
     setLoading(false)
   }
@@ -133,7 +133,7 @@ function ImportForm({ onDone }) {
         Every recording, detection, and setting in the file is copied in as-is. Any users already in the file are kept; you're added as this location's admin.
       </p>
       <p className="text-xs" style={{ color: 'var(--pastel-amber)' }}>
-        This only imports the database — audio files and spectrograms are NOT included (a database upload can't carry them). Copy this location's recordings/spectrograms/clips folders over separately on the server, or spectrograms and playback will be unavailable until you do.
+        This brings in the database only. To play the recordings and see their spectrograms, also copy the recordings, spectrograms and clips folders to the server.
       </p>
       {error && <div className="p-3 rounded-xl text-sm" style={{ background: 'rgba(239,68,68,.1)', border: '1px solid rgba(239,68,68,.25)', color: 'var(--pastel-red)' }}>{error}</div>}
       <button type="submit" disabled={loading} className="btn-primary w-full" style={{ padding: '11px 18px' }}>
