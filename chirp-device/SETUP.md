@@ -555,6 +555,7 @@ Let Chirp do it: open **Devices → Add a station** and pick what you're startin
 
 - **A new Pi and a blank card.** Chirp makes two files for the memory card. The Pi installs everything when you switch it on.
 - **A Pi that's already on this network.** Pick it, sign in to it once, and the server installs Chirp over SSH. For a server at home.
+- **A Pi near a station you already have.** That station finds it and installs Chirp, so it works from ourchirp.com too. Needs a station on 1.6.0 or newer.
 - **A station with no Wi-Fi.** Send it your Wi-Fi over Bluetooth.
 - **One command.** Paste it into a terminal on the Pi. Works with any server.
 

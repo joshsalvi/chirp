@@ -599,6 +599,12 @@ Open **Devices → Add a station** and pick what you're starting with:
   signs in over SSH with the password you type, and installs the station software.
   It doesn't keep the password. On a server with several sites, only the server's
   admin can do this.
+- **A Pi near a station you already have.** That station (1.6.0 or newer) looks
+  for Raspberry Pis on its network, signs in over SSH and installs Chirp. For
+  servers that can't reach your home network, such as ourchirp.com. The password
+  is encrypted in your browser with a key the station makes for that one sign-in
+  (RSA-OAEP), so the server can't read it. The page has to be open over https.
+  Turn it off on a station with `setup_helper: {enabled: false}` in `config.yaml`.
 - **A Chirp station with no Wi-Fi.** Sends it your network over Bluetooth.
 - **One command.** Works with any server; paste it on the Pi within 24 hours.
 

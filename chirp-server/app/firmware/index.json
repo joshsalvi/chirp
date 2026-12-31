@@ -1,5 +1,17 @@
 [
  {
+  "version": "1.6.0",
+  "file": "chirp-device-1.6.0.tar.gz",
+  "sha256": "8bf1088aa2a3b3a09e1e46d1635934cdbd0f3c1076719ad5697e8699990d04f9",
+  "size": 232927,
+  "date": "2026-12-31",
+  "title": "Sets up other stations",
+  "notes": [
+   "Finds Raspberry Pis on its network when an admin asks, and installs Chirp on the one they pick.",
+   "Turn it off with setup_helper: {enabled: false} in config.yaml."
+  ]
+ },
+ {
   "version": "1.5.0",
   "file": "chirp-device-1.5.0.tar.gz",
   "sha256": "81f6b0313cb08930b1880d4f5a3df7b437e2d245f04cf9f821c4ae8a99c8ce1d",

@@ -1,3 +1,15 @@
+## 0.9.1.a — 2026-12-31 — FEATURE — A station can set up the next one
+
+- Add a station has a new way: a station you already have finds a new Raspberry Pi on its network, signs in once and installs Chirp. It works from ourchirp.com, with nothing to open on your router.
+- The new Pi's password is encrypted in your browser for that station. The server passes it along and can't read it.
+- Guides on the Learn page are cards now, with reading times, so it's clear they're links.
+- Website pictures are sent with the right file type.
+
+## 1.6.0 (chirp-device) — 2026-12-31 — FEATURE — Sets up other stations
+
+- Finds Raspberry Pis on its network when an admin asks, and installs Chirp on the one they pick.
+- Turn it off with setup_helper: {enabled: false} in config.yaml.
+
 ## 0.9.0.c — 2026-12-31 — CRITICAL — Website pages that work at any address
 
 - ourchirp.com pages opened with a doubled slash (ourchirp.com//about) had no pictures and broken links. The address is now corrected, and every page's links work wherever it's opened.

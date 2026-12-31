@@ -161,3 +161,80 @@ def test_reads_the_setup_log():
     assert (job["step"], job["label"]) == (2, "Installing (10-20 minutes)")
     si.read_log(job, "== 4/4 Starting the station\nThe service didn't start.\nCHIRP-FAILED\n")
     assert job["state"] == "failed" and job["error"] == "The service didn't start."
+
+
+# ── A new Pi set up through a station on the same network ───────────────────
+SECRET = "A" * 344
+
+
+def _answer(client, did, key, task, **body):
+    return client.post(f"/api/v1/devices/{did}/task/{task}", json=body, headers={"X-API-Key": key})
+
+
+def _keys(client):
+    return {k["id"] for k in client.get("/api/v1/settings/device-keys").json()}
+
+
+def _task(client, did, key):
+    r = client.post(f"/api/v1/devices/{did}/heartbeat", json={"config_applied_version": 0, "device_version": "1.6.0"}, headers={"X-API-Key": key})
+    return r.json()["task"]
+
+
+def test_only_new_enough_stations_help(client, pi):
+    did, key, beat = pi
+    beat(device_version="1.5.0")
+    assert client.get("/api/v1/stations/network").json()["helpers"] == []
+    assert client.post(f"/api/v1/stations/{did}/find").status_code == 409
+    beat(device_version="1.6.0")
+    assert [h["id"] for h in client.get("/api/v1/stations/network").json()["helpers"]] == [did]
+
+
+def test_setup_through_a_station(client, pi):
+    did, key, _ = pi
+    assert _task(client, did, key) is None
+    find = client.post(f"/api/v1/stations/{did}/find").json()
+    sent = _task(client, did, key)
+    assert sent == {"id": find["id"], "kind": "find"} and _task(client, did, key) == sent      # until it's answered
+    assert _answer(client, did, "wrong", find["id"], state="done").status_code == 401
+    _answer(client, did, key, find["id"], state="done", public_key="PUB", found=[{"ip": "192.168.1.60", "hostname": "raspberrypi", "ssh": True}])
+    t = client.get(f"/api/v1/stations/tasks/{find['id']}").json()
+    assert t["state"] == "done" and t["public_key"] == "PUB" and t["found"][0]["ip"] == "192.168.1.60"
+    assert _task(client, did, key) is None
+
+    before = _keys(client)
+    body = {"ip": "192.168.1.60", "username": "pi", "secret": SECRET, "name": "Garden"}
+    assert client.post(f"/api/v1/stations/{did}/install", json={**body, "ip": "8.8.8.8"}).status_code == 400
+    assert client.post(f"/api/v1/stations/{did}/install", json={**body, "secret": "plain password"}).status_code == 400
+    j = client.post(f"/api/v1/stations/{did}/install", json=body).json()
+    assert "secret" not in j and "files" not in j and j["key_id"] in _keys(client) - before
+    sent = _task(client, did, key)
+    assert sent["secret"] == SECRET and set(sent["files"]) == {"run.sh", "start.sh"}
+    assert client.post(f"/api/v1/stations/{did}/find").status_code == 409                       # one at a time
+    _answer(client, did, key, j["id"], state="running", started=True, log="== 2/4 Installing (10-20 minutes)\n")
+    t = client.get(f"/api/v1/stations/tasks/{j['id']}").json()
+    assert (t["state"], t["step"], t["label"]) == ("running", 2, "Installing (10-20 minutes)")
+    from app.services import station_helper
+    assert station_helper._tasks[j["id"]]["send"] == {}                                         # the secret is gone
+    _answer(client, did, key, j["id"], state="running", started=True, log="== 4/4 Starting the station\nCHIRP-DONE\n")
+    assert client.get(f"/api/v1/stations/tasks/{j['id']}").json()["state"] == "done"
+    assert j["key_id"] in _keys(client)
+
+
+def test_a_wrong_password_leaves_no_key_behind(client, pi):
+    did, key, _ = pi
+    _task(client, did, key)
+    before = _keys(client)
+    j = client.post(f"/api/v1/stations/{did}/install", json={"ip": "192.168.1.60", "username": "pi", "secret": SECRET}).json()
+    _answer(client, did, key, j["id"], state="failed", error="The Pi didn't accept that username and password.")
+    t = client.get(f"/api/v1/stations/tasks/{j['id']}").json()
+    assert t["state"] == "failed" and "didn't accept" in t["error"] and _keys(client) == before
+
+
+def test_a_silent_station_is_reported(client, pi):
+    from app.services import station_helper
+    did, key, _ = pi
+    _task(client, did, key)
+    t = client.post(f"/api/v1/stations/{did}/find").json()
+    station_helper._tasks[t["id"]]["asked"] -= station_helper.ANSWER_SECONDS + 1
+    assert _task(client, did, key) is None
+    assert "didn't answer" in client.get(f"/api/v1/stations/tasks/{t['id']}").json()["error"]

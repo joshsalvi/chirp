@@ -648,3 +648,9 @@ respeaker:
   led_color_idle: [0, 0, 0]   # RGB idle color (0,0,0 = off)
   led_color_detection: [0, 200, 80]   # RGB flash color on detection
   led_flash_seconds: 3.0      # How long to flash LEDs after detection
+
+# ── Helping to set up other stations ─────────────────────────────────────────
+# Lets an admin use this station to find a new Raspberry Pi on the same
+# network and install Chirp on it (Devices, Add a station).
+setup_helper:
+  enabled: true

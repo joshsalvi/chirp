@@ -45,7 +45,7 @@ const SECTIONS = [
       </P>
       <Rows items={[
         { name: 'A new Pi and a blank card', text: 'Chirp makes two small files for the memory card, with your Wi-Fi in them. Copy them over, switch the Pi on, and it installs everything and shows up here. No keyboard or screen.' },
-        { name: 'A Pi that\'s already on your network', text: 'Pick it from the list, sign in to it once, and Chirp installs itself. This needs a Chirp server at home, on the same network as the Pi.' },
+        { name: 'A Pi that\'s already on your network', text: 'Pick it from the list, sign in to it once, and Chirp installs itself. You need a Chirp server at home, or a station that’s already running on the same network.' },
         { name: 'A station that lost its Wi-Fi', text: 'New router or new password? Stand next to the station and give it the new one over Bluetooth.' },
         { name: 'One command', text: 'Happy in a terminal? Paste a single line on the Pi.', to: '/devices', link: 'Add a station' },
       ]}/>

@@ -70,6 +70,15 @@ def renew(db, key_id: Optional[str]) -> Optional[dict]:
     return out
 
 
+def forget(db, key_id: str) -> None:
+    """Removes a new key that no station ever used."""
+    from ..models import AppSettings
+    s = db.query(AppSettings).first()
+    if s:
+        s.device_api_keys = [k for k in s.device_api_keys or [] if k.get("id") != key_id]
+        db.commit()
+
+
 def _live(entry: dict) -> bool:
     try:
         from datetime import datetime

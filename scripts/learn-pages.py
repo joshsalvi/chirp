@@ -7,7 +7,7 @@ Writes learn.html and learn/*.html. Run it before site-nav.py and
 seo-pages.py, which add the menu, titles and structured data. The pages live
 one folder down, so every address here starts with a slash.
 """
-import json
+import re
 import sys
 from pathlib import Path
 
@@ -61,7 +61,7 @@ ARTICLES = [
 <table class="stack">
 <tr><th>You have</th><th>What happens</th><th>How hard</th></tr>
 <tr><td>A new Pi and a blank card</td><td>Chirp makes two files for the card with your Wi-Fi in them. Copy them over, plug in, and wait.</td><td>Easy, if you've ever copied files to a USB stick</td></tr>
-<tr><td>A Pi that's already running</td><td>With a Chirp server at home, pick the Pi from a list and type its password once.</td><td>Easy</td></tr>
+<tr><td>A Pi that's already running</td><td>Pick the Pi from a list and type its password once. You need a Chirp server at home, or a station that's already running on the same network.</td><td>Easy</td></tr>
 <tr><td>A Pi and a terminal</td><td>Paste one line. It works with our server or yours.</td><td>Fine if you've used a command line before</td></tr>
 </table>
 <p>In Chirp, open <b>Devices</b>, choose <b>Add a station</b>, and it walks you through whichever one you pick. Installing takes 10 to 20 minutes and you don't have to watch it. After that the station updates itself if you want it to.</p>
@@ -331,10 +331,17 @@ CSS = """
   .learn figcaption { color: var(--ink3); font-size: 14.5px; margin: 10px auto 0; max-width: 520px; text-align: center; }
   .learn .flow { display: block; width: 100%; height: auto; margin: 18px 0; }
   .learn .next { display: flex; flex-wrap: wrap; gap: 12px; margin: 44px 0 0; padding-top: 26px; border-top: 1px solid var(--line); }
-  .learn .more-list { list-style: none; padding: 0; margin: 8px 0 0; }
-  .learn .more-list li { padding: 14px 0; border-bottom: 1px solid var(--line); margin: 0; }
-  .learn .more-list a { font: 600 19px/1.3 var(--serif); color: var(--ink); }
-  .learn .more-list p { margin: 4px 0 0; font-size: 15.5px; }
+  .learn .more-list { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 12px; }
+  .learn .more-list li { margin: 0; }
+  .learn .more-list a { display: grid; grid-template-columns: 1fr auto; gap: 4px 18px; align-items: center; padding: 18px 20px; text-decoration: none;
+                        background: #13261a; border: 1px solid rgba(245,239,230,.14); border-radius: 18px; transition: border-color .15s, background .15s; }
+  .learn .more-list .t { font: 600 20px/1.3 var(--serif); color: #fbbf24; text-decoration: underline; text-decoration-color: rgba(251,191,36,.4); text-underline-offset: 4px; }
+  .learn .more-list .d { grid-column: 1; font-size: 15.5px; line-height: 1.5; color: var(--ink2); }
+  .learn .more-list .go { grid-column: 2; grid-row: 1 / span 2; font-size: 14.5px; font-weight: 600; color: #f5efe6; white-space: nowrap; }
+  .learn .more-list a:hover, .learn .more-list a:focus-visible { background: #1a3323; border-color: rgba(251,191,36,.6); }
+  .learn .more-list a:hover .t { text-decoration-color: currentColor; }
+  .learn .more-list a:focus-visible { outline: 2px solid #fbbf24; outline-offset: 3px; }
+  @media (max-width: 560px) { .learn .more-list a { grid-template-columns: 1fr; } .learn .more-list .go { grid-column: 1; grid-row: auto; margin-top: 6px; } }
 """
 FOOT = """<footer><div class="bar"><span>© 2026 Joshua Salvi · Chirp Bird Monitor</span><span class="links"><a href="/about">About</a><a href="/learn">Learn</a><a href="/setup.html">Setup guide</a><a href="/guide.html">User guide</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/support.html">Support</a><a href="https://github.com/joshsalvi/chirp" target="_blank" rel="noopener">GitHub</a><a href="/privacy.html">Privacy</a></span></div></footer>
 <script src="/site.js?v=%s" defer></script>""" % VERSION
@@ -365,8 +372,14 @@ def page(title, body):
 """
 
 
+def minutes(a):
+    return max(1, round(len(re.sub(r"<[^>]+>", " ", a["body"]).split()) / 220))
+
+
 def row(a):
-    return f'<li><a href="/learn/{a["slug"]}">{a["title"]}</a><p>{a["card"]}</p></li>'
+    """The whole card is the link."""
+    return (f'<li><a href="/learn/{a["slug"]}"><span class="t">{a["title"]}</span><span class="d">{a["card"]}</span>'
+            f'<span class="go">{minutes(a)} min read →</span></a></li>')
 
 
 def main(public):

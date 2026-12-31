@@ -425,6 +425,9 @@ class ServerSync:
         if self.enabled and self.server_url and self.api_key:
             from .updater import Updater
             self.updater = Updater(self.server_url, self.api_key, lambda: self._device_id, self.VERSION)
+        from .setup_helper import SetupHelper
+        self.helper = SetupHelper(self._report_task, _get_local_lan_ip,
+                                  enabled=(config.get("setup_helper") or {}).get("enabled", True) is not False)
 
         # Hardware info (gathered once at startup)
         self._platform = _get_platform_info()
@@ -514,7 +517,7 @@ class ServerSync:
         while not self._stop_event.is_set():
             now = time.monotonic()
 
-            if now - last_heartbeat >= self.HEARTBEAT_INTERVAL:
+            if now - last_heartbeat >= (5 if self.helper.in_a_hurry() else self.HEARTBEAT_INTERVAL):
                 config_update_available = self._heartbeat()
                 if self.updater:
                     self.updater.check_reached()
@@ -660,6 +663,7 @@ class ServerSync:
                 if self.updater:
                     self.updater.heartbeat_ok()
                     self.updater.offer(data.get("update"))
+                self.helper.take(data.get("task"))
                 return data.get("config_update_available", False)
             else:
                 logger.debug("Heartbeat HTTP %d", resp.status_code)
@@ -667,6 +671,21 @@ class ServerSync:
         except Exception as e:
             logger.debug("Heartbeat error: %s", e)
             return False
+
+    def _report_task(self, task_id: str, body: dict) -> bool:
+        """What setup_helper.py found or did, for the Devices page."""
+        import requests
+        for wait in (0, 2, 6):
+            if self._stop_event.wait(wait):
+                return False
+            try:
+                r = requests.post(f"{self.server_url}/api/v1/devices/{self._device_id}/task/{task_id}", json=body,
+                                  headers={"X-API-Key": self.api_key}, timeout=15, verify=_ca_bundle())
+                if r.status_code < 500:
+                    return r.ok
+            except Exception as e:
+                logger.debug("Task report error: %s", e)
+        return False
 
     # ── Config fetch + apply ───────────────────────────────────────────────────
 

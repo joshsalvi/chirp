@@ -3,6 +3,7 @@ import { Check, CheckCircle2, ChevronLeft, ChevronRight, Copy, Download, Loader2
 import { api } from '../lib/api'
 import { hapticEvent } from '../lib/haptics'
 import { hostnameFrom, networkConfig, okUsername, save, userData } from '../lib/setupCard'
+import { canSeal, seal } from '../lib/seal'
 import BleDeviceSetup from './BleDeviceSetup'
 
 const origin = () => /^https?:$/.test(window.location.protocol) ? window.location.origin : undefined
@@ -130,7 +131,51 @@ function CardSetup({ onAdded }) {
 }
 
 // ── A Pi that's already on the network ──────────────────────────────────────
-function NetworkSetup({ onAdded }) {
+// The server does it itself, or asks a station on that network (`helpers`).
+const here = {
+  look: () => api.stations.find(),
+  install: (f) => api.stations.install({ ...f, server_url: origin() }),
+  status: (id) => api.stations.installStatus(id),
+}
+const pause = (ms) => new Promise(r => setTimeout(r, ms))
+function through(station) {
+  let key = null
+  return {
+    look: async () => {
+      let t = await api.stations.findThrough(station.id)
+      while (t.state === 'waiting' || t.state === 'running') { await pause(2500); t = await api.stations.task(t.id) }
+      if (t.state !== 'done') throw new Error(t.error || `${station.name} couldn’t look.`)
+      key = t.public_key
+      return t.found
+    },
+    install: async ({ password, ...f }) => {
+      if (!key) throw new Error('Look for the Pi again first.')
+      const secret = await seal(key, password)
+      key = null   // each key is for one sign-in
+      return api.stations.installThrough(station.id, { ...f, secret, server_url: origin() })
+    },
+    status: (id) => api.stations.task(id),
+  }
+}
+
+function HelperSetup({ onAdded, helpers }) {
+  const [id, setId] = useState(helpers[0].id)
+  const station = helpers.find(h => h.id === id) || helpers[0]
+  return (
+    <>
+      {helpers.length > 1 && (
+        <label className="block"><span className="block text-xs text-gray-400 mb-1">Which station is on the same network as the new Pi?</span>
+          <select className="input w-full" value={id} onChange={e => setId(e.target.value)}>{helpers.map(h => <option key={h.id} value={h.id}>{h.name}</option>)}</select>
+        </label>
+      )}
+      <NetworkSetup key={station.id} station={station} onAdded={onAdded}/>
+    </>
+  )
+}
+
+function NetworkSetup({ onAdded, station }) {
+  const way = useRef(null)
+  if (!way.current) way.current = station ? through(station) : here
   const [found, setFound] = useState(null)
   const [looking, setLooking] = useState(false)
   const [f, setF] = useState({ ip: '', username: '', password: '', name: 'Garden Pi' })
@@ -142,13 +187,13 @@ function NetworkSetup({ onAdded }) {
 
   const look = async () => {
     setLooking(true); setError(null)
-    try { setFound(await api.stations.find()) } catch (e) { setError(e.message) } finally { setLooking(false) }
+    try { setFound(await way.current.look()) } catch (e) { setError(e.message) } finally { setLooking(false) }
   }
   useEffect(() => { look() }, [])   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!job || job.state !== 'running') return
     const t = setTimeout(async () => {
-      try { const j = await api.stations.installStatus(job.id); setJob(x => ({ ...x, ...j })) } catch { setJob(x => ({ ...x })) }
+      try { const j = await way.current.status(job.id); setJob(x => ({ ...x, ...j })) } catch { setJob(x => ({ ...x })) }
     }, 4000)
     return () => clearTimeout(t)
   }, [job])
@@ -156,10 +201,12 @@ function NetworkSetup({ onAdded }) {
     setBusy(true); setError(null)
     try {
       await remember()
-      setJob(await api.stations.install({ ...f, name: f.name.trim() || 'Station', server_url: origin() }))
+      setJob(await way.current.install({ ...f, name: f.name.trim() || 'Station' }))
       setF(x => ({ ...x, password: '' }))
-    } catch (e) { setError(e.message) } finally { setBusy(false) }
+    } catch (e) { setError(e.message); if (station) setFound(null) } finally { setBusy(false) }
   }
+  // A station's key is good for one sign-in, so trying again starts with a new look.
+  const again = () => { setJob(null); if (station) look() }
   if (job) {
     const pct = job.state === 'done' ? 100 : Math.max(4, ((job.step - 0.5) / job.steps) * 100)
     return (
@@ -171,7 +218,7 @@ function NetworkSetup({ onAdded }) {
         {job.state === 'running' && <Busy>{job.label}. You can close this; it keeps going on the Pi.</Busy>}
         {job.state === 'done' && <Arrival made={job} state={state} waiting="Installed. Waiting for its first check-in…"/>}
         {job.state === 'unknown' && <><p className="text-amber-300">{job.error}</p><Arrival made={job} state={state} waiting="Waiting for its first check-in…"/></>}
-        {job.state === 'failed' && <><Problem>{job.error}</Problem><button className="btn-secondary" onClick={() => setJob(null)}>Try again</button></>}
+        {job.state === 'failed' && <><Problem>{job.error}</Problem><button className="btn-secondary" onClick={again}>Try again</button></>}
         {job.lines?.length > 0 && job.state !== 'done' && (
           <details className="text-xs"><summary className="cursor-pointer text-gray-500">What it's doing</summary>
             <pre className="mt-2 p-3 rounded-lg bg-surface-900 overflow-x-auto text-[11px]">{job.lines.join('\n')}</pre></details>
@@ -183,7 +230,7 @@ function NetworkSetup({ onAdded }) {
     <ol className="space-y-5">
       <Step n={1} title="Pick the Pi" done={!!f.ip}>
         <p>It needs Raspberry Pi OS (64-bit) with SSH turned on. Plug in the microphone first.</p>
-        {looking ? <Busy>Looking on this network…</Busy> : (
+        {looking ? <Busy>{station ? `${station.name} is looking. This takes up to a minute.` : 'Looking on this network…'}</Busy> : (
           <div className="space-y-1.5">
             {(found || []).map(d => (
               <button key={d.ip} type="button" disabled={!!d.station || !d.ssh} aria-pressed={f.ip === d.ip} onClick={() => setF(x => ({ ...x, ip: d.ip }))}
@@ -204,10 +251,10 @@ function NetworkSetup({ onAdded }) {
           <Field label="Password on the Pi" type="password" value={f.password} onChange={set('password')} autoComplete="off"/>
           <Field label="Station name" value={f.name} onChange={set('name')} maxLength={60}/>
         </div>
-        <p className="text-xs text-gray-500">The ones you chose when you wrote the SD card. Chirp uses the password for this setup and doesn't keep it.</p>
+        <p className="text-xs text-gray-500">The ones you chose when you wrote the SD card. {station ? `Your browser locks the password so that only ${station.name} can open it, and it isn’t kept.` : "Chirp uses the password for this setup and doesn't keep it."}</p>
       </Step>
       <li className="pl-9 space-y-2">
-        <button className="btn-primary flex items-center gap-1.5" onClick={install} disabled={busy || !f.ip || !f.username || !f.password}>
+        <button className="btn-primary flex items-center gap-1.5" onClick={install} disabled={busy || looking || !f.ip || !f.username || !f.password}>
           {busy ? <Loader2 size={14} className="animate-spin"/> : <Download size={14}/>} Install Chirp on it
         </button>
         <Problem>{error}</Problem>
@@ -269,6 +316,7 @@ export function Command({ text, expires }) {
 const WAYS = {
   card: { icon: MemoryStick, title: 'A new Pi and a blank SD card', text: 'Chirp makes two files for the card. The Pi does the rest when you switch it on.', View: CardSetup },
   network: { icon: Network, title: "A Pi that's already on this network", text: 'Pick it from a list, sign in once, and Chirp installs everything.', View: NetworkSetup },
+  helper: { icon: Network, title: 'A Pi near a station you already have', text: 'Your station finds it, signs in once and installs Chirp.', View: HelperSetup },
   bluetooth: { icon: Bluetooth, title: 'A Chirp station with no Wi-Fi', text: 'Give it your Wi-Fi over Bluetooth, for a new network or a changed password.', View: BleDeviceSetup },
   command: { icon: Terminal, title: 'A Pi that already runs Raspberry Pi OS', text: 'Paste one line into its terminal. Works from anywhere.', View: CommandSetup },
 }
@@ -276,21 +324,22 @@ const WAYS = {
 export default function PiSetup({ onAdded, onManualKey }) {
   const [way, setWay] = useState(null)
   const [network, setNetwork] = useState(null)
-  useEffect(() => { api.stations.network().then(r => setNetwork(!!r.available)).catch(() => {}) }, [])
+  const [helpers, setHelpers] = useState([])
+  useEffect(() => { api.stations.network().then(r => { setNetwork(!!r.available); setHelpers(canSeal() ? r.helpers || [] : []) }).catch(() => {}) }, [])
   if (way) {
     const { View, title } = WAYS[way]
     return (
       <div className="p-5 space-y-4">
         <button type="button" onClick={() => setWay(null)} className="text-xs text-gray-400 hover:text-gray-200 flex items-center gap-1"><ChevronLeft size={13}/> Other ways</button>
         <h3 className="text-sm font-semibold text-gray-200">{title}</h3>
-        <View onAdded={onAdded}/>
+        <View onAdded={onAdded} helpers={helpers}/>
       </div>
     )
   }
   return (
     <div className="p-5 space-y-2.5">
       <p className="text-sm text-gray-400 pb-1">What are you starting with?</p>
-      {Object.entries(WAYS).filter(([k]) => k !== 'network' || network).map(([k, w]) => (
+      {Object.entries(WAYS).filter(([k]) => k === 'network' ? network : k === 'helper' ? helpers.length > 0 : true).map(([k, w]) => (
         <button key={k} type="button" onClick={() => setWay(k)} className="w-full text-left rounded-xl border border-surface-600 hover:border-chirp-600 px-4 py-3 flex items-center gap-3 transition-colors">
           <w.icon size={18} className="text-chirp-400 flex-shrink-0"/>
           <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-gray-200">{w.title}</span><span className="block text-xs text-gray-400 mt-0.5">{w.text}</span></span>

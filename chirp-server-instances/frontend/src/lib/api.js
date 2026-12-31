@@ -715,6 +715,10 @@ export const api = {
     find: () => request('/stations/find'),
     install: (body) => request('/stations/install', { method: 'POST', body: JSON.stringify(body) }),
     installStatus: (job) => request(`/stations/install/${job}`),
+    // Through a station on the same network as the new Pi.
+    findThrough: (id) => request(`/stations/${id}/find`, { method: 'POST' }),
+    installThrough: (id, body) => request(`/stations/${id}/install`, { method: 'POST', body: JSON.stringify(body) }),
+    task: (id) => request(`/stations/tasks/${id}`),
     updates: () => request('/stations/updates'),
     update: (id, version, serverUrl) => request(`/stations/${id}/update`, { method: 'POST', body: JSON.stringify({ version, server_url: serverUrl }) }),
     autoUpdate: (id, enabled) => request(`/stations/${id}/auto-update`, { method: 'PUT', body: JSON.stringify({ enabled }) }),

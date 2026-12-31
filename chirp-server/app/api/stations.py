@@ -6,6 +6,10 @@ roll back the ones that are running.
   GET  /stations/find               Pis on this network
   POST /stations/install            sign in to one and install Chirp
   GET  /stations/install/{job}      how that's going
+  POST /stations/{id}/find          Pis on that station's network
+  POST /stations/{id}/install       set one of them up, through that station
+  GET  /stations/tasks/{task}       how either is going
+  POST /devices/{id}/task/{task}    the station's answer, with its own key
   GET  /stations/updates            per station: version, what's available, status
   POST /stations/{id}/update        install a version (newest by default; an older one rolls back)
   PUT  /stations/{id}/auto-update   on or off
@@ -23,7 +27,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import AppSettings, Device
-from ..services import station_install, station_setup, station_updates
+from ..services import station_helper, station_install, station_setup, station_updates
 from .auth import get_current_user, who_is
 
 logger = logging.getLogger("chirp.stations")
@@ -58,8 +62,10 @@ def _private(host: str) -> str:
 
 
 @router.get("/stations/network")
-def network(request: Request, user=Depends(get_current_user)):
-    return {"available": who_is(request, user)[1] and _runs_the_server(request)}
+def network(request: Request, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    admin = who_is(request, user)[1]
+    helpers = [{"id": d.id, "name": d.name} for d in db.query(Device).order_by(Device.name).all() if station_helper.can_help(d)] if admin else []
+    return {"available": admin and _runs_the_server(request), "helpers": helpers}
 
 
 @router.get("/stations/find")
@@ -106,6 +112,79 @@ def install_status(job: str, _=Depends(may_use_network)):
     if not j:
         raise HTTPException(404, "That setup isn't being followed any more. If it finished, the station is in the list.")
     return j
+
+
+# ── Through a station that's on the same network ─────────────────────────────
+def _helper(db, device_id: str) -> Device:
+    d = _device(db, device_id)
+    if not station_helper.can_help(d):
+        raise HTTPException(409, f"{d.name} can't do this right now. It has to be online and on version {station_helper.FIRST_HELPING} or newer.")
+    busy = station_helper.installing(d.id)
+    if busy:
+        raise HTTPException(409, f"{d.name} is still setting up {busy['name']}. Try again when that's done.")
+    return d
+
+
+@router.post("/stations/{device_id}/find", status_code=202)
+def find_through(device_id: str, request: Request, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    _admin(request, user)
+    return station_helper.public(station_helper.find(_helper(db, device_id)))
+
+
+class InstallThroughIn(BaseModel):
+    ip: str
+    username: str
+    secret: str            # the password, encrypted in the browser for that station
+    name: Optional[str] = None
+    server_url: Optional[str] = None
+
+
+@router.post("/stations/{device_id}/install", status_code=202)
+def install_through(device_id: str, body: InstallThroughIn, request: Request, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    _admin(request, user)
+    from .station_setup import _origin
+    d, host = _helper(db, device_id), _private(body.ip)
+    if not body.username.strip() or not 300 < len(body.secret) < 800:
+        raise HTTPException(400, "Enter the username and password you set for the Pi.")
+    server = _origin(request, body.server_url)
+    entry = station_setup.create(db, body.name or "Station")
+    return station_helper.public(station_helper.install(d, host, body.username.strip(), body.secret, station_setup.script(server, entry), entry))
+
+
+@router.get("/stations/tasks/{task_id}")
+def task_status(task_id: str, request: Request, db: Session = Depends(get_db), user=Depends(get_current_user)):
+    _admin(request, user)
+    t = station_helper.get(task_id)
+    if not t or not db.query(Device.id).filter(Device.id == t["device_id"]).first():
+        raise HTTPException(404, "That setup isn't being followed any more. If it finished, the station is in the list.")
+    out = station_helper.public(t)
+    if t["kind"] == "find":
+        mine = {d.ip_address: d.name for d in db.query(Device).filter(Device.ip_address.isnot(None)).all()}
+        out["found"] = sorted(({**f, "chirp": False, "station": mine.get(f["ip"])} for f in t["found"]),
+                              key=lambda x: (bool(x["station"]), not x["ssh"], ipaddress.ip_address(x["ip"]) if _is_ip(x["ip"]) else ipaddress.ip_address("0.0.0.0")))
+    return out
+
+
+def _is_ip(v: str) -> bool:
+    try:
+        return ipaddress.ip_address(v).version == 4
+    except ValueError:
+        return False
+
+
+@router.post("/devices/{device_id}/task/{task_id}")
+def task_answer(device_id: str, task_id: str, body: dict, db: Session = Depends(get_db), x_api_key: Optional[str] = Header(None, alias="X-API-Key")):
+    from .devices import _get_device_auth
+    if not x_api_key:
+        raise HTTPException(401, "Missing X-API-Key")
+    _get_device_auth(device_id, db, x_api_key)
+    t = station_helper.get(task_id)
+    if not t or t["device_id"] != device_id:
+        raise HTTPException(404, "No such task.")
+    station_helper.answer(t, body)
+    if t["kind"] == "install" and t["state"] == "failed" and not t["started"]:
+        station_setup.forget(db, t["key_id"])   # nothing was installed with it
+    return {"ok": True}
 
 
 # ── Updates ──────────────────────────────────────────────────────────────────

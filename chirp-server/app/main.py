@@ -686,7 +686,7 @@ def _is_media_path(path: str) -> bool:
         r"|bridge/"                      # Chirp Network Bridge: own key or one-time code (api/bridges.py)
         r"|overlay/"                     # OBS overlay feed, by its own token (api/outputs.py)
         r"|support/threads"              # support conversations, by each thread's token (api/support.py)
-        r"|devices/[^/]+/(config|heartbeat|package/[0-9.]+)$"   # the station's own key
+        r"|devices/[^/]+/(config|heartbeat|package/[0-9.]+|task/[0-9a-f]+)$"   # the station's own key
         r"|auth/me/photo/[^/]+"
         r"|logs/server/stream)", path
     ))
@@ -1135,6 +1135,8 @@ async def websocket_endpoint(websocket: WebSocket):
 
 
 STATIC_DIR = Path(__file__).parent / "static"
+import mimetypes as _mimetypes  # noqa: E402
+_mimetypes.add_type("image/webp", ".webp")   # the container's own list lacks it
 from fastapi.responses import PlainTextResponse  # noqa: E402
 from . import security as _security  # noqa: E402
 

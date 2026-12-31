@@ -481,6 +481,7 @@ def device_heartbeat(
     if station_updates.is_station(device):
         tz = db.query(AppSettings.timezone).filter(AppSettings.id == 1).scalar() if device.auto_update else None
         update = station_updates.offer(device, tz)
+    from ..services import station_helper
 
     # Determine the best IP to store for this device.
     #
@@ -557,6 +558,7 @@ def device_heartbeat(
         "config_update_available": config_update_available,
         "config_version": device.config_version,
         "update": update,
+        "task": station_helper.for_station(device.id),
     }
 
 
@@ -1310,6 +1312,7 @@ def discover_devices(timeout: float = 8.0, db: Session = Depends(get_db), _=Depe
         # Raspberry Pi 5 (BCM2712 — new OUI ranges)
         "d8:3a:dd",
         "2c:cf:67",
+        "88:a2:9e",
         "e4:5f:01",
         # Raspberry Pi Compute Modules
         "b8:27:eb",

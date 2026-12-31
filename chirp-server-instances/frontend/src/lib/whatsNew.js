@@ -18,7 +18,7 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.9.0.c',
+  version: '0.9.1.a',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
   popup: '0.9.0.a',
@@ -41,6 +41,7 @@ export const WHATS_NEW = {
     ],
   },
   recent: [
+    { version: '0.9.1.a', summary: 'A station you already have can find a new Raspberry Pi on its network and set it up for you.' },
     { version: '0.9.0.c', summary: 'Website pages load properly at any address, and clearer steps for connecting a Pi to ourchirp.com.' },
     { version: '0.9.0.b', summary: 'The journal and the notes on bird pages sound more like a person wrote them.' },
     { version: '0.9.0.a', summary: 'Chirp sets up and updates your Raspberry Pi stations, pages open faster, and Settings search finds everything.' },
@@ -68,7 +69,8 @@ export const ERA_SUMMARIES = {
 }
 
 export const GROUP_SUMMARIES = {
-  '0.9.0': 'Guided Raspberry Pi setup, station updates from the server, faster pages and a better Settings search.',
+  '0.9.1': 'A station you already have can set up the next one.',
+  '0.9.0': 'Chirp sets up and updates your Raspberry Pi stations, pages open faster, Settings search finds everything, and the wording is plainer.',
   '0.8.1': 'Sharing to BirdWeather, importing from BirdNET-Go, and setup commands for every system.',
   '0.8.0': 'About 3,000 more birds, reported only where they occur.',
   '0.7.1': 'Google Perch v2 as a choice of detection model, and corrected species counts.',
