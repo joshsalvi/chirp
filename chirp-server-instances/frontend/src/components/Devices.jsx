@@ -1586,7 +1586,7 @@ function DevicesInner() {
                   Haikubox heard, and the Haikubox shows up here as a station.
                 </p>
                 <p className="text-gray-500 text-xs">
-                  Haikubox shares the last 24 hours only, without sound. The data is for non-commercial use
+                  Haikubox shares the last 24 hours only, without sound. The data are for non-commercial use
                   (CC BY-NC-SA 4.0).
                 </p>
               </>

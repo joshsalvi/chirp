@@ -20,11 +20,11 @@ _FOCUS_ANGLES = [
     "This time: one of today's birds, with one thing about it most people don't know.",
     "This time: the weather, and which birds were busy or quiet in it.",
     "This time: the bird on today's list you hear least often here.",
-    "This time: how today compares with a normal day, if the data has a comparison.",
+    "This time: how today compares with a normal day, if the data have a comparison.",
     "This time: the time of year, and what these birds are up to in it.",
     "This time: who was up first and who was loudest.",
     "This time: one regular who came back, and what it was doing.",
-    "This time: a bird people report near here that hasn't been heard yet, if the data lists any.",
+    "This time: a bird people report near here that hasn't been heard yet, if the data list any.",
 ]
 
 _OPENING_STYLES = [

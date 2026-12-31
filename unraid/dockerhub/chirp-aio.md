@@ -88,6 +88,6 @@ Install [Docker Desktop](https://www.docker.com/products/docker-desktop/), turn 
 - Chirp: `http://SERVER-IP:8768`
 - Camera bridge: `http://SERVER-IP:8095` (or Devices → Add a station → Camera)
 
-Everything from the `chirp` image works the same. `CHIRP_AIO_BRIDGE=0` runs Chirp alone; `BRIDGE_UI_PORT` moves the bridge page. Bridge data lives in `/app/data/bridge`.
+Everything from the `chirp` image works the same. `CHIRP_AIO_BRIDGE=0` runs Chirp alone; `BRIDGE_UI_PORT` moves the bridge page. Bridge data live in `/app/data/bridge`.
 
 Source: https://github.com/joshsalvi/chirp · BirdNET models CC BY-NC-SA 4.0, Nighthawk CC BY-NC 4.0 (non-commercial).

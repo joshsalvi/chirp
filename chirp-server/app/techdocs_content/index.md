@@ -19,7 +19,7 @@ makes everything available through a web dashboard and installable
 mobile-style app (PWA).
 
 This is conceptually similar to commercial products like BirdWeather or
-HaikuBox, but self-hosted (your data stays on your own hardware) and built
+HaikuBox, but self-hosted (your data stay on your hardware) and built
 around a novel two-stage on-device detection architecture — see
 [Detection Pipeline](detection-pipeline.md) for the specifics that
 distinguish it from simpler "always run the full classifier" approaches.

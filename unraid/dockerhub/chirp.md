@@ -100,7 +100,7 @@ Open `http://SERVER-IP:8768`, register with the admin username, then pair a stat
 | `CHIRP_TAILSCALE_ENABLED` | `true` to let stations away from home reach the server (see chirp-headscale) |
 | `TZ` | Server time zone |
 
-Data lives in `/app/data`: databases, recordings, spectrograms and photos. Put it on a disk with room to grow.
+Data live in `/app/data`: databases, recordings, spectrograms and photos. Put it on a disk with room to grow.
 
 ## One container instead
 

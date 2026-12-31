@@ -3,11 +3,15 @@
 
     python scripts/learn-pages.py chirp-server-instances/frontend/public
 
-Writes learn.html and learn/*.html. Run it before site-nav.py and
+Writes learn.html and learn/*.html, and the same guides for the Learn page
+inside the app (both forks' lib/learnGuides.json and assets/learn/). Run it before site-nav.py and
 seo-pages.py, which add the menu, titles and structured data. The pages live
 one folder down, so every address here starts with a slash.
 """
+import html
+import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -149,7 +153,7 @@ ARTICLES = [
 <div class="shape">{spec("hoot", "Four short bars near the bottom of the picture")}
 <div><h3>Short bars down at the bottom</h3><p>Hoots are low and stay at about the same pitch, so they show up as short bars near the bottom. Doves look a lot like this too.</p><p class="who">Pictured: Great Horned Owl, 94%</p></div></div>
 </div>
-<p>The stacked lines are called harmonics, and they're part of the same note at higher and higher pitches.</p>
+<p>Each line in the stack is a harmonic, and together they make up one note.</p>
 
 <h2 id="texture">Texture</h2>
 <p>The thing I think people miss most often is texture. They do see it, but they don't usually describe it. Compare the chickadee and the Blue Jay above. The chickadee is a thin line with nothing around it and it sounds clean, and the jay is filled in from top to bottom with fuzzy edges and it sounds harsh. If you put a word to that when you look at one (clean, buzzy, scratchy, whatever makes sense to you), it's easier to tell apart two birds that call at about the same pitch.</p>
@@ -169,7 +173,7 @@ ARTICLES = [
   cta=("Open a recording in the demo", "/demo", "See what else Chirp does", "/features.html")),
 
  dict(slug="owls-and-night-migration", date="2026-12-31",
-  title="Listening for owls and night migrants from your yard", head="Owls and night migrants",
+  title="Listening for owls and night migrants from your yard", head="Owls and night flyers",
   card="Recording owls and migrating birds after dark, and why a lot of the flight calls don't get a name.",
   desc="How to record owls and migrating birds at night from your yard: microphone placement, settings for faint hoots, and what nocturnal flight calls can and can't tell you.",
   image="9-night-flight",
@@ -367,6 +371,54 @@ def page(title, body):
 """
 
 
+def label_cells(body):
+    """On a phone each row of a table.stack becomes a block and the header row
+    is hidden, so with three columns or more every cell carries its column's
+    name (docs.css shows it). With two, a row reads fine without."""
+    def table(m):
+        heads = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<th>(.*?)</th>", m.group(0), re.S)]
+        if len(heads) < 3:
+            return m.group(0)
+
+        def line(r):
+            cells = iter(heads)
+
+            def td(_):
+                h = next(cells)
+                return f'<td data-th="{html.escape(h, quote=True)}">' if h else "<td>"
+            return re.sub(r"<td>", td, r.group(0))
+        return re.sub(r"<tr><td>.*?</tr>", line, m.group(0), flags=re.S)
+    return re.sub(r'<table class="stack">.*?</table>', table, body, flags=re.S)
+
+
+for _a in ARTICLES:
+    _a["body"] = label_cells(_a["body"])
+
+
+def for_the_app():
+    """The guides for components/Learn.jsx. The pictures are bundled, so they
+    also show on a server at home and in the iPhone app."""
+    root = Path(__file__).resolve().parents[1]
+    pics, guides = set(), []
+
+    def pic(m):
+        pics.add(m.group(1))
+        return f'data-pic="{m.group(1)}"'
+    for a in ARTICLES:
+        body = re.sub(r'src="/about-img/([\w-]+)\.webp\?v=[^"]*"', pic, a["body"].strip())
+        body = re.sub(r'href="/(?!learn/)', 'href="https://ourchirp.com/', body)
+        guides.append({"slug": a["slug"], "title": a["head"], "lede": a["lede"], "body": body})
+    for fork in ("chirp-server", "chirp-server-instances"):
+        src = root / fork / "frontend" / "src"
+        (src / "lib" / "learnGuides.json").write_text(json.dumps(guides, ensure_ascii=False, indent=1) + "\n")
+        out = src / "assets" / "learn"
+        shutil.rmtree(out, ignore_errors=True)
+        out.mkdir(parents=True)
+        for name in sorted(pics):
+            shutil.copyfile(root / "chirp-server-instances/frontend/public/about-img" / f"{name}.webp", out / f"{name}.webp")
+    print(f"ok learn in the app: {len(guides)} guides, {len(pics)} pictures")
+
+
 def minutes(a):
     return max(1, round(len(re.sub(r"<[^>]+>", " ", a["body"]).split()) / 220))
 
@@ -407,6 +459,7 @@ def main(public):
     (out / "learn.html").write_text(page("Learn", hub))
     # Titles and descriptions for seo-pages.py, so they're written once.
     print("ok learn pages:", len(ARTICLES))
+    for_the_app()
 
 
 META = {f'learn/{a["slug"]}.html': {k: a[k] for k in ("slug", "title", "desc", "image", "date")} for a in ARTICLES}

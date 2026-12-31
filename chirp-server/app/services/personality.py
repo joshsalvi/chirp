@@ -247,7 +247,7 @@ if __name__ == "__main__":
 # Goes last in every writing prompt, so it wins over anything above it.
 PLAIN_WRITING = (
     "HOW TO WRITE IT. This matters more than anything above. Sound like a neighbor who watches birds, "
-    "talking to a friend. Use contractions, plain words and short sentences, with a longer one now and then. "
+    "talking to a friend. Use contractions, plain words and short sentences, with a longer one now and then. \"Data\" is plural (the data show). "
     "Start with a bird or a moment, never with a comment about the data. Say what happened and stop: no moral, "
     "no summing up at the end, no telling the reader what it means or how to feel. Don't use dashes to join "
     "sentences. Never write: tapestry, symphony, testament, signature, landscape, soundscape, presence, noteworthy, "

@@ -28,8 +28,8 @@ def test_html_twins_redirect_to_one_address(tmp_path, monkeypatch):
 
 def test_cache_headers_and_llms_type(tmp_path, monkeypatch):
     main = _site(tmp_path, monkeypatch)
-    assert "max-age=600" in main.spa_response("about", _req("/about"), tmp_path).headers["cache-control"]
-    assert "max-age=600" in main.spa_response("setup.html", _req("/setup.html"), tmp_path).headers["cache-control"]
+    assert main.spa_response("about", _req("/about"), tmp_path).headers["cache-control"] == "public, max-age=60"
+    assert main.spa_response("setup.html", _req("/setup.html"), tmp_path).headers["cache-control"] == "public, max-age=60"
     assert "max-age=604800" in main.spa_response("about-img/a.jpg", _req("/about-img/a.jpg"), tmp_path).headers["cache-control"]
     assert "max-age=604800" in main.spa_response("docs.css", _req("/docs.css"), tmp_path).headers["cache-control"]
     r = main.spa_response("llms.txt", _req("/llms.txt"), tmp_path)

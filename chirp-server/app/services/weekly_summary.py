@@ -30,9 +30,9 @@ logger = logging.getLogger("chirp.weekly_summary")
 # single day doesn't (a real week-over-week comparison, an arrival/
 # departure story, a broader seasonal arc).
 _FOCUS_ANGLES = [
-    "This time: who's new this week and who's gone quiet, if the data lists any.",
+    "This time: who's new this week and who's gone quiet, if the data list any.",
     "This time: one of the week's birds, with one thing about it most people don't know.",
-    "This time: how the week compares with a normal one, if the data has a comparison.",
+    "This time: how the week compares with a normal one, if the data have a comparison.",
     "This time: the time of year, and what these birds are up to in it.",
     "This time: the loudest bird of the week and the one you nearly missed.",
 ]
@@ -284,7 +284,7 @@ def generate_weekly_summary(db) -> None:
             "you don't need to use it all. If there's a first-ever bird, say so early.\n\n"
             "Chirp only listens, through a microphone. It can't see birds, and you don't know what's in the yard, so "
             "don't mention feeders, nest boxes, baths or plants as if they were there.\n\n"
-            "If the data shows no arrivals or departures, don't invent any. The same birds all week is fine to report.\n\n"
+            "If the data show no arrivals or departures, don't invent any. The same birds all week is fine to report.\n\n"
             f"{focus_angle} {opening_style}\n\n"
             f"{recent_openings_block}\n\n"
             f"{length_instruction(depth_value, short='2 short paragraphs', normal='3 or 4 short paragraphs', long='5 or 6 paragraphs, with room to explain one or two things properly')} "

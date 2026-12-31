@@ -2439,3 +2439,40 @@ html.vp-shift { --inset-top: calc(max(env(safe-area-inset-top, 0px) - var(--vp-s
 .photo-carousel-dots span { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.45); transition: background .2s, transform .2s; }
 .photo-carousel-dots span.cur { background: #fff; transform: scale(1.2); }
 @media (prefers-reduced-motion: reduce) { .photo-carousel-track { scroll-behavior: auto; } }
+
+/* Learn (components/Learn.jsx): the guides from scripts/learn-pages.py. */
+.learn-guide { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; }
+.learn-guide h2 { font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 2rem 0 0.6rem; padding-top: 1.4rem; border-top: 1px solid var(--border-subtle); }
+.learn-guide h2.title { font-size: 1.5rem; line-height: 1.25; margin: 0 0 0.6rem; padding: 0; border: 0; }
+.learn-guide h3 { font-size: 1rem; font-weight: 600; color: var(--text-primary); margin: 1.2rem 0 0.4rem; }
+.learn-guide p { margin: 0.75rem 0; }
+.learn-guide .lede { font-size: 1.05rem; }
+.learn-guide b { color: var(--text-primary); font-weight: 600; }
+.learn-guide a { color: var(--accent-400); text-decoration: underline; text-underline-offset: 2px; }
+.learn-guide ul { list-style: disc; margin: 0.75rem 0; padding-left: 1.4rem; }
+.learn-guide li { margin: 0.35rem 0; }
+.learn-guide code { font-size: 0.85em; background: var(--bg-raised); border-radius: 5px; padding: 0.1em 0.35em; overflow-wrap: anywhere; }
+.learn-guide pre { background: var(--bg-raised); border-radius: 10px; padding: 0.9rem 1rem; overflow-x: auto; }
+.learn-guide pre code { background: none; padding: 0; overflow-wrap: normal; }
+.learn-guide table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
+.learn-guide th, .learn-guide td { text-align: left; vertical-align: top; padding: 0.55rem 0.7rem 0.55rem 0; border-bottom: 1px solid var(--border-subtle); }
+.learn-guide th { color: var(--text-primary); font-weight: 600; }
+.learn-guide td:first-child { color: var(--text-primary); font-weight: 600; }
+.learn-guide figure { margin: 1.4rem 0; }
+.learn-guide figure img { display: block; width: 100%; max-width: 280px; margin: 0 auto; border-radius: 16px; border: 1px solid var(--border-subtle); }
+.learn-guide figure.wide img { max-width: 100%; border-radius: 10px; }
+.learn-guide figcaption { text-align: center; font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.5rem; }
+.learn-guide .flow { display: block; width: 100%; height: auto; margin: 1rem 0; }
+.learn-guide .shapes { display: grid; gap: 0.75rem; margin: 1rem 0; }
+.learn-guide .shape { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 1rem; align-items: center; padding: 0.75rem; border: 1px solid var(--border-subtle); border-radius: 14px; }
+.learn-guide .shape h3, .learn-guide .shape p { margin: 0 0 0.25rem; }
+.learn-guide .shape .who { font-size: 0.8rem; color: var(--text-tertiary); margin: 0; }
+.learn-guide img.spec { display: block; width: 100%; height: auto; border-radius: 8px; }
+@media (max-width: 640px) {
+  .learn-guide .shape { grid-template-columns: minmax(0, 1fr); }
+  .learn-guide table, .learn-guide tbody, .learn-guide tr, .learn-guide td { display: block; }
+  .learn-guide tr:has(th) { display: none; }
+  .learn-guide tr { padding: 0.6rem 0; border-bottom: 1px solid var(--border-subtle); }
+  .learn-guide td { padding: 0.1rem 0; border: 0; color: var(--text-primary); }
+  .learn-guide td[data-th]:not(:first-child)::before { content: attr(data-th) ": "; color: var(--text-secondary); }
+}

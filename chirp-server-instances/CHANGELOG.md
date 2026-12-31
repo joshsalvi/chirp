@@ -1,3 +1,16 @@
+## 0.9.3.a — 2026-12-31 — FEATURE — Learn, in the app
+
+- The guides from ourchirp.com/learn are in the app, under Learn in the menu. They're bundled, so they work on a server at home too.
+- Website tables show their column names on a phone again.
+- "Data" is plural throughout the app, the website and the AI-written journals.
+- The spectrogram guide says that each line in a stack is a harmonic.
+
+## 0.9.2.e — 2026-12-31 — BUGFIX — Website fixes
+
+- The plus sign on fold-out sections stays beside its label on a phone.
+- Changes to website pages show up within a minute. Browsers could show the old page for a day.
+- The owl guide is now called Owls and night flyers.
+
 ## 0.9.2.d — 2026-12-31 — ENHANCEMENT — The rest of the website, rewritten
 
 - Features, Compare, Apps, Chirp Nest, Support and TestFlight are rewritten in plainer words.

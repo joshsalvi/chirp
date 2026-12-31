@@ -1,6 +1,6 @@
 import { Routes, Route, NavLink, useNavigate, Navigate, useLocation, useNavigationType, useParams } from 'react-router-dom'
 import { useState, useEffect, useLayoutEffect, useCallback, useRef, lazy, Suspense } from 'react'
-import { LayoutDashboard, Mic, MapPin, Settings, Activity, BarChart2, Bell, Upload, Award, Users, LogOut, User, Radio, ChevronLeft, ChevronRight, Menu, X, Feather, Terminal, ChevronDown, BookOpen, MessageSquare, GitBranch, FileText, AudioLines, Moon, RefreshCw } from 'lucide-react'
+import { LayoutDashboard, Mic, MapPin, Settings, Activity, BarChart2, Bell, Upload, Award, Users, LogOut, User, Radio, ChevronLeft, ChevronRight, Menu, X, Feather, Terminal, ChevronDown, BookOpen, MessageSquare, GitBranch, FileText, GraduationCap, AudioLines, Moon, RefreshCw } from 'lucide-react'
 import { createWebSocket, api, tokenStore, markNavigation } from './lib/api'
 import { getStoredTheme, applyTheme } from './lib/theme'
 import { native, isNative, otherServerUrl } from './native'
@@ -62,6 +62,7 @@ const Devices            = lazyPage(() => import('./components/Devices'))
 const Changelog          = lazyPage(() => import('./components/Changelog'))
 const Tutorial           = lazyPage(() => import('./components/Tutorial'))
 const Logs               = lazyPage(() => import('./components/Logs'))
+const Learn              = lazyPage(() => import('./components/Learn'))
 const TechDocs           = lazyPage(() => import('./components/TechDocs'))
 const UserActivity       = lazyPage(() => import('./components/UserActivity'))
 const LiveDetect         = lazyPage(() => import('./components/LiveDetect'))
@@ -120,6 +121,7 @@ const NAV = [
   { to: '/statistics',  icon: BarChart2,       label: 'Statistics',   adminOnly: false },
   { to: '/night-calls', icon: Moon,            label: 'Night Calls',  adminOnly: false, nightCalls: true },
   { to: '/notes',       icon: MessageSquare,   label: 'Notes',        adminOnly: false },
+  { to: '/guides',      icon: GraduationCap,   label: 'Learn',        adminOnly: false },
   { to: '/devices',     icon: Radio,           label: 'Devices',      adminOnly: true  },
   { to: '/activity',    icon: Activity,        label: 'Activity',     adminOnly: true  },
   { to: '/logs',        icon: Terminal,        label: 'Logs',         adminOnly: true  },
@@ -396,6 +398,7 @@ function MobileNav({ currentUser, location, nightCallsOn }) {
     { to: '/statistics', icon: BarChart2,     label: 'Statistics',  section: 'explore' },
     ...(nightCallsOn ? [{ to: '/night-calls', icon: Moon, label: 'Night Calls', section: 'explore' }] : []),
     { to: '/notes',      icon: MessageSquare, label: 'Notes',       section: 'explore' },
+    { to: '/guides',     icon: GraduationCap, label: 'Learn',       section: 'explore' },
     ...(isAdmin ? [
       { to: '/devices',  icon: Radio,    label: 'Devices',   section: 'admin' },
       { to: '/activity', icon: Activity, label: 'Activity',  section: 'admin' },
@@ -872,6 +875,7 @@ export default function App() {
                 <Route path="/tutorial"       element={<Tutorial/>}/>
                 <Route path="/changelog"      element={<Changelog/>}/>
                 <Route path="/logs"          element={<Logs/>}/>
+                <Route path="/guides/:slug?"  element={<Learn/>}/>
                 <Route path="/techdocs"      element={<TechDocs/>}/>
                 <Route path="/share/:token"   element={<OldShareLink/>}/>
               </Routes></BirdNamesProvider>

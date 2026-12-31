@@ -18,29 +18,31 @@
 // it back with the same text. WhatsNewModal shows it only when `popup` is
 // newer than the version last dismissed.
 export const WHATS_NEW = {
-  version: '0.9.2.d',
+  version: '0.9.3.a',
   // The release whose `latest` text this is. The popup shows once per value,
   // so small fixes that don't change `latest` don't bring it back.
-  popup: '0.9.0.a',
+  popup: '0.9.3.a',
   title: "What's new in Chirp",
   latest: {
-    intro: 'Adding a station got a lot easier, and Chirp got quicker.',
+    intro: 'The guides from ourchirp.com are in the app now.',
     sections: [
       {
-        heading: 'Add a Raspberry Pi',
-        body: 'Devices → Add a station can fill a memory card for a new Pi, or install Chirp on one that’s already on your network.',
+        heading: 'Learn',
+        body: 'Six short guides, on things like reading a spectrogram, telling birds apart by sound and listening for owls. Look for Learn in the menu.',
       },
       {
-        heading: 'Stations update from here',
-        body: 'Press Update on a station, or let it do that by itself in the afternoon. You can go back to an earlier version.',
+        heading: 'Stations say what’s wrong',
+        body: 'If a station can’t find its microphone, it tells you on the Devices page and starts by itself once one is plugged in.',
       },
       {
-        heading: 'Search every setting',
-        body: 'The search box in Settings now looks through the help text too, and takes you to the right spot.',
+        heading: 'Move a station',
+        body: 'You can delete a station any time and keep its recordings, then set up the same Raspberry Pi again here or on another site.',
       },
     ],
   },
   recent: [
+    { version: '0.9.3.a', summary: 'The Learn guides are in the app now, under Learn in the menu.' },
+    { version: '0.9.2.e', summary: 'Small website fixes, and page changes show up right away.' },
     { version: '0.9.2.d', summary: 'The rest of ourchirp.com is rewritten in plainer words.' },
     { version: '0.9.2.c', summary: 'The About page and Learn guides on ourchirp.com are rewritten.' },
     { version: '0.9.2.b', summary: 'The demo has recordings on more days.' },
@@ -74,6 +76,7 @@ export const ERA_SUMMARIES = {
 }
 
 export const GROUP_SUMMARIES = {
+  '0.9.3': 'The Learn guides are in the app.',
   '0.9.2': 'Stations that say what’s wrong, connect over Tailscale and move between sites.',
   '0.9.1': 'A station you already have can set up the next one.',
   '0.9.0': 'Chirp sets up and updates your Raspberry Pi stations, pages open faster, Settings search finds everything, and the wording is plainer.',

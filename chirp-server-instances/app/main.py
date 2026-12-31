@@ -1415,7 +1415,7 @@ _AI_AGENTS = ["OAI-SearchBot", "ChatGPT-User", "GPTBot", "Claude-SearchBot", "Cl
 
 # Website files that change only on deploy: cached by browsers and
 # Cloudflare (pages briefly, images and styles for a week).
-_PAGE_CACHE = "public, max-age=600, stale-while-revalidate=86400"
+_PAGE_CACHE = "public, max-age=60"   # an edited page shows up right away
 _ASSET_CACHE = "public, max-age=604800, stale-while-revalidate=86400"
 _WEBSITE_ASSETS = ("about-img/", "badges/", "docs.css", "site.js", "logo.svg", "favicon", "icon-", "lite-icon-",
                    "apple-touch-icon", "llms")

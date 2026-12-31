@@ -56,7 +56,7 @@ Everything persistent lives under a single mounted volume:
 
 New database columns are added automatically on every container startup
 (via a migration check built into the app, not a separate migration tool like Alembic)
-— existing data is preserved, and adding a new field to the codebase is
+— existing data are preserved, and adding a new field to the codebase is
 enough for it to appear in the live schema on next restart.
 
 ## Security
