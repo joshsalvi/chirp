@@ -1,6 +1,6 @@
-# <img src="chirp-server/chirp-logo.svg" width="36" height="36" align="absmiddle" alt="Chirp logo"/> Chirp: backyard bird identification by sound
+# <img src="chirp-server/chirp-logo.svg" width="36" height="36" align="absmiddle" alt="Chirp logo"/> Chirp Bird Monitor: backyard bird identification by sound
 
-**Chirp** is a self-hosted bird-sound monitoring system for your yard. A Raspberry Pi
+**Chirp Bird Monitor** (Chirp for short) is a self-hosted bird-sound monitoring system for your yard. A Raspberry Pi
 station (or a home camera) listens around the clock, BirdNET names each bird, and the
 server keeps recordings, spectrograms and your life list, with apps for iPhone, iPad,
 Apple Watch, Apple TV and the web. It's all free for personal use, including a hosted
@@ -14,7 +14,7 @@ site if you'd rather not run a server.
 [Summary for AI assistants](https://ourchirp.com/llms.txt)
 
 **Author:** Joshua Salvi — josh.salvi@gmail.com  
-**Version:** 0.9.0.b  
+**Version:** 0.5.12.p  
 **Status:** Active development · [ourchirp.com/about](https://ourchirp.com/about)
 
 ---

@@ -1,3 +1,10 @@
+## 0.9.0.c — 2026-12-31 — CRITICAL — Website pages that work at any address
+
+- ourchirp.com pages opened with a doubled slash (ourchirp.com//about) had no pictures and broken links. The address is now corrected, and every page's links work wherever it's opened.
+- The website and project are called Chirp Bird Monitor in search results and links. The iPhone app is still Chirp: Bird Call Detector.
+- Add a station says how a Pi at home reaches a site on ourchirp.com, and that nothing needs opening on the router.
+- The site request form is no longer listed as a question for search engines, and the About page answers "Is it open source?"
+
 ## 0.9.0.b — 2026-12-31 — ENHANCEMENT — A journal that sounds like a person
 
 - The daily and weekly journal and the notes on bird pages use plain words. One that still comes out stiff is written again before it's saved.

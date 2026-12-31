@@ -15,6 +15,7 @@ This file is kept in every build; the modules next to it are not.
 chirp-server has the flags part only (app/website.py).
 """
 import os
+import re
 import time
 
 HOSTS_WEBSITE = os.environ.get("CHIRP_WEBSITE", "0") == "1"
@@ -26,6 +27,15 @@ SITEMAP_PAGES = ["about", "features.html", "compare.html", "apps", "setup.html",
                  "testflight.html", "nest.html", "privacy.html"]
 WEBSITE_PAGES = {"about", "about.html", "apps", "apps.html", "features.html", "compare.html", "setup.html", "guide.html", "troubleshooting.html", "support.html", "testflight.html",
                  "privacy.html", "nest.html", "docs.css", "site.js", "learn.html", *LEARN_PAGES, *(p + ".html" for p in LEARN_PAGES)}
+
+
+def clean_path(path: str):
+    """The address without doubled slashes (//about -> /about), or None if it's
+    fine. Quoted, so a backslash can't turn it into another site's address."""
+    if "//" not in path:
+        return None
+    from urllib.parse import quote
+    return quote(re.sub(r"/{2,}", "/", path), safe="/~!$&'()*+,;=:@")
 
 
 def website_page(path: str) -> bool:
@@ -40,8 +50,12 @@ PRETTY = {"features", "compare", "setup", "guide", "troubleshooting", "support",
 def pretty_redirect(path: str):
     """/guide → /guide.html (301) on ourchirp.com, so search engines see one
     address per page instead of the guide and an app page at /guide."""
+    if not HOSTS_WEBSITE:
+        return None
     p = path.strip("/")
-    return f"/{p}.html" if HOSTS_WEBSITE and p in PRETTY else None
+    if p in PRETTY:
+        return f"/{p}.html"
+    return f"/{p}" if path.endswith("/") and p in SITEMAP_PAGES else None   # /about/ → /about
 
 
 # The app page at ourchirp.com/ is the sign-in screen. For search engines
@@ -49,19 +63,22 @@ def pretty_redirect(path: str):
 ROOT_HEAD = (
     '<link rel="canonical" href="https://ourchirp.com/about" />\n'
     '  <meta property="og:type" content="website" />\n'
-    '  <meta property="og:site_name" content="Chirp" />\n'
+    '  <meta property="og:site_name" content="Chirp Bird Monitor" />\n'
     '  <meta property="og:url" content="https://ourchirp.com/about" />\n'
-    '  <meta property="og:title" content="Chirp: backyard bird identification by sound, day and night" />\n'
+    '  <meta property="og:title" content="Chirp Bird Monitor: backyard bird identification by sound" />\n'
     '  <meta property="og:description" content="A station in your yard records bird calls, BirdNET names each bird, '
     'and the Chirp app shows what it heard." />\n'
     '  <meta property="og:image" content="https://ourchirp.com/about-img/0-dashboard.jpg" />\n'
     '  <meta name="twitter:card" content="summary_large_image" />\n'
     '  <meta name="apple-itunes-app" content="app-id=6820995435" />\n'
+    # The name search engines show for the site is read from this page.
+    '  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Chirp Bird Monitor",'
+    '"alternateName":["Chirp","OurChirp","ourchirp.com"],"url":"https://ourchirp.com/"}</script>\n'
 )
 # Read by anything that doesn't run JavaScript, most AI assistants included:
 # without it the page is only the word "Chirp". Browsers never show it.
 ROOT_TEXT = """<noscript><main style="position:relative;z-index:10000;max-width:640px;margin:0 auto;padding:24px;background:#0a160c;color:#f5efe6">
-<h1>Chirp: backyard bird identification by sound, day and night</h1>
+<h1>Chirp Bird Monitor: backyard bird identification by sound</h1>
 <p>Chirp is a bird-sound monitoring system for your yard. A small listening station (a Raspberry Pi with a USB microphone) records bird calls around the clock, BirdNET names each bird, and the Chirp apps for iPhone, iPad, Apple Watch, Apple TV and the web show what was heard. Run your own server with Docker or Unraid, or use a hosted site. Free for personal use.</p>
 <ul>
 <li><a href="/about">About Chirp</a></li>

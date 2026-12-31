@@ -270,12 +270,12 @@ const WAYS = {
   card: { icon: MemoryStick, title: 'A new Pi and a blank SD card', text: 'Chirp makes two files for the card. The Pi does the rest when you switch it on.', View: CardSetup },
   network: { icon: Network, title: "A Pi that's already on this network", text: 'Pick it from a list, sign in once, and Chirp installs everything.', View: NetworkSetup },
   bluetooth: { icon: Bluetooth, title: 'A Chirp station with no Wi-Fi', text: 'Give it your Wi-Fi over Bluetooth, for a new network or a changed password.', View: BleDeviceSetup },
-  command: { icon: Terminal, title: "I'll run a command myself", text: 'One line to paste into a terminal on the Pi.', View: CommandSetup },
+  command: { icon: Terminal, title: 'A Pi that already runs Raspberry Pi OS', text: 'Paste one line into its terminal. Works from anywhere.', View: CommandSetup },
 }
 
 export default function PiSetup({ onAdded, onManualKey }) {
   const [way, setWay] = useState(null)
-  const [network, setNetwork] = useState(false)
+  const [network, setNetwork] = useState(null)
   useEffect(() => { api.stations.network().then(r => setNetwork(!!r.available)).catch(() => {}) }, [])
   if (way) {
     const { View, title } = WAYS[way]
@@ -297,6 +297,7 @@ export default function PiSetup({ onAdded, onManualKey }) {
           <ChevronRight size={15} className="text-gray-500 flex-shrink-0"/>
         </button>
       ))}
+      {network === false && <p className="text-xs text-gray-500 pt-1">This site can’t see the devices on your home network, so the Pi contacts it instead. You don’t need to open anything on your router.</p>}
       {onManualKey && <p className="text-xs text-gray-500 pt-1">Setting up <code>config.yaml</code> by hand? <button type="button" className="underline text-chirp-400" onClick={onManualKey}>Make a device key</button>.</p>}
     </div>
   )

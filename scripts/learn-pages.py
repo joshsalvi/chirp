@@ -336,7 +336,7 @@ CSS = """
   .learn .more-list a { font: 600 19px/1.3 var(--serif); color: var(--ink); }
   .learn .more-list p { margin: 4px 0 0; font-size: 15.5px; }
 """
-FOOT = """<footer><div class="bar"><span>© 2026 Joshua Salvi · Chirp</span><span class="links"><a href="/about">About</a><a href="/learn">Learn</a><a href="/setup.html">Setup guide</a><a href="/guide.html">User guide</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/support.html">Support</a><a href="https://github.com/joshsalvi/chirp" target="_blank" rel="noopener">GitHub</a><a href="/privacy.html">Privacy</a></span></div></footer>
+FOOT = """<footer><div class="bar"><span>© 2026 Joshua Salvi · Chirp Bird Monitor</span><span class="links"><a href="/about">About</a><a href="/learn">Learn</a><a href="/setup.html">Setup guide</a><a href="/guide.html">User guide</a><a href="/troubleshooting.html">Troubleshooting</a><a href="/support.html">Support</a><a href="https://github.com/joshsalvi/chirp" target="_blank" rel="noopener">GitHub</a><a href="/privacy.html">Privacy</a></span></div></footer>
 <script src="/site.js?v=%s" defer></script>""" % VERSION
 
 

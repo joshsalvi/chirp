@@ -14,6 +14,8 @@ import sys
 from PIL import Image
 
 SITE = "https://ourchirp.com"
+NAME = "Chirp Bird Monitor"          # the project and site; the iPhone app is "Chirp: Bird Call Detector"
+ALSO = ["Chirp", "OurChirp", "ourchirp.com"]
 STORE = {
     "chirp": "https://apps.apple.com/us/app/chirp-bird-call-detector/id6820995435",
     "tv": "https://apps.apple.com/us/app/chirp-bird-call-detector/id6820995435?platform=appleTV",
@@ -25,7 +27,7 @@ SHARE_IMG = f"{SITE}/about-img/18-standard.jpg"
 PAGES = {
     "about.html": dict(
         url=f"{SITE}/about",
-        title="Chirp: backyard bird identification by sound, day and night",
+        title="Chirp Bird Monitor: backyard bird identification by sound",
         desc="Chirp listens to your yard around the clock, names the birds it hears and keeps the "
              "recordings. Free, on our server or yours, with apps for iPhone, Watch, TV and the web.",
         image=f"{SITE}/about-img/0-dashboard.jpg"),
@@ -111,16 +113,17 @@ def faq(html, limit=40):
     """FAQPage from the page's <details><summary>question</summary>answer</details>."""
     items = []
     html = re.sub(r"<!-- site-nav \(.*?<!-- /site-nav -->", "", html, flags=re.S)   # its Menu isn't a question
-    for q, a in re.findall(r"<details(?![^>]*more-features)[^>]*>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>", html, flags=re.S):
+    for q, raw in re.findall(r"<details(?![^>]*more-features)[^>]*>\s*<summary[^>]*>(.*?)</summary>(.*?)</details>", html, flags=re.S):
         q = re.sub(r"<[^>]+>", "", q).strip()
-        a = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", a)).strip()
-        if q and a:
+        a = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", raw)).strip()
+        a = re.sub(r"\s*↗", "", re.sub(r" ([.,;:!?])", r"\1", a))
+        if q and a and "<form" not in raw:   # the request form isn't a question
             items.append({"@type": "Question", "name": q[:200],
                           "acceptedAnswer": {"@type": "Answer", "text": a[:700]}})
     return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": items[:limit]} if items else None
 
 
-ORG = {"@context": "https://schema.org", "@type": "Organization", "name": "Chirp", "url": SITE + "/about",
+ORG = {"@context": "https://schema.org", "@type": "Organization", "name": NAME, "alternateName": ALSO, "url": SITE + "/about",
        "logo": SITE + "/icon-512.png",
        "founder": {"@type": "Person", "name": "Joshua Salvi"},
        "sameAs": [STORE["chirp"], STORE["live"], STORE["lite"], "https://github.com/joshsalvi/chirp"]}
@@ -166,9 +169,9 @@ def page_text(html):
     return "\n".join(out).strip()
 
 
-LLMS_INTRO = """# Chirp
+LLMS_INTRO = """# Chirp Bird Monitor
 
-> Chirp is a bird-sound monitoring system for your yard. A small listening station (a Raspberry Pi with a USB microphone) records bird calls around the clock, BirdNET names each bird, and the Chirp apps show what was heard: recordings with spectrograms, a self-building life list, species profiles and alerts for new birds. Free apps for iPhone, iPad, Apple Watch and Apple TV, plus Chirp Lite (simple, family view) and Chirp Live (names birds through the iPhone's microphone on a walk, no station or account needed). Run your own server with Docker (Unraid app, one-container images), or use the hosted site at ourchirp.com; either way the recordings and data stay under the owner's control. It connects to a lot: MQTT with Home Assistant discovery, Prometheus and Grafana, an OBS overlay, species names in 43 languages, BirdWeather, eBird and iNaturalist, and home cameras as stations.
+> Chirp Bird Monitor (Chirp for short, ourchirp.com) is a bird-sound monitoring system for your yard. A small listening station (a Raspberry Pi with a USB microphone) records bird calls around the clock, BirdNET names each bird, and the Chirp apps show what was heard: recordings with spectrograms, a self-building life list, species profiles and alerts for new birds. Free apps for iPhone, iPad, Apple Watch and Apple TV, plus Chirp Lite (simple, family view) and Chirp Live (names birds through the iPhone's microphone on a walk, no station or account needed). Run your own server with Docker (Unraid app, one-container images), or use the hosted site at ourchirp.com; either way the recordings and data stay under the owner's control. It connects to a lot: MQTT with Home Assistant discovery, Prometheus and Grafana, an OBS overlay, species names in 43 languages, BirdWeather, eBird and iNaturalist, and home cameras as stations.
 
 - Made by Joshua Salvi. Free for personal use; code at https://github.com/joshsalvi/chirp (PolyForm Noncommercial 1.0.0).
 - Try a read-only demo of a real yard: https://ourchirp.com/demo
@@ -217,7 +220,7 @@ def structured(name, page, html=""):
     extra = [x for x in [faq(html), howto(html, page) if name == "setup.html" else None] if x]
     if name == "about.html":
         return extra + [ORG,
-            {"@context": "https://schema.org", "@type": "WebSite", "name": "Chirp", "url": SITE + "/about"},
+            {"@context": "https://schema.org", "@type": "WebSite", "name": NAME, "alternateName": ALSO, "url": SITE + "/"},
             {"@context": "https://schema.org", **APP(
                 "Chirp: Bird Call Detector", STORE["chirp"],
                 "Bird-sound monitoring for your yard: a listening station records calls, BirdNET identifies "
@@ -240,7 +243,7 @@ def structured(name, page, html=""):
         extra.append({"@context": "https://schema.org", "@type": "Article", "headline": page["title"],
                       "description": page["desc"], "image": [page["image"]], "datePublished": page["date"],
                       "dateModified": page["date"], "author": me, "mainEntityOfPage": page["url"],
-                      "publisher": {"@type": "Organization", "name": "Chirp", "logo": {"@type": "ImageObject", "url": SITE + "/icon-512.png"}}})
+                      "publisher": {"@type": "Organization", "name": NAME, "logo": {"@type": "ImageObject", "url": SITE + "/icon-512.png"}}})
     return extra + [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(trail, 1)]}]
 
@@ -255,7 +258,7 @@ def head_block(name, page, html=""):
         f'<meta name="description" content="{d}">',
         f'<link rel="canonical" href="{page["url"]}">',
         f'<meta property="og:type" content="{"article" if "date" in page else "website"}">',
-        '<meta property="og:site_name" content="Chirp">',
+        '<meta property="og:site_name" content="Chirp Bird Monitor">',
         f'<meta property="og:url" content="{page["url"]}">',
         f'<meta property="og:title" content="{t}">',
         f'<meta property="og:description" content="{d}">',

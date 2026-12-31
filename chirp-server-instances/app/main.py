@@ -1267,6 +1267,10 @@ from . import website as _website
 async def _website_elsewhere(request, call_next):
     # The website (about, guides, support, privacy) lives on ourchirp.com;
     # other servers send old links and bookmarks there.
+    if request.method in ("GET", "HEAD") and (to := _website.clean_path(request.scope["path"])):
+        from fastapi.responses import RedirectResponse
+        q = f"?{request.url.query}" if request.url.query else ""
+        return RedirectResponse(f"{to}{q}", status_code=301)
     p = request.url.path
     if request.method in ("GET", "HEAD") and (to := _website.pretty_redirect(p)):
         from fastapi.responses import RedirectResponse
