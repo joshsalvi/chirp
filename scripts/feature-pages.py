@@ -25,59 +25,59 @@ V = open(os.path.join(ROOT, "chirp-server-instances", "VERSION")).read().strip()
 # Keep screenshots to the few that say more than the words do.
 FEATURES = [
     ("listen", "Listening", "What it can hear", [
-        ("24/7 listening stations", "A Raspberry Pi and a USB microphone sit in your yard and listen around the clock. Each bird call goes to your Chirp server. If you want it faster, add a Google Coral.", "icon:radio", ""),
-        ("9,500+ species, and a choice of AI models", "The server gives every recording a second, more careful listen with BirdNET v3, and it knows where you are and what month it is. You can switch to Google Perch v2 or BirdNET 2.4 if you'd rather.", "shot:17-recording-top", "A recording with its detected birds"),
-        ("Night flight calls", "Migrating birds call to each other as they pass over in the dark, and most of us never notice. If you turn on Nighthawk, Chirp picks out those calls and sorts them into 82 species or groups.", "icon:moon", ""),
-        ("Owls and low calls", "Hoots and drumming sit at the very bottom of a normal spectrogram. The low-pitch view spreads that part out, so you can see an owl instead of a smudge.", "icon:audio-lines", ""),
-        ("Live Detect on your phone", "Hold up your phone and Chirp names birds as they sing. What it hears goes in with your other recordings.", "icon:mic", ""),
-        ("Listen live through any station", "You can listen to your yard from work, and see the names come up as the birds call.", "shot:20-live-station", "Listening through the ChirpPi station, which has just heard a Tufted Titmouse"),
-        ("Chirp Live for walks", "A separate iPhone app for walks and trips. It does the naming on the phone, so it works anywhere in the world, and it saves each walk.", "icon:footprints", ""),
-        ("Bats (experimental)", "Add an ultrasonic microphone and Chirp records bat echolocation. It'll suggest a species too, but treat that as a guess.", "icon:ear", ""),
+        ("24/7 listening stations", "A Raspberry Pi with a microphone stays outside, listens all the time and sends each bird call to your Chirp server. You can add a Google Coral if you want it to work faster, but it doesn't need one.", "icon:radio", ""),
+        ("9,500+ species, and a choice of AI models", "After the station names a bird, the server checks the recording again with BirdNET v3, using your location and the time of year. You can switch it to Google Perch v2 or BirdNET 2.4 if you want to compare them.", "shot:17-recording-top", "A recording with its detected birds"),
+        ("Night flight calls", "A lot of birds migrate at night and call to each other as they fly over. If you turn on Nighthawk, Chirp picks out those calls and sorts them into 82 species or groups.", "icon:moon", ""),
+        ("Owls and low calls", "Owl hoots are so low that they get squashed into the bottom of a normal spectrogram. The low-pitch view stretches that part out so you can see each hoot.", "icon:audio-lines", ""),
+        ("Live Detect on your phone", "You can use your phone's microphone to identify whatever's singing near you, and it saves what it hears with the rest of your recordings.", "icon:mic", ""),
+        ("Listen live through any station", "You can listen to your yard while you're somewhere else, and the names come up on the screen as the birds call.", "shot:20-live-station", "Listening through the ChirpPi station, which has just heard a Tufted Titmouse"),
+        ("Chirp Live for walks", "This is a separate iPhone app that identifies birds on the phone, so it works without a signal, and it saves each walk so you can go back to it.", "icon:footprints", ""),
+        ("Bats (experimental)", "With an ultrasonic microphone Chirp can record bats too. It'll suggest a species, but some of those are wrong, so treat it as a guess.", "icon:ear", ""),
     ]),
     ("birds", "Your birds", "Looking back at what it heard", [
-        ("A dashboard for today", "Who's singing, who's been by today, and when it was busy. There are three styles, from simple to every chart there is.", "shot:18-standard", "Dashboard: 15 birds today, the latest an American Robin"),
-        ("Recordings with spectrograms", "Every call is saved with its audio and a picture of the sound. Drag through it, and you'll see each bird marked where it sings.", "shot:21-recording-four", "A recording with four birds, each marked in its color on the spectrogram"),
-        ("Recordings you can filter", "You can filter by bird, station, date or confidence, which helps when you're trying to find that one Wood Thrush from May.", "icon:filter", ""),
-        ("Life list", "Every species your stations have heard, how often, and the first and last time. It keeps itself up to date.", "icon:list-checks", ""),
-        ("Bird profiles", "Photos, songs from Xeno-canto, facts from Wikipedia, eBird frequency for your area and range maps from three sources.", "shot:23-barred-owl", "Barred Owl profile"),
-        ("Field Guide for your area", "The birds you'd expect where you live, month by month, from eBird. The ones you've already heard are marked, so you can see who's missing.", "icon:book-open", ""),
-        ("Statistics and diversity", "When your yard is busy, by hour and by month, and how the mix of species changes over time.", "shot:22-stats-hours", "Recordings by month and by hour of day"),
-        ("A daily journal", "A few sentences about each day in your yard: the weather, and the birds that stood out.", "icon:newspaper", ""),
-        ("Daily digest", "Yesterday's birds, how many times each was heard, and the best recording of the day.", "icon:bar-chart-3", ""),
-        ("Alerts", "By push or email, for new species or just the birds you're waiting on.", "icon:bell", ""),
+        ("A dashboard for today", "This is the page I look at when I check in. It has the birds that have been by today and when it was busy, and there are three versions of it depending on how many charts you want to see.", "shot:18-standard", "Dashboard: 15 birds today, the latest an American Robin"),
+        ("Recordings with spectrograms", "Every recording is saved with a spectrogram, and each bird is marked at the point where it sings, so you can drag to that part and listen.", "shot:21-recording-four", "A recording with four birds, each marked in its color on the spectrogram"),
+        ("Recordings you can filter", "You can filter by bird, station, date or confidence. If I want to hear the Scarlet Tanagers from June, I can pick the bird and the dates.", "icon:filter", ""),
+        ("Life list", "Every species heard in your yard goes on here, with how often it's been heard and the first and last dates. A life list was one of the reasons I built Chirp, along with wanting something that's nice to use and easy to share with family and other people who like birds.", "icon:list-checks", ""),
+        ("Bird profiles", "Each bird has a page where you can learn about it, with photos, songs from Xeno-canto, some background from Wikipedia and range maps. It also shows how common the bird is in your area, from eBird.", "shot:23-barred-owl", "Barred Owl profile"),
+        ("Field Guide for your area", "This uses eBird to show which birds you'd expect where you live each month, and marks the ones you've already heard.", "icon:book-open", ""),
+        ("Statistics and diversity", "You can see which hours and months are busiest in your yard, and how the mix of species changes over the year.", "shot:22-stats-hours", "Recordings by month and by hour of day"),
+        ("A daily journal", "AI writes a few sentences about each day in your yard, with the weather and any birds that stood out. You can turn it off.", "icon:newspaper", ""),
+        ("Daily digest", "The digest covers yesterday's birds and how many times each one was heard, and it picks out the best recording.", "icon:bar-chart-3", ""),
+        ("Alerts", "You can get a notification or an email when there's a new species, or only for particular birds you pick.", "icon:bell", ""),
     ]),
     ("share", "Share and contribute", "Sharing your birds", [
-        ("iNaturalist in one tap", "Send a recording in as a sound observation. The place and date are already filled in.", "logo:inaturalist|leaf", ""),
-        ("eBird export", "Download your life list as a CSV that eBird imports.", "logo:ebird|download", ""),
-        ("BirdWeather", "Send your detections to BirdWeather's public map, or bring a BirdWeather station's sound into Chirp.", "logo:birdweather|map-pinned", ""),
-        ("BirdNET-Go", "If you're already running BirdNET-Go, there's no need to give it up. Chirp reads its clips and doesn't change anything there.", "logo:birdnetgo|audio-waveform", ""),
-        ("Bird Buddy and Haikubox", "Photos and sightings from a Bird Buddy feeder, and detections from a Haikubox, appear next to your own.", "logo:birdbuddy,haikubox|camera", ""),
-        ("Shared links", "Send anyone a link to a recording or your yard's birds, no account needed.", "icon:link", ""),
+        ("iNaturalist in one tap", "You can send a recording in as a sound observation with the place and date already filled in, and people there will help check the ID.", "logo:inaturalist|leaf", ""),
+        ("eBird export", "Your life list downloads as a CSV that you can import into eBird. Look it over first and take out anything you haven't listened to.", "logo:ebird|download", ""),
+        ("BirdWeather", "Chirp can put your detections on BirdWeather's public map, and if you have a BirdWeather station it can bring that station's recordings in as well.", "logo:birdweather|map-pinned", ""),
+        ("BirdNET-Go", "If you're already running BirdNET-Go you can keep it. Chirp reads its clips and doesn't change anything there.", "logo:birdnetgo|audio-waveform", ""),
+        ("Bird Buddy and Haikubox", "We have both of these at home, and their birds show up in Chirp next to the ones our stations hear. Bird Buddy sends its photos too.", "logo:birdbuddy,haikubox|camera", ""),
+        ("Shared links", "You can send someone a link to a recording or to your yard's birds, and they don't need an account to open it.", "icon:link", ""),
     ]),
     ("apps", "Apps", "Where you can use it", [
-        ("iPhone and iPad", "A native app with alerts. Sign in to ourchirp.com or to a server you run.", "shot:19-standard-birds", "Chirp on iPhone"),
-        ("Apple Watch", "The latest bird on your wrist, with a tap to hear it.", "shot:watch-heard", "Chirp on Apple Watch"),
-        ("Apple TV", "Today's birds on the big screen, with photos and songs.", "shot:tv-today", "Chirp on Apple TV"),
-        ("Chirp Lite for the family", "Big photos of today's birds and nothing to set up, for the people in your house who don't care about spectrograms.", "shot:lite-today", "Chirp Lite today view"),
-        ("Web app on anything", "It works in any browser, and you can install it like an app on Android, Windows, Mac and Linux.", "icon:globe", ""),
-        ("Bird names in 43 languages", "Choose a language for the whole site or just your device. 24 languages name nearly every species.", "icon:languages", ""),
+        ("iPhone and iPad", "The app does what the website does and adds alerts. It works with ourchirp.com or with a server you run.", "shot:19-standard-birds", "Chirp on iPhone"),
+        ("Apple Watch", "You can see the latest bird on your watch and tap to hear it.", "shot:watch-heard", "Chirp on Apple Watch"),
+        ("Apple TV", "It shows today's birds on the TV with their photos, and plays the recordings.", "shot:tv-today", "Chirp on Apple TV"),
+        ("Chirp Lite", "This is a friendly, pared-down view of Chirp. It's mostly big photos that you tap to hear, without the charts and settings.", "shot:lite-today", "Chirp Lite today view"),
+        ("In a browser", "Chirp works in any browser, and you can install it like an app on a computer or an Android phone.", "icon:globe", ""),
+        ("Bird names in 43 languages", "You can choose a language for the whole site or just for your device. Of the 43, 24 have a name for nearly every species.", "icon:languages", ""),
     ]),
     ("connect", "Integrations", "For the tinkerers", [
-        ("Home Assistant and MQTT", "Each detection goes to your MQTT broker, and Home Assistant finds four sensors by itself: last bird, confidence, species today and detections today.", "logo:homeassistant,mqtt|server", ""),
-        ("Grafana dashboard", "A ready-made Grafana dashboard with Prometheus built in: detections, species, top birds and stations.", "logo:grafana,prometheus|bar-chart-3", ""),
-        ("OBS overlay and detection log", "Put the latest bird on a feeder livestream, or follow a plain-text log of every detection.", "logo:obsstudio|cctv", ""),
-        ("Home cameras and network mics", "If your security camera has a microphone, it can be a listening station. The Chirp camera bridge does that, and network microphones work too.", "icon:cctv", ""),
+        ("Home Assistant and MQTT", "Each detection goes to your MQTT broker, and Home Assistant picks up four sensors without any setup (last bird, confidence, species today and detections today).", "logo:homeassistant,mqtt|server", ""),
+        ("Grafana dashboard", "There's a Grafana dashboard ready to go with Prometheus built in, if you'd like to see your detections and stations that way.", "logo:grafana,prometheus|bar-chart-3", ""),
+        ("OBS overlay and detection log", "If you stream your feeder, you can put the latest bird on the video. There's also a plain-text log of every detection.", "logo:obsstudio|cctv", ""),
+        ("Home cameras and network mics", "If you have a security camera with a microphone, the Chirp camera bridge can turn it into a station. Network microphones work too.", "icon:cctv", ""),
     ]),
-    ("run", "Run it your way", "At home, or hosted", [
-        ("Your data stays under your control", "Run Chirp at home and your recordings stay there unless you share them. On ourchirp.com, you can export or delete everything whenever you like.", "icon:shield-check", ""),
-        ("Self-host or hosted", "One Docker container on Unraid, a NAS or any Linux box, an all-in-one image, or a site on ourchirp.com. The hosted one is free too.", "logo:docker,unraid|server", ""),
-        ("Sets up your Raspberry Pi", "Pick the Pi from a list and Chirp installs itself, or let it make two files for a blank memory card. A station that's lost its Wi-Fi can get it back over Bluetooth.", "icon:wrench", ""),
-        ("Stations that stay up to date", "Update a station from its page, or let it update itself in the early afternoon when birds are quiet. If a new version doesn't start, the old one comes back.", "icon:refresh-cw", ""),
-        ("Works anywhere in the world", "Tell it where you are once. The species list, time zone, degrees and miles (or km) follow.", "icon:earth", ""),
-        ("Many sites, many people", "Run several yards on one server, invite family or a club, and choose who can change what.", "icon:users", ""),
-        ("Stations away from home", "A cabin, a school or a friend's yard can send to your server over a private network.", "icon:tent-tree", ""),
-        ("Backup, restore and export", "One-click backups and restore, plus CSV and audio downloads of your birds.", "icon:archive-restore", ""),
-        ("Help when you need it", "You can write to me from inside the app and attach a screenshot. My reply shows up there too.", "icon:message-circle", ""),
+    ("run", "Running it", "Setup and hosting", [
+        ("Your recordings", "If you run Chirp at home, your recordings stay there unless you share them. If I host it for you, you can export or delete everything whenever you like.", "icon:shield-check", ""),
+        ("Docker or a hosted site", "The server is one Docker container that runs on Unraid, a NAS or most Linux computers. If you'd rather not run one, I can host a site for you on ourchirp.com, and that's free too.", "logo:docker,unraid|server", ""),
+        ("Sets up your Raspberry Pi", "If your Pi is already on the network, you pick it from a list and Chirp installs itself. For a new one, it makes two files that you copy to the memory card. If a station loses its Wi-Fi later, you can fix that over Bluetooth.", "icon:wrench", ""),
+        ("Stations that stay up to date", "You can update a station from its page, or have it update itself in the early afternoon when the birds are quiet. If the new version doesn't start, it goes back to the old one.", "icon:refresh-cw", ""),
+        ("Anywhere in the world", "Once you set your location, Chirp uses the right species list and time zone for it, along with miles or kilometers and Fahrenheit or Celsius.", "icon:earth", ""),
+        ("More than one site", "One server can run several yards. You can invite people to each one and choose who's allowed to change things.", "icon:users", ""),
+        ("Stations away from home", "A station somewhere else, like a friend's yard, can send its recordings to your server over a private network.", "icon:tent-tree", ""),
+        ("Backup, restore and export", "You can back up and restore from Settings, and download your bird list as a CSV or any recording as audio.", "icon:archive-restore", ""),
+        ("Asking for help", "You can write to me from inside the app and attach a screenshot. My reply shows up there too.", "icon:message-circle", ""),
     ]),
 ]
 
@@ -86,11 +86,11 @@ Y, N, P = "yes", "no", "part"
 CHIRP_COL = ' class="chirp"'
 COMPARE_COLS = ["Chirp", "BirdNET-Pi", "BirdWeather PUC", "BirdNET-Go", "Haikubox"]
 BEST_FOR = [
-    "Everyone from tinkerers to birders who wants one private system for the yard, walks, cameras and many sites",
+    "People who want one system for the yard, walks and home cameras that the rest of the family can use too",
     "Tinkerers with a spare Raspberry Pi who want a free, open-source yard station",
     "A ready-made weatherproof station that feeds a public world map",
-    "Technical users who want one fast program with deep home-automation hooks",
-    "Plug-and-play backyard birding, with the cloud and a yearly plan for full features",
+    "People who like small tools and want one fast program with a lot of home automation",
+    "A ready-made box that you plug in, with a yearly plan for the full features",
 ]
 COMPARE = [
     ("Cost and control", [
@@ -327,8 +327,8 @@ def features_page():
     n = sum(len(g[3]) for g in FEATURES)
     out.append(f"""  <header>
     <div class="eyebrow">Features</div>
-    <h1>What Chirp <em>does</em>.</h1>
-    <p class="lede">This has grown into a long list ({n} things so far), so feel free to skip to the part you care about.</p>
+    <h1>Chirp <em>features</em></h1>
+    <p class="lede">This started as a way to listen to our yard and it's grown a lot since then, so there are {n} things on this page. You won't need most of them to get started.</p>
     <div class="cta"><a class="btn btn-primary" href="/demo">Try the demo</a><a class="btn btn-ghost" href="compare.html">Compare with others</a></div>
     <div class="jump">{''.join(f'<a href="#{g[0]}">{html.escape(g[1])}</a>' for g in FEATURES)}</div>
   </header>
@@ -382,8 +382,8 @@ def compare_page():
                 "compare.html", "")]
     out.append("""  <header>
     <div class="eyebrow">Compare</div>
-    <h1>How Chirp <em>compares</em>.</h1>
-    <p class="lede">All five of these name birds by sound, and they're all good at it. I make one of them, so take this with a grain of salt, but I've tried to be fair.</p>
+    <h1>How Chirp <em>compares</em></h1>
+    <p class="lede">These five all identify birds by sound, and they're all good at it. I make Chirp, so I'm not neutral, but I've tried to be fair and I'd rather you got the one that suits you. We still have a Haikubox at home ourselves.</p>
   </header>
   <section id="table">
     <div class="tablewrap">
@@ -407,7 +407,7 @@ def compare_page():
     </table>
     </div>
     <p class="legend"><span class="y">✓</span> yes &nbsp; <span class="p">◐</span> partly &nbsp; <span class="n">✕</span> no</p>
-    <p class="legend">Other products' features as of December 2026, from their own websites and documentation. A dash means the maker doesn't say. AI models: the default is listed first; Chirp's Nighthawk is for night flight calls. Species counts are for the default model: what the app can name for Chirp, the published count for the others. Tell us if something has changed: <a href="support.html">support</a>.</p>
+    <p class="legend">Other products' features as of December 2026, from their own websites and documentation. A dash means the maker doesn't say. AI models: the default is listed first; Chirp's Nighthawk is for night flight calls. Species counts are for the default model: what the app can name for Chirp, the published count for the others. If something has changed, please let me know through <a href="support.html">support</a>.</p>
   </section>
   <section>
     <div class="cta"><a class="btn btn-primary" href="features.html">See every Chirp feature</a><a class="btn btn-ghost" href="/demo">Try the demo</a></div>

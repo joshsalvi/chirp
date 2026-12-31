@@ -1,3 +1,8 @@
+## 0.9.2.d — 2026-12-31 — ENHANCEMENT — The rest of the website, rewritten
+
+- Features, Compare, Apps, Chirp Nest, Support and TestFlight are rewritten in plainer words.
+- Small wording fixes in the setup guide, user guide and troubleshooting page.
+
 ## 0.9.2.c — 2026-12-31 — ENHANCEMENT — About and Learn, rewritten
 
 - The About page and the Learn guides are rewritten, with the story of why Chirp exists and more examples from a Massachusetts yard.
